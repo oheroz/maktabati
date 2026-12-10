@@ -1,10 +1,10 @@
 {
- "version": "1.6.1",
- "notes": "Books in your library now show their covers.",
+ "version": "1.6.2",
+ "notes": "Bigger toolbars on large screens, and every edit tool now has a name. New Interface size option in Settings.",
  "minShell": "1.6.0",
  "installer": "https://github.com/oheroz/maktabati#download",
  "files": {
-  "index.html": "a133346d8852d63c6a8a3ad6e62282c6d8fefde090bfbcb48d80473bb5d88258",
+  "index.html": "641c29219c45fe3d794e325922a7cc8d89bb57a17e835650a1a138b75aafd9c1",
   "intro.mp3": "1b5636b9316850f328a3a7af1ac0908697bed6fe68be12e69cd90a60c9dfe93d",
   "lib/pdf.min.js": "5b5799e6f8c680663207ac5b42ee14eed2a406fa7af48f50c154f0c0b1566946",
   "lib/pdf.worker.min.js": "feabdf309770ed24bba31a5467836cdc8cf639c705af27d52b585b041bb8527b",

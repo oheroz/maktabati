@@ -71,6 +71,13 @@ kbd{font:11px Inter,sans-serif;padding:1px 5px;border-radius:4px;background:rgba
 #eb{display:none;align-items:center;gap:4px;padding:5px 10px;background:var(--panel);border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:thin;flex:none}
 #app.edit #eb{display:flex}
 #tools,#eopts{display:flex;align-items:center;gap:2px;flex:none}
+.tool .tl{display:none}
+#app.tlabels .tool{flex-direction:column;width:auto;min-width:52px;height:48px;padding:0 6px;gap:3px}
+#app.tlabels .tool .tl{display:block;font-size:11px;line-height:1;color:var(--mute)}
+#app.tlabels .tool.on .tl{color:inherit}
+#app.tlabels #tools .sep{height:34px}
+#eb .tool .ic{width:19px;height:19px}
+#tb,#eb,#side,#cpanel,#home .hw,.mbox,#menu,#selmenu,#upd,#pill,.nav,.onb-card,.onb-audio{zoom:var(--uiz,1)}
 #eopts{gap:6px}
 .pal{display:flex;align-items:center;gap:4px}
 .sw{width:22px;height:22px;border-radius:50%;background:var(--c);border:2px solid var(--panel);box-shadow:0 0 0 1px var(--line);flex:none;position:relative;cursor:pointer}
@@ -588,11 +595,14 @@ function fmtSize(n){return n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Mat
 function fmtTime(t){if(!t)return'';const d=new Date(t),now=new Date();const same=d.toDateString()===now.toDateString();const L=S.lang==='ar'?'ar-u-nu-latn':[];return same?d.toLocaleTimeString(L,{hour:'numeric',minute:'2-digit'}):d.toLocaleDateString(L,{month:'short',day:'numeric',year:d.getFullYear()===now.getFullYear()?undefined:'numeric'})}
 function dialog({title,body='',input=null,buttons=[{label:'OK',val:true,primary:true}]}){return new Promise(res=>{const m=$('#modal');m.innerHTML=`<div class="mbox" role="dialog" aria-modal="true"><h2>${esc(title)}</h2><div class="mbody">${body}</div>${input?`<input class="fld" id="dlgIn" type="${input.type||'text'}" value="${esc(input.value||'')}" placeholder="${esc(input.ph||'')}">`:''}<div class="mact">${buttons.map((b,i)=>`<button class="b ${b.primary?'primary':''} ${b.danger?'danger':''}" data-i="${i}">${esc(b.label)}</button>`).join('')}</div></div>`;m.classList.add('open');const inp=$('#dlgIn');(inp||m.querySelector('.primary,.danger')||m.querySelector('button')).focus();const done=v=>{m.classList.remove('open');m.innerHTML='';m.onclick=null;m._close=null;res(v)};m.onclick=e=>{if(e.target===m)return done(null);const b=e.target.closest('[data-i]');if(!b)return;const bb=buttons[+b.dataset.i];done(input&&bb.val===true?inp.value:bb.val)};if(inp)inp.onkeydown=e=>{if(e.key==='Enter')done(inp.value)};m._close=()=>done(null)})}
 function openModal(html){const m=$('#modal');m.innerHTML=`<div class="mbox" role="dialog" aria-modal="true">${html}</div>`;m.classList.add('open');const close=()=>{m.classList.remove('open');m.innerHTML='';m._close=null};m._close=close;m.onclick=e=>{if(e.target===m||e.target.closest('[data-close]'))close()};return m}
-function menu(anchor,items){const m=$('#menu');if(m.classList.contains('open')&&m._a===anchor){closeMenu();return}m._a=anchor;m.innerHTML=items.map((it,i)=>it==='-'?'<hr>':`<button data-i="${i}" class="${it.on?'on':''}">${it.icon?ic(it.icon):'<span class="ic"></span>'}<span>${esc(it.label)}</span>${it.kbd?`<kbd>${esc(it.kbd)}</kbd>`:''}</button>`).join('');m.classList.add('open');const r=anchor.getBoundingClientRect(),mw=m.offsetWidth;m.style.left=clamp(r.right-mw,8,innerWidth-mw-8)+'px';m.style.top=(r.bottom+6)+'px';m.onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;closeMenu();items[+b.dataset.i].act()}}
+function menu(anchor,items){const m=$('#menu');if(m.classList.contains('open')&&m._a===anchor){closeMenu();return}m._a=anchor;m.innerHTML=items.map((it,i)=>it==='-'?'<hr>':`<button data-i="${i}" class="${it.on?'on':''}">${it.icon?ic(it.icon):'<span class="ic"></span>'}<span>${esc(it.label)}</span>${it.kbd?`<kbd>${esc(it.kbd)}</kbd>`:''}</button>`).join('');m.classList.add('open');const z=UIZ,r=anchor.getBoundingClientRect(),mw=m.getBoundingClientRect().width;m.style.left=clamp(r.right-mw,8,innerWidth-mw-8)/z+'px';m.style.top=(r.bottom+6)/z+'px';m.onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;closeMenu();items[+b.dataset.i].act()}}
 function closeMenu(){const m=$('#menu');m.classList.remove('open');m._a=null}
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#menu')&&!e.target.closest('[data-menu]'))closeMenu()},true);
 
 /* ---------- theme ---------- */
+let UIZ=1;
+function applyUIZ(){const w=innerWidth;const v=S.uiz==null||S.uiz==='auto'?(w>=2400?1.35:w>=1900?1.2:1):+S.uiz;UIZ=v;app.style.setProperty('--uiz',v);app.classList.toggle('tlabels',w/v>=1250)}
+addEventListener('resize',applyUIZ);
 function applyTheme(){let t=S.theme;if(t==='auto'){const dt=document.documentElement.dataset.theme;t=dt||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}app.classList.toggle('light',t==='light');{const tb=document.getElementById('bTheme');if(tb){tb.innerHTML=ic(t==='light'?'moon':'sun');tb.title=t==='light'?'Dark theme':'Light theme'}}app.dataset.tone=S.tone;$('#bNight').classList.toggle('on',S.tone==='night');if(typeof D!=='undefined'&&D)queueRefresh(0)}
 new MutationObserver(applyTheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 matchMedia('(prefers-color-scheme: light)').addEventListener?.('change',applyTheme);
@@ -959,7 +969,8 @@ function getSel(){if(!SEL||!D)return null;return annsOf(SEL.p).find(a=>a.id===SE
 function select(p,id){const prev=SEL;SEL=p==null?null:{p,id};if(prev&&PE[prev.p])renderAnn(prev.p);if(SEL&&(!prev||prev.p!==SEL.p||prev.id!==SEL.id))renderAnn(SEL.p);updateEditBar()}
 function delSel(){const a=getSel();if(!a)return;const s=snapshot(),p=SEL.p,l=annsOf(p);l.splice(l.indexOf(a),1);SEL=null;commit(s);renderAnn(p);updateEditBar()}
 const TOOLS=[['text','cursor','Select text','Esc'],['select','pointer','Select, move and resize','V'],['hand','hand','Pan','G'],0,['hlrect','highlighter','Highlight an area','I'],['marker','marker','Highlighter pen','M'],['pen','pen','Pen','P'],['textbox','type','Add text','T'],['rect','square','Rectangle','R'],['ellipse','circle','Ellipse','O'],['arrow','arrow','Arrow','A'],['line','line','Line','L'],['whiteout','whiteout','White-out (cover existing text)','W'],['image','image','Image or signature','J'],['note','note','Comment pin','C'],['eraser','eraser','Eraser','E']];
-$('#tools').innerHTML=TOOLS.map(t=>t?`<button class="b sq" data-tool="${t[0]}" title="${t[2]}${t[3]?' ('+t[3]+')':''}" aria-label="${t[2]}">${ic(t[1])}</button>`:'<span class="sep"></span>').join('');
+const TSHORT={text:'Select',select:'Move',hand:'Pan',hlrect:'Highlight',marker:'Marker',pen:'Pen',textbox:'Text',rect:'Box',ellipse:'Circle',arrow:'Arrow',line:'Line',whiteout:'Cover',image:'Image',note:'Note',eraser:'Erase'};
+$('#tools').innerHTML=TOOLS.map(t=>t?`<button class="b sq tool" data-tool="${t[0]}" title="${t[2]}${t[3]?' ('+t[3]+')':''}" aria-label="${t[2]}">${ic(t[1])}<span class="tl">${TSHORT[t[0]]}</span></button>`:'<span class="sep"></span>').join('');
 function setTool(t){
  commitEditor();if(t==='image'&&!pendingImg){pickImage();return}
  tool=t;app.dataset.tool=t;if(t!=='select'&&SEL)select(null);hideSelMenu();
@@ -1103,8 +1114,8 @@ function checkSel(){
  if(tool!=='text'||!D)return hideSelMenu();const s=getSelection();
  if(!s.rangeCount||s.isCollapsed||!s.toString().trim())return hideSelMenu();
  const r=s.getRangeAt(0);if(!scroller.contains(r.commonAncestorContainer))return hideSelMenu();
- const b=r.getBoundingClientRect();selmenu.classList.add('open');const mw=selmenu.offsetWidth,mh=selmenu.offsetHeight;
- let top=b.top-mh-10;if(top<8)top=b.bottom+10;selmenu.style.left=clamp(b.left+b.width/2-mw/2,8,innerWidth-mw-8)+'px';selmenu.style.top=clamp(top,8,innerHeight-mh-8)+'px';
+ const b=r.getBoundingClientRect();selmenu.classList.add('open');const z=UIZ,sr=selmenu.getBoundingClientRect(),mw=sr.width,mh=sr.height;
+ let top=b.top-mh-10;if(top<8)top=b.bottom+10;selmenu.style.left=clamp(b.left+b.width/2-mw/2,8,innerWidth-mw-8)/z+'px';selmenu.style.top=clamp(top,8,innerHeight-mh-8)/z+'px';
 }
 scroller.addEventListener('pointerup',()=>{if(tool==='text')setTimeout(checkSel,0)});
 document.addEventListener('selectionchange',()=>{const s=getSelection();if(!s||s.isCollapsed)hideSelMenu()});
@@ -1382,6 +1393,7 @@ async function showSettings(){
  const segs=(name,opts,val)=>`<div class="seg" data-set="${name}">${opts.map(([v,l])=>`<button class="b${v===val?' on':''}" data-v="${v}">${l}</button>`).join('')}</div>`;
  const m=openModal(`<h2>Settings</h2>
  <div class="setrow"><label>Language<small>Interface language</small></label><div class="seg notr"><button class="b" data-lang="en">English</button><button class="b" data-lang="ar" style="font-family:Amiri,serif;font-size:15px">العربية</button></div></div>
+ <div class="setrow"><label>Interface size<small>Auto grows it on large screens</small></label>${segs('uiz',[['auto','Auto'],['1','Normal'],['1.2','Large'],['1.4','Larger']],String(S.uiz??'auto'))}</div>
  <div class="setrow"><label>Theme<small>Auto follows your computer</small></label>${segs('theme',[['auto','Auto'],['dark','Dark'],['light','Light']],S.theme)}</div>
  <div class="setrow"><label>Page colour<small>White, warm paper, or dark for night</small></label>${segs('tone',[['normal','White'],['sepia','Warm'],['night','Dark']],S.tone)}</div>
  <div class="setrow"><label for="sAuthor">Your name<small>Shown on comments</small></label><input class="fld" id="sAuthor" type="text" value="${esc(S.author)}" maxlength="40"></div>
@@ -1396,7 +1408,7 @@ async function showSettings(){
  ${D?`<div class="setrow"><label>This file's saved data<small>Annotations, comments, bookmarks, position</small></label><button class="b danger" id="sClear">Clear</button></div>`:''}
  <div class="mact"><button class="b primary" data-close>Done</button></div>`);
  $$('[data-lang]').forEach(b=>b.classList.toggle('on',b.dataset.lang===(S.lang||'en')));
- m.querySelectorAll('[data-set]').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;S[g.dataset.set]=b.dataset.v;saveS();applyTheme();g.querySelectorAll('.b').forEach(x=>x.classList.toggle('on',x===b))}));
+ m.querySelectorAll('[data-set]').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;S[g.dataset.set]=b.dataset.v;saveS();applyTheme();applyUIZ();g.querySelectorAll('.b').forEach(x=>x.classList.toggle('on',x===b))}));
  $('#sAuthor').addEventListener('input',e=>{S.author=e.target.value.trim()||'Me';saveS()});
  $('#sCover').addEventListener('change',e=>{S.cover=e.target.checked;saveS();if(D){buildThumbs();layout()}});
  $('#sFlip').addEventListener('change',e=>{S.flip=e.target.checked;saveS()});
@@ -1572,7 +1584,7 @@ const AR={
 'Sidebar':'الشريط الجانبي','Switch book (K)':'تبديل الكتاب (K)','Back to library':'العودة إلى المكتبة','Previous':'السابق','Next':'التالي','Page number':'رقم الصفحة',
 'Continuous':'تمرير','Single':'صفحة واحدة','Book Flip':'كتاب','Continuous (1)':'تمرير (1)','Single page (2)':'صفحة واحدة (2)','Book flip (3)':'كتاب (3)',
 'English book: pages turn left to right':'كتاب إنجليزي: الصفحات تُقلب من اليسار إلى اليمين','Arabic book: pages turn right to left':'كتاب عربي: الصفحات تُقلب من اليمين إلى اليسار',
-'Night':'ليلي','Night mode (N)':'الوضع الليلي (N)','Saved locally':'محفوظ على الجهاز','Saving…':'جارٍ الحفظ…','Update available':'يتوفر تحديث','Later':'لاحقًا','Update now':'حدّث الآن','Download':'تنزيل','Updating…':'جارٍ التحديث…','This update needs the new installer.':'هذا التحديث يحتاج إلى المثبّت الجديد.','Downloading…':'جارٍ التنزيل…','Restarting…':'جارٍ إعادة التشغيل…','Updates':'التحديثات','Check for updates':'التحقق من التحديثات','Checking…':'جارٍ التحقق…','You have the latest version':'لديك أحدث إصدار','Could not check for updates right now':'تعذّر التحقق من التحديثات الآن','The update could not be downloaded. Try again later.':'تعذّر تنزيل التحديث. حاول لاحقًا.','Light or dark theme':'مظهر فاتح أو داكن','Dark theme':'المظهر الداكن','Light theme':'المظهر الفاتح','Start fresh':'بداية جديدة','Removes every book, note and setting from this app':'يحذف كل الكتب والملاحظات والإعدادات من التطبيق','Start fresh?':'بداية جديدة؟','Your Edited Books folder is kept.':'مجلد الكتب المعدّلة سيبقى.','This cannot be undone.':'لا يمكن التراجع عن ذلك.','Clearing…':'جارٍ المسح…','Not saved here':'غير محفوظ هنا',
+'Night':'ليلي','Night mode (N)':'الوضع الليلي (N)','Saved locally':'محفوظ على الجهاز','Saving…':'جارٍ الحفظ…','Interface size':'حجم الواجهة','Auto grows it on large screens':'التلقائي يكبّرها على الشاشات الكبيرة','Normal':'عادي','Large':'كبير','Larger':'أكبر','Select':'تحديد','Move':'نقل','Marker':'تظليل حر','Box':'مربع','Circle':'دائرة','Cover':'تغطية','Erase':'مسح','Update available':'يتوفر تحديث','Later':'لاحقًا','Update now':'حدّث الآن','Download':'تنزيل','Updating…':'جارٍ التحديث…','This update needs the new installer.':'هذا التحديث يحتاج إلى المثبّت الجديد.','Downloading…':'جارٍ التنزيل…','Restarting…':'جارٍ إعادة التشغيل…','Updates':'التحديثات','Check for updates':'التحقق من التحديثات','Checking…':'جارٍ التحقق…','You have the latest version':'لديك أحدث إصدار','Could not check for updates right now':'تعذّر التحقق من التحديثات الآن','The update could not be downloaded. Try again later.':'تعذّر تنزيل التحديث. حاول لاحقًا.','Light or dark theme':'مظهر فاتح أو داكن','Dark theme':'المظهر الداكن','Light theme':'المظهر الفاتح','Start fresh':'بداية جديدة','Removes every book, note and setting from this app':'يحذف كل الكتب والملاحظات والإعدادات من التطبيق','Start fresh?':'بداية جديدة؟','Your Edited Books folder is kept.':'مجلد الكتب المعدّلة سيبقى.','This cannot be undone.':'لا يمكن التراجع عن ذلك.','Clearing…':'جارٍ المسح…','Not saved here':'غير محفوظ هنا',
 'Zoom out (-)':'تصغير (-)','Zoom in (+)':'تكبير (+)','Zoom options':'خيارات التكبير','Fit page':'ملاءمة الصفحة','Fit width':'ملاءمة العرض','Fit page or width (0)':'ملاءمة الصفحة أو العرض (0)',
 'Full screen (F)':'ملء الشاشة (F)','Bookmark this page (B)':'وضع علامة على الصفحة (B)','Edit':'تحرير','Edit and annotate':'تحرير وتعليق','Comments':'التعليقات','Add a book (Ctrl+O)':'إضافة كتاب (Ctrl+O)','Settings':'الإعدادات','Keyboard shortcuts (?)':'اختصارات لوحة المفاتيح (?)','Export':'تصدير',
 'Undo (Ctrl+Z)':'تراجع (Ctrl+Z)','Redo (Ctrl+Shift+Z)':'إعادة (Ctrl+Shift+Z)','Page':'الصفحة','Rotate page left':'تدوير الصفحة لليسار','Rotate page right':'تدوير الصفحة لليمين','Delete page':'حذف الصفحة',
@@ -1658,7 +1670,7 @@ updateEditBar();updateUndo();
 const FD=window.folioDesktop;
 const openPassed=f=>{try{const u=f.data instanceof Uint8Array?f.data:new Uint8Array(f.data);openBytes(u.buffer.slice(u.byteOffset,u.byteOffset+u.byteLength),f.name)}catch(e){toast('Could not open that file')}};
 if(FD&&FD.onOpenFile)FD.onOpenFile(openPassed);
-applyLang();
+applyLang();applyUIZ();
 if(!S.setup)openOnb();
 renderHome().then(async()=>{let pf=null;try{pf=FD&&FD.pending?await FD.pending():null}catch(e){}if(pf)return openPassed(pf);const last=LS.get('lastfp',null);if(last&&LIB.some(b=>b.fp===last))openLib(last)});
 if(!pdfjs)toast('The PDF engine did not load. Check your connection and reload.',6000);
