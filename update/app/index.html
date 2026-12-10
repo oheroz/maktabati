@@ -1353,9 +1353,20 @@ async function renderHome(){
  await loadLib();const box=$('#books');
  app.classList.toggle('emptylib',!LIB.length);renderCat();
  if(!LIB.length){box.innerHTML='';return}
+ setTimeout(fillCovers,300);
  box.innerHTML=`<div class="libh"><h3>Your library</h3><span class="mute small">${LIB.length} book${LIB.length===1?'':'s'} on this device</span></div><div class="rgrid">${LIB.map(b=>{const pct=b.pages?Math.round((b.cur+1)/b.pages*100):0;return`<div class="rc"><button class="rco" data-fp="${esc(b.fp)}"><span class="cov">${b.cover?`<img src="${esc(b.cover)}" alt="">`:ic('book')}</span><span class="rcn" dir="auto" title="${esc(b.name)}">${esc(b.name)}</span><span class="rcm">${b.opened?`Page ${b.cur+1} of ${b.pages}`:`${b.pages?b.pages+' pages · ':''}Not started`}</span><span class="rcm">${b.ann?`${b.ann} note${b.ann===1?'':'s'} · `:''}${fmtTime(b.updated)}</span>${b.opened?`<span class="bar"><i style="width:${pct}%"></i></span>`:''}</button><div class="rca"><button data-ren="${esc(b.fp)}" title="Rename" aria-label="Rename">${ic('edit')}</button><button data-rm="${esc(b.fp)}" title="Remove" aria-label="Remove">${ic('trash')}</button></div></div>`}).join('')}</div>`;
 }
 const renderRecent=renderHome;
+let coverBusy=false;
+async function fillCovers(){
+ if(coverBusy||!pdfjs)return;coverBusy=true;
+ try{for(const b of LIB.filter(x=>!x.cover).slice(0,12)){
+  if(D)break;let f=null;try{f=await DB.get('files',b.fp)}catch(e){}if(!f||!f.blob)continue;
+  try{const pdf=await pdfjs.getDocument({data:new Uint8Array(await f.blob.arrayBuffer()),isEvalSupported:false}).promise;const pg=await pdf.getPage(1),v0=pg.getViewport({scale:1}),vp=pg.getViewport({scale:200/v0.width}),c=document.createElement('canvas');c.width=Math.ceil(vp.width);c.height=Math.ceil(vp.height);await pg.render({canvasContext:c.getContext('2d',{alpha:false}),viewport:vp}).promise;const cover=c.toDataURL('image/jpeg',.72);pdf.destroy();
+   const d=await DB.get('docs',b.fp)||{fp:b.fp,name:f.name,updated:b.updated};d.cover=cover;await DB.put('docs',d);
+   const img=document.querySelector(`.rco[data-fp="${CSS.escape(b.fp)}"] .cov`);if(img)img.innerHTML=`<img src="${cover}" alt="">`;b.cover=cover}catch(e){}
+ }}finally{coverBusy=false}
+}
 $('#books').addEventListener('click',async e=>{
  const rn=e.target.closest('[data-ren]');if(rn){const fp=rn.dataset.ren,b=LIB.find(x=>x.fp===fp);const v=await dialog({title:'Rename book',input:{value:b?b.name:'',ph:'Book title'},buttons:[{label:'Cancel',val:null},{label:'Save',val:true,primary:true}]});if(v==null||!v.trim())return;try{const d=await DB.get('docs',fp)||{fp,name:b?b.name:'Book'};d.title=v.trim().slice(0,120);await DB.put('docs',d)}catch(_){}renderHome();return}
  const x=e.target.closest('[data-rm]');if(x){const fp=x.dataset.rm,b=LIB.find(q=>q.fp===fp);const ok=await dialog({title:'Remove this book?',body:`<p><b>${esc(b?b.name:'This book')}</b>, with its highlights, comments and bookmarks, will be deleted from this device. Export your annotations first if you want to keep them.</p>`,buttons:[{label:'Cancel',val:null},{label:'Remove',val:true,danger:true}]});if(!ok)return;await DB.del('docs',fp).catch(()=>{});await DB.del('files',fp).catch(()=>{});if(LS.get('lastfp',null)===fp)LS.set('lastfp',null);renderHome();return}
