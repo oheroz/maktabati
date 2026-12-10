@@ -6,7 +6,8 @@ Read your books like books, highlight and write in them, keep threaded notes bes
 
 ## Download
 
-**[Download Maktabati for Windows](https://github.com/oheroz/maktabati/releases/latest/download/Maktabati-Setup.exe)**
+<a id="download"></a>
+**[Download Maktabati for Windows](https://github.com/oheroz/maktabati/raw/main/Maktabati-Setup.exe)** (about 90 MB)
 
 1. Run `Maktabati-Setup.exe`.
 2. If Windows shows "Windows protected your PC", click **More info**, then **Run anyway**. The app isn't code-signed, so Windows shows this for any new installer.
@@ -14,7 +15,7 @@ Read your books like books, highlight and write in them, keep threaded notes bes
 
 ## Updates
 
-You only install once. When a new version is out, Maktabati shows **Update available** in the corner. Click **Update now** and it updates and reopens by itself. Your books and notes are kept.
+You only install once. When a new version is out, Maktabati shows **Update available** in the corner. Click **Update now** and it updates in a few seconds, no reinstall. Your books and notes are kept.
 
 ## Your data
 
