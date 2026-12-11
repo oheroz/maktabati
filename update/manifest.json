@@ -1,8 +1,8 @@
 {
- "version": "1.7.0",
- "notes": "A redesigned Maktabati. The reading bar is down to a few buttons, with layout, page colour and zoom under Aa. Edit tools sit in a dock at the bottom. Home opens on the book you were reading, and Discover has a search box.",
- "minShell": "1.6.0",
- "installer": "https://github.com/oheroz/maktabati#download",
+ "version": "1.7.1",
+ "notes": "Fixes a crash when adding books with Arabic names from Discover. This one needs a quick reinstall: tap Download, run the installer, and your books and notes stay where they are.",
+ "minShell": "1.7.1",
+ "installer": "https://github.com/oheroz/maktabati/raw/main/Maktabati-Setup.exe",
  "files": {
   "index.html": "2d5ce50bc94de180c98eaca8a55b63becedd349799f81ba43c0842a9a0bd11db",
   "intro.mp3": "1b5636b9316850f328a3a7af1ac0908697bed6fe68be12e69cd90a60c9dfe93d",
