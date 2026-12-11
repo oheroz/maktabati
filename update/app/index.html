@@ -132,33 +132,50 @@ kbd{font:11px Inter,sans-serif;padding:1px 5px;border-radius:4px;background:rgba
 .zrow .zoom{display:flex;align-items:center;background:var(--panel2);border-radius:9px;padding:2px}
 .zrow .zoom .b{height:30px;width:30px}
 #zpct{min-width:48px;text-align:center;font-variant-numeric:tabular-nums;font-size:13px}
-#eb{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:20;display:none;align-items:center;gap:4px;max-width:calc(100vw - 24px);padding:6px 8px;border:1px solid var(--line);border-radius:16px;background:var(--panel);box-shadow:0 14px 44px rgba(0,0,0,.45);overflow-x:auto;scrollbar-width:none}
+#eb{position:static;display:none;align-items:center;justify-content:center;gap:10px;padding:5px 14px;border-bottom:1px solid var(--line);background:var(--panel);overflow-x:auto;scrollbar-width:none;flex:none;zoom:var(--uiz,1)}
 #eb::-webkit-scrollbar{display:none}
 #app.edit:not(.nodoc) #eb{display:flex}
 #app.notb #eb{display:none!important}
 #eb .sep{height:28px}
-#bDone{height:36px;padding:0 16px;margin-inline-start:4px}
-#app.edit #stage{padding-bottom:110px}#app.edit #column{padding-bottom:130px}
+#app:not(.edit) .ed{display:none!important}
+.tbl{gap:2px}
+.tbc{gap:10px;align-items:center}
+.modes .b{height:30px;gap:6px;padding:0 12px;font-size:13px}.modes .ic{width:15px;height:15px}
+#app.edit .modes #bEdit.on{background:var(--acc);color:#1c1608;box-shadow:none}
+#app.edit #tb{border-bottom-color:transparent}
+#eopts{display:flex;align-items:center;gap:12px}
+#eb .pal{gap:7px}#eb .pal .sw{width:24px;height:24px;margin:0;border:0;box-shadow:inset 0 0 0 1.5px rgba(140,140,140,.7)}
+#eb .pal .sw.on{box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--acc2)}
+.szs{display:flex;gap:2px;background:var(--panel2);border-radius:9px;padding:2px}
+.szp{width:32px;height:30px;border-radius:7px;display:grid;place-items:center}
+.szp i{display:block;width:var(--d);height:var(--d);border-radius:50%;background:var(--ink)}
+.szp:hover{background:var(--hov)}.szp.on{background:var(--panel);box-shadow:inset 0 0 0 1px var(--line)}
+.kinds .b{height:32px;gap:6px;font-size:12.5px}.kinds .ic{width:16px;height:16px}
+#eb .hint{font-size:12.5px;color:var(--mute);white-space:nowrap}
+#slotPick{position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;border:0;padding:0}
+#szpop{width:230px;padding:12px 14px}
+#szpop .zr{display:flex;align-items:center;gap:10px}#szpop input{flex:1;accent-color:var(--acc)}#szpop b{min-width:34px;text-align:end;font-variant-numeric:tabular-nums;font-size:13px}
 #pill{display:none!important}#app.notb:not(.nodoc) #pill{display:flex!important}
 .nav{opacity:0;transition:opacity .2s}#viewer:hover .nav{opacity:.85}.nav:hover{opacity:1}
-@media(max-width:900px){.saved,#bClose span{display:none}.libbtn{max-width:180px}}
+@media(max-width:1180px){.saved{display:none}}@media(max-width:1000px){.modes span{display:none}.modes .b{padding:0 9px}.libbtn{max-width:170px}}
 @media(max-width:640px){#tb{grid-template-columns:minmax(0,1fr) auto;height:auto;padding:6px 8px;row-gap:4px}.tbc{grid-column:1/-1;order:3}.brand b{display:none}}
 </style>
 <header id="tb">
  <div class="tbl">
   <div class="brand lo"><svg class="mlogo" viewBox="0 0 80 80" aria-hidden="true"><rect x="2" y="2" width="76" height="76" rx="18" fill="#c9a45c"/><path d="M40 22c-8-5-17-6-25-4v40c8-2 17-1 25 4z" fill="#fff"/><path d="M40 22c8-5 17-6 25-4v40c-8-2-17-1-25 4z" fill="#f3ead6"/><path d="M46 44h15" stroke="#1c1608" stroke-width="5" stroke-linecap="round" opacity=".35"/></svg><b>Maktabati</b><span class="ar" lang="ar">مكتبتي</span></div>
-  <button class="b dc" id="bClose" title="Back to library"><i data-ic="chl"></i><span>Library</span></button>
-  <button class="libbtn dc" id="bLib" data-menu title="Switch book (K)"><span id="fname" dir="auto"></span><i data-ic="chd"></i></button>
-  <span id="fsize" hidden></span>
+  <button class="b sq dc" id="bClose" title="Library"><i data-ic="books"></i></button>
+  <button class="b sq dc" id="bSide" title="Pages, contents and bookmarks"><i data-ic="sidebar"></i></button>
+  <button class="b sq dc" id="bSearch" title="Search in this book (Ctrl+F)"><i data-ic="search"></i></button>
+  <button class="b sq dc" id="bMark" title="Bookmark this page (B)"><i data-ic="bookmark"></i></button>
   <span class="saved dc" id="saved"><i data-ic="check"></i><span id="savedT">Saved locally</span></span>
  </div>
- <div class="tbc dc"><div class="pgnav"><button class="b sq" id="bPrev" title="Previous"><i data-ic="chl"></i></button><input id="pgin" inputmode="numeric" aria-label="Page number"><span class="mute">/&nbsp;<span id="pgtot">0</span></span><button class="b sq" id="bNext" title="Next"><i data-ic="chr"></i></button></div></div>
+ <div class="tbc dc"><button class="libbtn" id="bLib" data-menu title="Switch book (K)"><span id="fname" dir="auto"></span><i data-ic="chd"></i></button><span id="fsize" hidden></span><div class="pgnav"><button class="b sq" id="bPrev" title="Previous"><i data-ic="chl"></i></button><input id="pgin" inputmode="numeric" aria-label="Page number"><span class="mute">/&nbsp;<span id="pgtot">0</span></span><button class="b sq" id="bNext" title="Next"><i data-ic="chr"></i></button></div></div>
  <div class="tbr">
-  <button class="b sq dc" id="bSide" title="Pages and contents"><i data-ic="sidebar"></i></button>
-  <button class="b sq dc" id="bSearch" title="Search (Ctrl+F)"><i data-ic="search"></i></button>
-  <button class="b dc" id="bCom" title="Notes"><i data-ic="comment"></i><span class="badge" id="cbadge"></span></button>
+  <button class="b sq dc ed" id="bUndo" title="Undo (Ctrl+Z)"><i data-ic="undo"></i></button>
+  <button class="b sq dc ed" id="bRedo" title="Redo (Ctrl+Shift+Z)"><i data-ic="redo"></i></button>
+  <button class="b sq dc" id="bCom" title="Notes"><i data-ic="comment"></i><span class="badge" id="cbadge"></span></button>
   <button class="b dc aabtn" id="bAa" title="Reading options" data-menu aria-label="Reading options">Aa</button>
-  <button class="b dc" id="bEdit" title="Edit and annotate"><i data-ic="edit"></i><span class="lb">Edit</span></button>
+  <div class="seg modes dc" role="group" aria-label="Mode"><button class="b" id="bRead" title="Read only: nothing on the page changes by accident"><i data-ic="book"></i><span>Read</span></button><button class="b" id="bEdit" title="Edit: write, highlight and draw"><i data-ic="pen"></i><span>Edit</span></button></div>
   <button class="b sq dc" id="bMore" title="More" data-menu aria-label="More"><i data-ic="dots"></i></button>
   <button class="b primary lo" id="bOpen" title="Add books (Ctrl+O)"><i data-ic="plus"></i><span>Add books</span></button>
   <span class="sep lo"></span>
@@ -175,11 +192,8 @@ kbd{font:11px Inter,sans-serif;padding:1px 5px;border-radius:4px;background:rgba
  <div class="pr"><label>Zoom</label><div class="zrow"><div class="zoom"><button class="b sq" id="bZo" title="Zoom out (-)"><i data-ic="zout"></i></button><span id="zpct">100%</span><button class="b sq" id="bZi" title="Zoom in (+)"><i data-ic="zin"></i></button></div><div class="seg"><button class="b" data-fit="page">Fit page</button><button class="b" data-fit="width">Fit width</button></div></div></div>
  <div class="pr"><label>Theme</label><div class="seg"><button class="b" data-th="dark">Dark</button><button class="b" data-th="light">Light</button><button class="b" data-th="auto">Auto</button></div></div>
 </div>
-<div id="eb" class="dc">
- <div id="tools"></div><span class="sep"></span><div id="eopts"></div><span class="sep"></span>
- <button class="b sq" id="bUndo" title="Undo (Ctrl+Z)"><i data-ic="undo"></i></button><button class="b sq" id="bRedo" title="Redo (Ctrl+Shift+Z)"><i data-ic="redo"></i></button>
- <button class="b primary" id="bDone">Done</button>
-</div>
+<div id="szpop" class="pop" hidden><div class="zr"><input type="range" id="szr" min="1" max="24"><b id="szv"></b></div></div><input type="color" id="slotPick" tabindex="-1" aria-hidden="true">
+<div id="eb" class="dc"><div id="tools"></div><span class="sep"></span><div id="eopts"></div></div>
 
 <style>
 #main{flex:1;display:flex;min-height:0;position:relative}
@@ -437,17 +451,101 @@ svg.ann{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointe
 .drop .ic{width:18px;height:18px;color:var(--acc2)}
 .priv{margin-top:14px}
 @media(max-width:640px){.cont{flex-direction:column;align-items:flex-start;padding:18px}.ccov{width:100px}.shelf{grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:20px 14px}.tmore{opacity:1}#catSearch{width:100%}}
+/* ===== 1.8 library, modelled on Goodnotes ===== */
+.nodoc #home{display:flex}
+#lnav{width:232px;flex:none;display:flex;flex-direction:column;gap:2px;padding:18px 12px 14px;border-inline-end:1px solid var(--line);background:var(--panel);overflow:auto;zoom:var(--uiz,1)}
+.ln{display:flex;align-items:center;gap:11px;height:38px;padding:0 11px;border-radius:9px;color:var(--ink);font-size:14px;font-weight:500;text-align:start;width:100%}
+.ln .ic{width:18px;height:18px;color:var(--mute);flex:none}
+.ln span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ln em{font-style:normal;font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+.ln:hover{background:var(--hov)}
+.ln.on{background:color-mix(in srgb,var(--acc) 17%,transparent);color:var(--acc2)}.ln.on .ic{color:var(--acc2)}
+.lnh{display:flex;align-items:center;justify-content:space-between;margin:18px 4px 4px 11px;font-size:12px;font-weight:600;color:var(--mute)}
+.lnh .b{width:28px;height:28px}
+.fl{position:relative}.fl .ln{padding-inline-end:34px}
+.fl .fmore{position:absolute;top:5px;inset-inline-end:4px;width:28px;height:28px;border-radius:7px;display:grid;place-items:center;color:var(--mute);opacity:0}
+.fl:hover .fmore,.fmore:focus-visible{opacity:1}.fmore:hover{background:var(--hov);color:var(--ink)}.fmore .ic{width:16px;height:16px}
+.fl .ln.drop-on{outline:2px dashed var(--acc);outline-offset:-2px}
+.nofold{font-size:12.5px;color:var(--mute);padding:4px 11px;line-height:1.45}
+#lnav .priv{margin-top:auto;padding:14px 11px 0;font-size:12px;justify-content:flex-start;text-align:start}
+#home .hw{flex:1;min-width:0;max-width:none;margin:0;padding:22px clamp(18px,3vw,40px) 60px;overflow:auto;zoom:var(--uiz,1)}
+.lhead{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:0 0 22px;max-width:1240px}
+.lht{display:flex;align-items:baseline;gap:10px;min-width:0}
+.lht h1{margin:0;font-size:26px;letter-spacing:-.015em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lhc{display:flex;align-items:center;gap:8px}
+#lSearch{width:220px;height:34px}
+#lSort{height:34px;gap:6px;color:var(--mute)}#lSort .ic{width:16px;height:16px}
+#lView .b{width:34px;height:30px}
+#books,#cat,.drop{max-width:1240px}
+.shelf{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:30px 22px;margin-bottom:30px}
+.tile .cov{margin-bottom:9px}
+.tt{display:flex;align-items:flex-start;gap:2px;min-width:0}
+.tt .rcn{flex:1;min-width:0;font-weight:600;font-size:13.5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
+.tile .rcm{font-size:12px;color:var(--mute);margin-top:2px;display:block}
+.tdn{flex:none;width:24px;height:22px;border-radius:6px;display:grid;place-items:center;color:var(--mute)}
+.tdn:hover{background:var(--hov);color:var(--ink)}.tdn .ic{width:15px;height:15px}
+.tstar{position:absolute;top:7px;inset-inline-start:7px;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:rgba(10,12,16,.6);color:#fff;opacity:0;transition:opacity .15s}
+.tstar .ic{width:16px;height:16px}.tstar.on{opacity:1;color:#ffcf4d}
+.tile:hover .tstar,.tstar:focus-visible{opacity:1}
+.lrows{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:30px}
+.lrow{display:grid;grid-template-columns:40px minmax(0,1fr) 150px 120px 28px 28px;align-items:center;gap:14px;padding:8px 14px;border-bottom:1px solid var(--line);cursor:pointer}
+.lrow:last-child{border-bottom:0}.lrow:hover{background:var(--hov)}
+.lrow .mini{width:40px;height:54px;border-radius:3px;overflow:hidden;background:var(--panel2);display:grid;place-items:center;color:var(--acc2);box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.lrow .mini img{width:100%;height:100%;object-fit:cover}.lrow .mini .ic{width:18px;height:18px}
+.lrow .ltl{min-width:0}.lrow .ltl b{display:block;font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lrow .ltl small{font-size:12px;color:var(--mute)}
+.lrow .lpg{font-size:12.5px;color:var(--mute);display:flex;flex-direction:column;gap:5px}
+.lrow .lpg .bar{height:3px}
+.lrow .ldt{font-size:12.5px;color:var(--mute)}
+.lrow .tstar{position:static;opacity:1;background:none;color:var(--mute);width:28px;height:28px}
+.lrow .tstar.on{color:#e9b100}
+.lrow .tstar:not(.on){opacity:0}.lrow:hover .tstar{opacity:1}
+.lsec{margin:8px 0 12px;font-size:15px}
+.bml{display:flex;flex-direction:column;gap:6px;margin-bottom:30px;max-width:760px}
+.bm{display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);text-align:start;width:100%}
+.bm:hover{background:var(--hov)}
+.bm .mini{width:30px;height:40px;border-radius:3px;overflow:hidden;background:var(--panel2);flex:none}.bm .mini img{width:100%;height:100%;object-fit:cover}
+.bm .bmt{flex:1;min-width:0}.bm .bmt b{display:block;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bm .bmt small{font-size:12px;color:var(--mute)}
+.bm .bmp{font-size:12.5px;color:var(--acc2);white-space:nowrap}
+.lempty{padding:50px 10px;text-align:center;color:var(--mute);font-size:14.5px;line-height:1.55;max-width:460px;margin:0 auto}
+.lempty .ic{width:34px;height:34px;color:var(--acc2);margin-bottom:8px}
+.lempty b{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}
+.empty-hero .row2{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+#cat{border-top:0;padding-top:0}
+.cath{margin:0 0 18px}
+.vdiscover .drop,.vfav .drop,.vrecent .drop{display:none}
+@media(max-width:760px){
+ .nodoc #home{flex-direction:column}
+ #lnav{width:auto;flex-direction:row;align-items:center;gap:4px;padding:8px 10px;border-inline-end:0;border-bottom:1px solid var(--line);overflow-x:auto;overflow-y:hidden}
+ .ln{width:auto;flex:none;height:34px}.ln em{display:none}
+ .lnh,#lnav .priv,.fmore{display:none}#folders{display:contents}.fl{flex:none}.fl .ln{padding-inline-end:11px}.nofold{display:none}
+ #lSearch{width:100%}.lhc{flex:1}.lrow{grid-template-columns:36px minmax(0,1fr) 28px 28px}.lrow .lpg,.lrow .ldt{display:none}
+}
 #load{position:absolute;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:color-mix(in srgb,var(--bg) 82%,transparent);font-size:14px}
 #load[hidden]{display:none}
 .spin{width:34px;height:34px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--acc);animation:spin .8s linear infinite}
 </style>
- <div id="home"><div class="hw">
-  <section id="cont"></section>
+ <div id="home">
+ <aside id="lnav" aria-label="Library">
+  <button class="ln" data-view="books"><i data-ic="books"></i><span>Books</span><em id="cBooks"></em></button>
+  <button class="ln" data-view="fav"><i data-ic="star"></i><span>Favourites</span><em id="cFav"></em></button>
+  <button class="ln" data-view="recent"><i data-ic="clock"></i><span>Recent</span></button>
+  <button class="ln" data-view="discover"><i data-ic="compass"></i><span>Discover</span></button>
+  <div class="lnh"><span>Folders</span><button class="b sq" id="newFolder" title="New folder" aria-label="New folder"><i data-ic="plus"></i></button></div>
+  <div id="folders"></div>
+  <div class="priv"><i data-ic="shield"></i><span>Everything stays on this device.</span></div>
+ </aside>
+ <div class="hw">
+  <div class="lhead">
+   <div class="lht"><h1 id="lTitle">Books</h1><span id="lCount" class="mute"></span></div>
+   <div class="lhc"><input class="fld" id="lSearch" type="search" placeholder="Search" autocomplete="off" aria-label="Search"><button class="b" id="lSort" data-menu title="Sort"><i data-ic="sortic"></i><span id="lSortT">Recent</span></button><div class="seg" id="lView"><button class="b sq" data-lv="grid" title="Grid" aria-label="Grid"><i data-ic="grid"></i></button><button class="b sq" data-lv="list" title="List" aria-label="List"><i data-ic="list"></i></button></div></div>
+  </div>
   <div id="books"></div>
-  <section id="cat"></section>
+  <section id="cat" hidden></section>
   <label class="drop" id="drop"><input type="file" accept="application/pdf,.pdf" id="fileIn2" multiple hidden><i data-ic="upload"></i><span>Drop PDFs anywhere to add them, or <span class="lnk">choose files</span></span></label>
-  <div class="priv"><i data-ic="shield"></i>Everything stays on this device.</div>
- </div></div>
+ </div>
+</div>
  <div id="load" hidden><div class="spin"></div><span id="loadT"></span></div>
 </section>
 
@@ -655,7 +753,7 @@ copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 
 eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
 json:'<path d="M8 4H7a2 2 0 0 0-2 2v4l-2 2 2 2v4a2 2 0 0 0 2 2h1M16 4h1a2 2 0 0 1 2 2v4l2 2-2 2v4a2 2 0 0 1-2 2h-1"/>',
 upload:'<path d="M12 20V9M7 14l5-5 5 5M5 4h14"/>',
-vol:'<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>',mute:'<path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 6 6M22 9l-6 6"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',dots:'<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>',plus:'<path d="M12 5v14M5 12h14"/>',desktop:'<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>'
+vol:'<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>',mute:'<path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 6 6M22 9l-6 6"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',bookmarkf:'<path fill="currentColor" d="M6 3h12v18l-6-4-6 4z"/>',star:'<path d="m12 3.5 2.6 5.3 5.9.9-4.2 4.1 1 5.8L12 16.9l-5.3 2.7 1-5.8-4.2-4.1 5.9-.9z"/>',starf:'<path fill="currentColor" d="m12 3.5 2.6 5.3 5.9.9-4.2 4.1 1 5.8L12 16.9l-5.3 2.7 1-5.8-4.2-4.1 5.9-.9z"/>',clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',compass:'<circle cx="12" cy="12" r="8.5"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',books:'<path d="M5 4h3v16H5zM10 4h3v16h-3zM15.2 5.2l2.8-.8 3.6 14.8-2.8.8z"/>',sortic:'<path d="M7 4v16M4 17l3 3 3-3M14 6h7M14 12h5M14 18h3"/>',lasso:'<path d="M12 4c4.7 0 8 2.3 8 5.2s-3.3 5.3-8 5.3-8-2.4-8-5.3S7.3 4 12 4z"/><path d="M6.5 13.2c-.8.9-1 2-.3 3 .9 1.3 3 1.1 3.5-.3.4-1.3-1-2-2-1.4-1.4.9-1.6 3.3-.3 5"/>',dots:'<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>',plus:'<path d="M12 5v14M5 12h14"/>',desktop:'<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>'
 };
 const ic=n=>`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]||''}</svg>`;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -670,7 +768,7 @@ $$('i[data-ic]').forEach(e=>{e.innerHTML=ic(e.dataset.ic)});
 
 /* ---------- settings & storage ---------- */
 const LS={get(k,d){try{const v=localStorage.getItem('folio.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('folio.'+k,JSON.stringify(v))}catch(e){}}};
-const S=Object.assign({theme:'auto',tone:'normal',author:'Me',flip:true,cover:false,edit:false,side:false,tb:true,color:'#e11d48',hl:'#fde047',width:2,mwidth:14,size:14,fill:false,marks:true,mode:'book',dir:'ltr',lang:(navigator.language||'').toLowerCase().startsWith('ar')?'ar':'en'},LS.get('settings',{}));
+const S=Object.assign({theme:'auto',tone:'normal',author:'Me',flip:true,cover:false,edit:false,side:false,tb:true,color:'#e11d48',hl:'#fde047',width:2,mwidth:14,cols:['#111827','#e11d48','#2563eb','#16a34a','#7c3aed'],hcols:['#fde047','#86efac','#7dd3fc','#f9a8d4','#fdba74'],pws:[1,2,4],mws:[8,14,24],hlKind:'marker',shapeKind:'rect',size:14,fill:false,marks:true,mode:'book',dir:'ltr',lang:(navigator.language||'').toLowerCase().startsWith('ar')?'ar':'en'},LS.get('settings',{}));
 const saveS=()=>LS.set('settings',S);
 const DB={db:null,
  open(){return new Promise(res=>{try{const r=indexedDB.open('folio',1);r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('docs'))d.createObjectStore('docs',{keyPath:'fp'});if(!d.objectStoreNames.contains('files'))d.createObjectStore('files',{keyPath:'fp'})};r.onsuccess=()=>{this.db=r.result;res(true)};r.onerror=()=>res(false);r.onblocked=()=>res(false)}catch(e){res(false)}})},
@@ -853,7 +951,7 @@ function visualSides(si){
 }
 function computeScale(){
  if(!D.fit)return;const cont=D.mode==='continuous';
- const vw=Math.max(160,scroller.clientWidth-(cont?52:(innerWidth<700?24:150))),vh=Math.max(160,scroller.clientHeight-(cont?36:84)-(app.classList.contains('edit')?70:0));
+ const vw=Math.max(160,scroller.clientWidth-(cont?52:(innerWidth<700?24:150))),vh=Math.max(160,scroller.clientHeight-(cont?36:84));
  let w,h;
  if(D.mode==='book'){const sp=spreads()[spreadIdx(D.cur)]||[0];const ds=sp.map(pos=>dims(D.order[pos]));w=ds.length===2?ds[0][0]+ds[1][0]:ds[0][0]*2;h=Math.max(...ds.map(d=>d[1]))}
  else[w,h]=dims(D.order[D.cur]);
@@ -958,6 +1056,7 @@ function updateUI(){
  $$('[data-dir]').forEach(b=>b.classList.toggle('on',b.dataset.dir===D.dir));
  $('#zpct').textContent=Math.round(D.scale*100)+'%';
  $$('[data-fit]').forEach(b=>b.classList.toggle('on',b.dataset.fit===D.fit));
+ {const on=hasMark(D.order[D.cur]);$('#bMark').classList.toggle('on',on);$('#bMark').innerHTML=ic(on?'bookmarkf':'bookmark')}
  const atStart=cp[0]===0,atEnd=cp[cp.length-1]>=n-1;
  const rtl=D.dir==='rtl';$('#navL').disabled=rtl?atEnd:atStart;$('#navR').disabled=rtl?atStart:atEnd;
  $('#bPrev').disabled=atStart;$('#bNext').disabled=atEnd;
@@ -974,7 +1073,7 @@ function toggleNight(){S.tone=S.tone==='night'?'normal':'night';saveS();applyThe
 function toggleToolbar(){S.tb=!S.tb;saveS();app.classList.toggle('notb',!S.tb);updateUI();if(D&&D.fit)setTimeout(layout,0)}
 function toggleFS(){if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});else (app.requestFullscreen?app.requestFullscreen():Promise.reject()).catch(()=>toast('Full screen is not allowed in this view'))}
 function toggleSide(force){S.side=force??!S.side;saveS();app.classList.toggle('side',S.side);if(S.side)markThumbs()}
-function toggleEdit(force){S.edit=force??!S.edit;saveS();app.classList.toggle('edit',S.edit);$('#bEdit').classList.toggle('on',S.edit);if(!S.edit)setTool('text');if(D&&D.fit)setTimeout(()=>layout(),0)}
+function toggleEdit(force){S.edit=force??!S.edit;saveS();app.classList.toggle('edit',S.edit);$('#bEdit').classList.toggle('on',S.edit);$('#bRead').classList.toggle('on',!S.edit);$('#bRead').classList.toggle('on',!S.edit);if(!S.edit)setTool('text');else if(tool==='text'||tool==='hand')setTool(S.lastTool||'pen');if(D)setTimeout(()=>layout(),0)}
 function toggleComments(force){const on=force??!app.classList.contains('cpan');app.classList.toggle('cpan',on);$('#bCom').classList.toggle('on',on);if(!on&&D){setActive(null)}renderComments()}
 
 /* ---------- annotations: drawing ---------- */
@@ -1063,42 +1162,67 @@ function select(p,id){const prev=SEL;SEL=p==null?null:{p,id};if(prev&&PE[prev.p]
 function delSel(){const a=getSel();if(!a)return;const s=snapshot(),p=SEL.p,l=annsOf(p);l.splice(l.indexOf(a),1);SEL=null;commit(s);renderAnn(p);updateEditBar()}
 const TOOLS=[['text','cursor','Select text','Esc'],['select','pointer','Select, move and resize','V'],['hand','hand','Pan','G'],0,['hlrect','highlighter','Highlight an area','I'],['marker','marker','Highlighter pen','M'],['pen','pen','Pen','P'],['textbox','type','Add text','T'],['rect','square','Rectangle','R'],['ellipse','circle','Ellipse','O'],['arrow','arrow','Arrow','A'],['line','line','Line','L'],['whiteout','whiteout','White-out (cover existing text)','W'],['image','image','Image or signature','J'],['note','note','Comment pin','C'],['eraser','eraser','Eraser','E']];
 const TSHORT={text:'Select',select:'Move',hand:'Pan',hlrect:'Highlight',marker:'Marker',pen:'Pen',textbox:'Text',rect:'Box',ellipse:'Circle',arrow:'Arrow',line:'Line',whiteout:'Cover',image:'Image',note:'Note',eraser:'Erase'};
-const TBY=Object.fromEntries(TOOLS.filter(Boolean).map(t=>[t[0],t])),MAIN_T=['text','select','hlrect','marker','pen','textbox','note'],SHAPE_T=['rect','ellipse','arrow','line','whiteout','image','hand'];
-const tbtn=id=>{const t=TBY[id];return`<button class="b sq tool" data-tool="${id}" title="${t[2]}${t[3]?' ('+t[3]+')':''}" aria-label="${t[2]}">${ic(t[1])}<span class="tl">${TSHORT[id]}</span></button>`};
-$('#tools').innerHTML=MAIN_T.map(tbtn).join('')+`<button class="b sq tool" id="bShapes" data-menu title="Shapes, cover and image" aria-label="Shapes">${ic('square')}<span class="tl">Shapes</span></button>`+tbtn('eraser');
-$('#bShapes').addEventListener('click',e=>menu(e.currentTarget,SHAPE_T.map(id=>({label:TBY[id][2],icon:TBY[id][1],kbd:TBY[id][3],on:tool===id,act:()=>setTool(id)}))));
+const TBY=Object.fromEntries(TOOLS.filter(Boolean).map(t=>[t[0],t]));
+/* Goodnotes-style: one button per tool family, its options appear beside it */
+const LT=[['select','lasso','Select','Select, move and resize (V)'],['pen','pen','Pen','Pen (P)'],['hl','marker','Highlighter','Highlighter (M)'],['eraser','eraser','Eraser','Eraser (E)'],['shape','square','Shapes','Shapes (R)'],['textbox','type','Text','Text box (T)'],['note','note','Note','Note pin (C)'],['image','image','Image','Image or signature (J)']];
+const HL_K=['marker','hlrect'],SH_K=['rect','ellipse','arrow','line','whiteout'];
+const ltOf=t=>HL_K.includes(t)?'hl':SH_K.includes(t)?'shape':t;
+const ltTool=l=>l==='hl'?(S.hlKind||'marker'):l==='shape'?(S.shapeKind||'rect'):l;
+$('#tools').innerHTML=LT.map(([id,icn,lb,tt])=>`<button class="b sq tool" data-lt="${id}" title="${tt}" aria-label="${lb}">${ic(icn)}<span class="tl">${lb}</span></button>`).join('');
 function setTool(t){
  commitEditor();if(t==='image'&&!pendingImg){pickImage();return}
- tool=t;app.dataset.tool=t;if(t!=='select'&&SEL)select(null);hideSelMenu();
+ tool=t;app.dataset.tool=t;if(HL_K.includes(t))S.hlKind=t;if(SH_K.includes(t))S.shapeKind=t;if(!['text','hand','image'].includes(t))S.lastTool=t;if(t!=='select'&&SEL)select(null);hideSelMenu();
  if(t!=='text'&&!S.edit)toggleEdit(true);updateEditBar();
 }
 function pickImage(){$('#imgIn').value='';$('#imgIn').click()}
 $('#imgIn').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{const img=new Image();img.onload=()=>{const k=Math.min(1,1600/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);pendingImg={src:c.toDataURL('image/png'),w:c.width,h:c.height};tool='image';app.dataset.tool='image';if(!S.edit)toggleEdit(true);updateEditBar();toast('Click or drag on a page to place the image')};img.onerror=()=>toast('That image could not be read');img.src=rd.result};rd.readAsDataURL(f)});
 const PAL=['#111827','#e11d48','#f97316','#eab308','#16a34a','#2563eb','#7c3aed','#ffffff'],HPAL=['#fde047','#86efac','#7dd3fc','#f9a8d4','#fdba74','#c4b5fd'];
 function isHlAnn(a){return(a.type==='hl'&&(!a.style||a.style==='highlight'))||(a.type==='ink'&&!!a.blend)}
+const slotsHTML=(arr,cur,k)=>`<div class="pal">${arr.map((c,i)=>{const on=String(c).toLowerCase()===String(cur).toLowerCase();return`<button class="sw${on?' on':''}" data-slot="${k}:${i}" style="--c:${c};background:${c}" title="${on?'Click again to change this colour':'Colour'}" aria-label="Colour ${i+1}"></button>`}).join('')}</div>`;
+const sizesHTML=(arr,cur,k)=>`<div class="szs">${arr.map((w,i)=>{const on=+w===+cur;return`<button class="szp${on?' on':''}" data-size="${k}:${i}" title="${on?'Click again to adjust':'Thickness '+w}" aria-label="Thickness ${w}"><i style="--d:${Math.round(k==='m'?Math.min(20,4+w*.55):Math.min(16,3+w*2.2))}px"></i></button>`}).join('')}</div>`;
+const FSZ=[8,10,12,14,16,18,20,24,32,40,48,64];
+const fszHTML=sz=>{sz=Math.round(sz);return`<select id="fsz" class="sel" title="Font size">${FSZ.map(v=>`<option value="${v}"${v===sz?' selected':''}>${v} pt</option>`).join('')}${FSZ.includes(sz)?'':`<option selected value="${sz}">${sz} pt</option>`}</select>`};
+const fillHTML=on=>`<button class="b${on?' on':''}" id="fillb">Fill</button>`;
+const EHINT={select:'Click a mark to move, resize or recolour it',eraser:'Click a mark to erase it',note:'Click the page to pin a note',hand:'Drag to move around the page'};
 function updateEditBar(){
- $$('#tools [data-tool]').forEach(b=>b.classList.toggle('on',b.dataset.tool===tool));{const sb=$('#bShapes');if(sb){const isS=SHAPE_T.includes(tool);sb.classList.toggle('on',isS);sb.firstElementChild.outerHTML=ic(isS?TBY[tool][1]:'square')}}
+ const lt=ltOf(tool);
+ $$('#tools [data-lt]').forEach(b=>b.classList.toggle('on',b.dataset.lt===lt));
  if(!D){$('#eopts').innerHTML='';return}
- const a=getSel();
- const isHl=a?isHlAnn(a):['hlrect','marker'].includes(tool);
- const showColor=a?!['image','whiteout'].includes(a.type):!['text','select','hand','eraser','whiteout','image'].includes(tool);
- const cur=a?a.color:(isHl?S.hl:S.color);
- const showW=a?['ink','rect','ellipse','line','arrow'].includes(a.type):['pen','marker','rect','ellipse','line','arrow'].includes(tool);
- const wv=a?a.width:(tool==='marker'?S.mwidth:S.width);
- const showSize=a?a.type==='text':tool==='textbox';
- const showFill=a?['rect','ellipse'].includes(a.type):['rect','ellipse'].includes(tool);
- let h='';
- if(showColor)h+=`<div class="pal">${(isHl?HPAL:PAL).map(c=>`<button class="sw${c.toLowerCase()===String(cur).toLowerCase()?' on':''}" data-color="${c}" style="--c:${c}" title="${c}" aria-label="Colour ${c}"></button>`).join('')}<label class="sw cust" title="Custom colour"><input type="color" id="cpick" value="${/^#[0-9a-f]{6}$/i.test(cur)?cur:'#000000'}"></label></div>`;
- if(showW)h+=`<label class="rng" title="Thickness">${ic('line')}<input type="range" id="wrng" min="1" max="${isHl?40:24}" value="${wv}"><span id="wval">${wv}</span></label>`;
- if(showSize){const sz=Math.round(a?a.size:S.size);h+=`<select id="fsz" class="sel" title="Font size">${[8,10,12,14,16,18,20,24,32,40,48,64].map(v=>`<option value="${v}"${v===sz?' selected':''}>${v} pt</option>`).join('')}${[8,10,12,14,16,18,20,24,32,40,48,64].includes(sz)?'':`<option selected value="${sz}">${sz} pt</option>`}</select>`}
- if(showFill)h+=`<button class="b${(a?a.fill:S.fill)?' on':''}" id="fillb">Fill</button>`;
- if(!a&&tool==='image'&&pendingImg)h+='<span class="hint">Click to place</span>';
- if(a)h+=`<span class="sep"></span><button class="b" id="selCom">${ic('comment')}<span class="lb">Comment</span></button><button class="b" id="selDel" title="Delete (Del)">${ic('trash')}<span class="lb">Delete</span></button>`;
+ const a=getSel();let h='';
+ if(a){
+  const isHl=isHlAnn(a);
+  if(!['image','whiteout'].includes(a.type))h+=slotsHTML(isHl?S.hcols:S.cols,a.color,isHl?'h':'p');
+  if(['ink','rect','ellipse','line','arrow'].includes(a.type))h+=sizesHTML(isHl?S.mws:S.pws,a.width,isHl?'m':'p');
+  if(a.type==='text')h+=fszHTML(a.size);
+  if(['rect','ellipse'].includes(a.type))h+=fillHTML(a.fill);
+  h+=`<span class="sep"></span><button class="b" id="selCom">${ic('comment')}<span>Comment</span></button><button class="b" id="selDel" title="Delete (Del)">${ic('trash')}<span>Delete</span></button>`;
+ }else if(lt==='pen')h+=slotsHTML(S.cols,S.color,'p')+sizesHTML(S.pws,S.width,'p');
+ else if(lt==='hl')h+=`<div class="seg kinds"><button class="b${tool==='marker'?' on':''}" data-tool="marker">${ic('marker')}Freehand</button><button class="b${tool==='hlrect'?' on':''}" data-tool="hlrect">${ic('highlighter')}Box</button></div>`+slotsHTML(S.hcols,S.hl,'h')+(tool==='marker'?sizesHTML(S.mws,S.mwidth,'m'):'');
+ else if(lt==='shape'){h+=`<div class="seg kinds">${SH_K.map(k=>`<button class="b sq${tool===k?' on':''}" data-tool="${k}" title="${TBY[k][2]}" aria-label="${TBY[k][2]}">${ic(TBY[k][1])}</button>`).join('')}</div>`;if(tool==='whiteout')h+='<span class="hint">Drag over text to cover it with white</span>';else{h+=slotsHTML(S.cols,S.color,'p')+sizesHTML(S.pws,S.width,'p');if(tool==='rect'||tool==='ellipse')h+=fillHTML(S.fill)}}
+ else if(lt==='textbox')h+=slotsHTML(S.cols,S.color,'p')+fszHTML(S.size);
+ else if(lt==='image')h+=`<button class="b" id="imgPick">${ic('image')}<span>Choose image</span></button>`+(pendingImg?'<span class="hint">Click or drag on a page to place it</span>':'');
+ else if(EHINT[lt])h+=`<span class="hint">${EHINT[lt]}</span>`;
  $('#eopts').innerHTML=h;
 }
+function setWidth(w,live){const a=getSel();if(a){if(live){a.width=w;renderAnn(SEL.p);return}const s=snapshot();a.width=w;commit(s);renderAnn(SEL.p)}else{if(tool==='marker')S.mwidth=w;else S.width=w;saveS()}if(!live)updateEditBar()}
+/* click a selected colour again: change that slot */
+const slotPick=$('#slotPick');let slotT=null;
+function editSlot(btn,k,i){const r=btn.getBoundingClientRect();slotPick.style.left=r.left+'px';slotPick.style.top=r.bottom+'px';slotT={k,i,snap:getSel()?snapshot():null};slotPick.value=(k==='h'?S.hcols:S.cols)[i];try{slotPick.showPicker()}catch(e){slotPick.click()}}
+slotPick.addEventListener('input',()=>{if(!slotT)return;const v=slotPick.value,arr=slotT.k==='h'?S.hcols:S.cols;arr[slotT.i]=v;const a=getSel();if(a){a.color=v;renderAnn(SEL.p)}else{if(slotT.k==='h')S.hl=v;else S.color=v}saveS();updateEditBar()});
+slotPick.addEventListener('change',()=>{if(slotT&&slotT.snap){commit(slotT.snap);slotT.snap=null}saveS()});
+/* click a selected size again: adjust it */
+const szpop=$('#szpop');let szT=null;
+function editSize(btn,k,i){const arr=k==='m'?S.mws:S.pws;szT={k,i,snap:getSel()?snapshot():null};const r=$('#szr');r.max=k==='m'?40:24;r.value=arr[i];$('#szv').textContent=arr[i];szpop.hidden=false;const z=UIZ,br=btn.getBoundingClientRect(),w=szpop.getBoundingClientRect().width;szpop.style.left=clamp(br.left+br.width/2-w/2,8,innerWidth-w-8)/z+'px';szpop.style.top=(br.bottom+8)/z+'px'}
+$('#szr').addEventListener('input',e=>{if(!szT)return;const v=+e.target.value,arr=szT.k==='m'?S.mws:S.pws;arr[szT.i]=v;$('#szv').textContent=v;setWidth(v,true);if(!getSel()){if(szT.k==='m')S.mwidth=v;else S.width=v}saveS()});
+$('#szr').addEventListener('change',()=>{if(szT&&szT.snap){commit(szT.snap);szT.snap=null}updateEditBar()});
+document.addEventListener('pointerdown',e=>{if(!szpop.hidden&&!e.target.closest('#szpop,[data-size]')){szpop.hidden=true;szT=null;updateEditBar()}},true);
 function setColor(c){const a=getSel();if(a){const s=snapshot();a.color=c;commit(s);renderAnn(SEL.p)}else{const isHl=['hlrect','marker'].includes(tool);if(isHl)S.hl=c;else S.color=c;saveS()}updateEditBar()}
 const eb=$('#eb');
 eb.addEventListener('click',e=>{
+ const l=e.target.closest('[data-lt]');if(l)return setTool(ltTool(l.dataset.lt));
+ const sl=e.target.closest('[data-slot]');if(sl){const[k,i]=sl.dataset.slot.split(':');if(sl.classList.contains('on'))return editSlot(sl,k,+i);return setColor((k==='h'?S.hcols:S.cols)[+i])}
+ const sz=e.target.closest('[data-size]');if(sz){const[k,i]=sz.dataset.size.split(':');if(sz.classList.contains('on'))return editSize(sz,k,+i);return setWidth((k==='m'?S.mws:S.pws)[+i])}
+ if(e.target.closest('#imgPick'))return pickImage();
  const t=e.target.closest('[data-tool]');if(t)return setTool(t.dataset.tool);
  const c=e.target.closest('[data-color]');if(c)return setColor(c.dataset.color);
  if(e.target.closest('#fillb')){const a=getSel();if(a){const s=snapshot();a.fill=!a.fill;commit(s);renderAnn(SEL.p)}else{S.fill=!S.fill;saveS()}return updateEditBar()}
@@ -1393,7 +1517,7 @@ const libName=f=>String(f||'Untitled').replace(/\.pdf$/i,'').replace(/^[0-9a-f]{
 async function loadLib(){
  await dbReady;let files=[],docs=[];try{files=await DB.all('files')}catch(e){}try{docs=await DB.all('docs')}catch(e){}
  const dm={};docs.forEach(d=>dm[d.fp]=d);
- LIB=files.map(f=>{const d=dm[f.fp]||{};return{fp:f.fp,name:d.title||libName(f.name),size:f.blob?f.blob.size:0,updated:d.updated||f.t||0,opened:!!d.cur||!!d.mode,cur:d.cur|0,pages:d.order?d.order.length:(d.pages||0),cover:d.cover||'',ann:Object.values(d.ann||{}).reduce((s,l)=>s+(Array.isArray(l)?l.length:0),0)}}).sort((a,b)=>b.updated-a.updated);
+ LIB=files.map(f=>{const d=dm[f.fp]||{};return{fp:f.fp,name:d.title||libName(f.name),size:f.blob?f.blob.size:0,updated:d.updated||f.t||0,opened:!!d.cur||!!d.mode,cur:d.cur|0,pages:d.order?d.order.length:(d.pages||0),cover:d.cover||'',added:f.t||0,marks:(d.marks||[]).map(m=>({pos:(d.order||[]).indexOf(m.p),label:m.label||''})).filter(m=>m.pos>=0),ann:Object.values(d.ann||{}).reduce((s,l)=>s+(Array.isArray(l)?l.length:0),0)}}).sort((a,b)=>b.updated-a.updated);
  return LIB;
 }
 async function openLib(fp){
@@ -1442,12 +1566,10 @@ let catQ='';
 const normQ=t=>String(t||'').toLowerCase().replace(/[ؐ-ًؚ-ٰٟۖ-ۭـ]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[ʿʾ'’‘`-]/g,'').replace(/\s+/g,' ').trim();
 function renderCat(){
  const c=CAT[catTab],have=catFp(),lib=new Set(LIB.map(b=>b.fp)),canDl=!!(window.folioDesktop&&window.folioDesktop.download);
- const q=normQ(catQ),focused=document.activeElement&&document.activeElement.id==='catSearch',caret=focused?document.activeElement.selectionStart:0;
+ const q=normQ(catQ);
  const src=q?Object.values(CAT).flatMap(cc=>cc.groups.map(g=>({t:cc.name+' · '+g.t,items:normQ(g.t).includes(q)?g.items:g.items.filter(([,t])=>normQ(t).includes(q))}))).filter(g=>g.items.length):c.groups;
  const row=([id,t])=>{const got=have[id]&&lib.has(have[id]);return`<div class="ci"><span dir="auto" title="${esc(t)}">${esc(t)}</span>${got?`<button class="b got" data-copen="${id}">${ic('check')}Open</button>`:canDl?`<button class="b" data-cadd="${id}">${ic('plus')}Add</button>`:`<a class="b" href="https://drive.google.com/file/d/${id}/view" target="_blank" rel="noopener">${ic('download')}Get</a>`}</div>`};
- $('#cat').innerHTML=`<div class="cath"><div><h3>Discover</h3><p class="mute small">Free books from Garden of Ilm and SOK Academy</p></div><div class="catc"><input class="fld" id="catSearch" type="search" placeholder="Search books" value="${esc(catQ)}" autocomplete="off"><div class="seg"${q?' hidden':''}>${Object.entries(CAT).map(([k,v])=>`<button class="b${k===catTab?' on':''}" data-ct="${k}">${esc(v.name)}</button>`).join('')}</div></div></div>${src.length?src.map(g=>`<div class="catg"><h4>${esc(g.t)}</h4><div class="catl">${g.items.map(row).join('')}</div></div>`).join(''):`<p class="catx">No books match “${esc(catQ)}”.</p>`}<p class="catn">${canDl?'':'<span>Download a book, then drop it here to add it.</span> '}<span>From</span> <a href="${q?'https://www.gardenofilm.com/resources':c.url}" target="_blank" rel="noopener">${esc(q?'Garden of Ilm':c.name)}</a>.</p>`;
- const inp=$('#catSearch');inp.addEventListener('input',()=>{catQ=inp.value;renderCat()});inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape'){catQ='';renderCat()}});
- if(focused){inp.focus();try{inp.setSelectionRange(caret,caret)}catch(e){}}
+ $('#cat').innerHTML=`<div class="cath"><div><p class="mute small">Free books from Garden of Ilm and SOK Academy. Click Add and the book lands on your shelf.</p></div><div class="catc"><div class="seg"${q?' hidden':''}>${Object.entries(CAT).map(([k,v])=>`<button class="b${k===catTab?' on':''}" data-ct="${k}">${esc(v.name)}</button>`).join('')}</div></div></div>${src.length?src.map(g=>`<div class="catg"><h4>${esc(g.t)}</h4><div class="catl">${g.items.map(row).join('')}</div></div>`).join(''):`<p class="catx">No books match “${esc(catQ)}”.</p>`}<p class="catn">${canDl?'':'<span>Download a book, then drop it here to add it.</span> '}<span>From</span> <a href="${q?'https://www.gardenofilm.com/resources':c.url}" target="_blank" rel="noopener">${esc(q?'Garden of Ilm':c.name)}</a>.</p>`;
 }
 async function catAdd(id,btn){
  const item=Object.values(CAT).flatMap(c=>c.groups.flatMap(g=>g.items)).find(x=>x[0]===id);if(!item)return;
@@ -1463,17 +1585,71 @@ $('#cat').addEventListener('click',e=>{
 });
 
 /* ---------- home ---------- */
+/* organisation (folders, favourites) lives apart from the per-book records, which saveNow rewrites */
+const ORG=()=>{const o=LS.get('org',{});o.folders=o.folders||[];o.in=o.in||{};o.fav=o.fav||{};return o};
+const saveOrg=o=>LS.set('org',o);
+let HV=LS.get('hview','books'),HQ='';
+function setView(v){HV=v;LS.set('hview',v);HQ='';$('#lSearch').value='';$('#home .hw').scrollTop=0;renderHome()}
+const SORTS={recent:'Recent',name:'Name',added:'Date added'};
+function sortBooks(l){const k=S.lsort||'recent';return[...l].sort(k==='name'?(a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}):k==='added'?(a,b)=>(b.added||0)-(a.added||0):(a,b)=>(b.updated||0)-(a.updated||0))}
+function bookLine(b){return b.opened?`Page ${b.cur+1} of ${b.pages}`:(b.pages?`${b.pages} pages`:'New')}
 async function renderHome(){
- await loadLib();const box=$('#books'),cont=$('#cont');
- app.classList.toggle('emptylib',!LIB.length);renderCat();
- if(!LIB.length){box.innerHTML='';cont.innerHTML=`<div class="empty-hero"><div class="eh-ic">${ic('book')}</div><h2>Your shelf is empty</h2><p>Add a PDF from your computer, or pick a book from Garden of Ilm and SOK Academy below.</p><button class="b primary" id="ehAdd">${ic('plus')}Add books</button></div>`;$('#ehAdd').onclick=pickBooks;return}
+ await loadLib();const o=ORG(),box=$('#books');
+ if(!o.folders.some(f=>'f:'+f.id===HV)&&!['books','fav','recent','discover'].includes(HV))HV='books';
+ LIB.forEach(b=>{b.fav=!!o.fav[b.fp];b.folder=o.in[b.fp]||''});
+ app.classList.toggle('emptylib',!LIB.length);
+ renderNav(o);
+ const fold=HV.startsWith('f:')?o.folders.find(f=>'f:'+f.id===HV):null;
+ $('#lTitle').textContent=fold?fold.name:{books:'Books',fav:'Favourites',recent:'Recent',discover:'Discover'}[HV];
+ $('#lTitle').classList.toggle('notr',!!fold);
+ ['books','fav','recent','discover'].forEach(v=>$('#home').classList.toggle('v'+v,HV===v));
+ $('#lSearch').placeholder=HV==='discover'?'Search free books':'Search your books';
+ $('#lSort').hidden=$('#lView').hidden=HV==='discover'||HV==='recent';
+ $('#lSortT').textContent=SORTS[S.lsort||'recent'];
+ $$('#lView [data-lv]').forEach(b=>b.classList.toggle('on',b.dataset.lv===(S.lview||'grid')));
+ if(HV==='discover'){box.innerHTML='';$('#lCount').textContent='';$('#cat').hidden=false;catQ=HQ;renderCat();return}
+ $('#cat').hidden=true;
+ const q=normQ(HQ);let list=LIB;
+ if(fold)list=list.filter(b=>b.folder===fold.id);
+ if(HV==='fav')list=list.filter(b=>b.fav);
+ if(HV==='recent')list=list.filter(b=>b.opened).sort((a,b)=>(b.updated||0)-(a.updated||0)).slice(0,30);else list=sortBooks(list);
+ if(q)list=list.filter(b=>normQ(b.name).includes(q));
+ $('#lCount').textContent=list.length?`${list.length} book${list.length===1?'':'s'}`:'';
  setTimeout(fillCovers,300);
- const last=[...LIB].filter(b=>b.opened).sort((a,b)=>(b.updated||0)-(a.updated||0))[0],rest=LIB.filter(b=>b!==last);
- const cov=b=>b.cover?`<img src="${esc(b.cover)}" alt="">`:ic('book');
- const pct=b=>b.pages?Math.round((b.cur+1)/b.pages*100):0;
- cont.innerHTML=last?`<div class="cont"><button class="ccov" data-fp="${esc(last.fp)}" aria-label="Open">${cov(last)}</button><div class="cbody"><span class="eyebrow">Continue reading</span><h2 class="rcn" dir="auto" title="${esc(last.name)}">${esc(last.name)}</h2><span class="rcm">Page ${last.cur+1} of ${last.pages} · ${fmtTime(last.updated)}</span><span class="bar"><i style="width:${pct(last)}%"></i></span><button class="b primary" data-fp="${esc(last.fp)}">Continue</button></div></div>`:'';
- box.innerHTML=rest.length?`<div class="libh"><h3>${last?'Also on your shelf':'Your shelf'}</h3><span class="mute small">${LIB.length} book${LIB.length===1?'':'s'}</span></div><div class="shelf">${rest.map(b=>`<div class="tile"><button class="rco" data-fp="${esc(b.fp)}"><span class="cov">${cov(b)}${b.opened?`<span class="cbar"><i style="width:${pct(b)}%"></i></span>`:''}</span><span class="rcn" dir="auto" title="${esc(b.name)}">${esc(b.name)}</span><span class="rcm">${b.opened?`Page ${b.cur+1} of ${b.pages}`:(b.pages?`${b.pages} pages`:'New')}</span></button><button class="tmore" data-tm="${esc(b.fp)}" title="Rename or remove" aria-label="Rename or remove">${ic('dots')}</button></div>`).join('')}</div>`:'';
+ if(!LIB.length){box.innerHTML=`<div class="empty-hero"><div class="eh-ic">${ic('book')}</div><h2>Your shelf is empty</h2><p>Add a PDF from your computer, or pick a free book from Garden of Ilm and SOK Academy.</p><div class="row2"><button class="b primary" id="ehAdd">${ic('plus')}Add books</button><button class="b" id="ehDisc">${ic('compass')}Browse Discover</button></div></div>`;$('#ehAdd').onclick=pickBooks;$('#ehDisc').onclick=()=>setView('discover');return}
+ let h='';
+ if(!list.length&&!(HV==='fav'&&bmAll().length))h=q?`<div class="lempty">No books match “${esc(HQ)}”.</div>`:HV==='fav'?`<div class="lempty">${ic('star')}<b>No favourites yet</b>Click the star on a book to keep it here. Pages you bookmark show up here too.</div>`:HV==='recent'?`<div class="lempty">${ic('clock')}<b>Nothing opened yet</b>Books you read show up here.</div>`:fold?`<div class="lempty">${ic('folder')}<b>This folder is empty</b>Open the menu under a book and choose Move to folder.</div>`:'';
+ else if(list.length)h=(S.lview==='list'&&HV!=='recent')?bookRows(list):bookGrid(list);
+ if(HV==='fav'&&!q){const bms=bmAll();if(bms.length)h+=`<h3 class="lsec">Bookmarked pages</h3><div class="bml">${bms.map(m=>`<button class="bm" data-bmfp="${esc(m.fp)}" data-bmpos="${m.pos}"><span class="mini">${m.cover?`<img src="${esc(m.cover)}" alt="">`:''}</span><span class="bmt"><b dir="auto">${esc(m.label||m.name)}</b><small dir="auto">${esc(m.label?m.name:'')}</small></span><span class="bmp">Page ${m.pos+1}</span></button>`).join('')}</div>`}
+ box.innerHTML=h;
 }
+function bmAll(){return LIB.flatMap(b=>(b.marks||[]).map(m=>({...m,fp:b.fp,name:b.name,cover:b.cover}))).sort((a,b)=>a.name.localeCompare(b.name)||a.pos-b.pos)}
+const covHTML=b=>b.cover?`<img src="${esc(b.cover)}" alt="">`:ic('book');
+const pctOf=b=>b.pages?Math.round((b.cur+1)/b.pages*100):0;
+function bookGrid(list){return`<div class="shelf">${list.map(b=>`<div class="tile" draggable="true"><button class="rco" data-fp="${esc(b.fp)}" aria-label="Open ${esc(b.name)}"><span class="cov">${covHTML(b)}${b.opened?`<span class="cbar"><i style="width:${pctOf(b)}%"></i></span>`:''}</span></button><button class="tstar${b.fav?' on':''}" data-star="${esc(b.fp)}" title="${b.fav?'Remove from favourites':'Add to favourites'}">${ic(b.fav?'starf':'star')}</button><div class="tt"><span class="rcn" dir="auto" data-fp="${esc(b.fp)}" title="${esc(b.name)}">${esc(b.name)}</span><button class="tdn" data-tm="${esc(b.fp)}" title="Options" aria-label="Options">${ic('chd')}</button></div><span class="rcm">${bookLine(b)}</span></div>`).join('')}</div>`}
+function bookRows(list){const o=ORG();return`<div class="lrows">${list.map(b=>{const f=o.folders.find(x=>x.id===b.folder);return`<div class="lrow" draggable="true" data-fp="${esc(b.fp)}"><span class="mini">${covHTML(b)}</span><span class="ltl"><b class="rcn" dir="auto">${esc(b.name)}</b><small class="notr">${f?esc(f.name):''}</small></span><span class="lpg"><span>${bookLine(b)}</span>${b.opened?`<span class="bar"><i style="width:${pctOf(b)}%"></i></span>`:''}</span><span class="ldt">${b.opened?fmtTime(b.updated):''}</span><button class="tstar${b.fav?' on':''}" data-star="${esc(b.fp)}" title="${b.fav?'Remove from favourites':'Add to favourites'}">${ic(b.fav?'starf':'star')}</button><button class="tdn" data-tm="${esc(b.fp)}" title="Options" aria-label="Options">${ic('chd')}</button></div>`}).join('')}</div>`}
+function renderNav(o){
+ $$('#lnav [data-view]').forEach(b=>b.classList.toggle('on',b.dataset.view===HV));
+ $('#cBooks').textContent=LIB.length||'';$('#cFav').textContent=LIB.filter(b=>o.fav[b.fp]).length||'';
+ $('#folders').innerHTML=o.folders.length?o.folders.map(f=>`<div class="fl"><button class="ln${HV==='f:'+f.id?' on':''}" data-view="f:${f.id}" data-fid="${f.id}">${ic('folder')}<span class="notr" dir="auto">${esc(f.name)}</span><em>${LIB.filter(b=>o.in[b.fp]===f.id).length||''}</em></button><button class="fmore" data-fm="${f.id}" title="Folder options" aria-label="Folder options">${ic('dots')}</button></div>`).join(''):`<p class="nofold">Group books by subject, like Fiqh or Tafsīr.</p>`;
+}
+async function newFolder(fp){
+ const v=await dialog({title:'New folder',input:{value:'',ph:'Folder name'},buttons:[{label:'Cancel',val:null},{label:'Create',val:true,primary:true}]});
+ if(v==null||!v.trim())return null;const o=ORG(),f={id:Date.now().toString(36),name:v.trim().slice(0,60)};o.folders.push(f);if(fp)o.in[fp]=f.id;saveOrg(o);renderHome();return f;
+}
+function toggleFav(fp){const o=ORG();if(o.fav[fp])delete o.fav[fp];else o.fav[fp]=1;saveOrg(o);renderHome()}
+function moveMenu(anchor,fp){const o=ORG(),cur=o.in[fp]||'';menu(anchor,[...o.folders.map(f=>({label:f.name,icon:'folder',on:cur===f.id,act:()=>{const p=ORG();p.in[fp]=f.id;saveOrg(p);renderHome();toast(`Moved to ${f.name}`,1400)}})),...(o.folders.length?[{label:'No folder',icon:'books',on:!cur,act:()=>{const p=ORG();delete p.in[fp];saveOrg(p);renderHome()}},'-']:[]),{label:'New folder…',icon:'plus',act:()=>newFolder(fp)}])}
+function bookMenu(anchor,fp){const b=LIB.find(x=>x.fp===fp);if(!b)return;menu(anchor,[
+ {label:'Open',icon:'book',act:()=>openLib(fp)},
+ {label:b.fav?'Remove from favourites':'Add to favourites',icon:b.fav?'starf':'star',act:()=>toggleFav(fp)},
+ {label:'Move to folder…',icon:'folder',act:()=>setTimeout(()=>moveMenu(anchor,fp),0)},
+ {label:'Rename',icon:'edit',act:()=>bookAct('ren',fp)},
+ '-',
+ {label:'Remove from shelf',icon:'trash',act:()=>bookAct('rm',fp)}])}
+function folderMenu(anchor,id){const o=ORG(),f=o.folders.find(x=>x.id===id);if(!f)return;menu(anchor,[
+ {label:'Rename folder',icon:'edit',act:async()=>{const v=await dialog({title:'Rename folder',input:{value:f.name,ph:'Folder name'},buttons:[{label:'Cancel',val:null},{label:'Save',val:true,primary:true}]});if(v==null||!v.trim())return;const p=ORG();const g=p.folders.find(x=>x.id===id);if(g)g.name=v.trim().slice(0,60);saveOrg(p);renderHome()}},
+ {label:'Delete folder',icon:'trash',act:async()=>{const ok=await dialog({title:'Delete this folder?',body:'<p>The books inside stay on your shelf.</p>',buttons:[{label:'Cancel',val:null},{label:'Delete folder',val:true,danger:true}]});if(!ok)return;const p=ORG();p.folders=p.folders.filter(x=>x.id!==id);for(const k in p.in)if(p.in[k]===id)delete p.in[k];saveOrg(p);if(HV==='f:'+id)HV='books';renderHome()}}])}
+async function openAt(fp,pos){await openLib(fp);for(let i=0;i<40&&!(D&&D.fp===fp);i++)await new Promise(r=>setTimeout(r,50));if(D&&D.fp===fp)go(pos)}
 const renderRecent=renderHome;
 let coverBusy=false;
 async function fillCovers(){
@@ -1482,12 +1658,27 @@ async function fillCovers(){
   if(D)break;let f=null;try{f=await DB.get('files',b.fp)}catch(e){}if(!f||!f.blob)continue;
   try{const pdf=await pdfjs.getDocument({data:new Uint8Array(await f.blob.arrayBuffer()),isEvalSupported:false}).promise;const pg=await pdf.getPage(1),v0=pg.getViewport({scale:1}),vp=pg.getViewport({scale:200/v0.width}),c=document.createElement('canvas');c.width=Math.ceil(vp.width);c.height=Math.ceil(vp.height);await pg.render({canvasContext:c.getContext('2d',{alpha:false}),viewport:vp}).promise;const cover=c.toDataURL('image/jpeg',.72);pdf.destroy();
    const d=await DB.get('docs',b.fp)||{fp:b.fp,name:f.name,updated:b.updated};d.cover=cover;await DB.put('docs',d);
-   document.querySelectorAll(`.rco[data-fp="${CSS.escape(b.fp)}"] .cov,.ccov[data-fp="${CSS.escape(b.fp)}"]`).forEach(el=>{const bar=el.querySelector('.cbar');el.innerHTML=`<img src="${cover}" alt="">`;if(bar)el.appendChild(bar)});b.cover=cover}catch(e){}
+   document.querySelectorAll(`.rco[data-fp="${CSS.escape(b.fp)}"] .cov,.lrow[data-fp="${CSS.escape(b.fp)}"] .mini`).forEach(el=>{const bar=el.querySelector('.cbar');el.innerHTML=`<img src="${cover}" alt="">`;if(bar)el.appendChild(bar)});b.cover=cover}catch(e){}
  }}finally{coverBusy=false}
 }
-$('#home').addEventListener('click',e=>{const t=e.target.closest('[data-tm]');if(!t)return;e.stopPropagation();const fp=t.dataset.tm;menu(t,[{label:'Rename',icon:'edit',act:()=>bookAct('ren',fp)},{label:'Remove from shelf',icon:'trash',act:()=>bookAct('rm',fp)}])},true);
+$('#home').addEventListener('click',e=>{
+ const t=e.target.closest('[data-tm]');if(t){e.stopPropagation();e.preventDefault();return bookMenu(t,t.dataset.tm)}
+ const st=e.target.closest('[data-star]');if(st){e.stopPropagation();e.preventDefault();return toggleFav(st.dataset.star)}
+ const fm=e.target.closest('[data-fm]');if(fm){e.stopPropagation();return folderMenu(fm,fm.dataset.fm)}
+ const bm=e.target.closest('[data-bmfp]');if(bm){e.stopPropagation();return openAt(bm.dataset.bmfp,+bm.dataset.bmpos)}
+ const v=e.target.closest('#lnav [data-view]');if(v)return setView(v.dataset.view);
+},true);
+$('#newFolder').addEventListener('click',()=>newFolder());
+$('#lSearch').addEventListener('input',e=>{HQ=e.target.value;if(HV==='discover'){catQ=HQ;renderCat()}else renderHome()});
+$('#lSearch').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape'){e.target.value='';HQ='';e.target.dispatchEvent(new Event('input'))}});
+$('#lSort').addEventListener('click',e=>menu(e.currentTarget,Object.entries(SORTS).map(([k,l])=>({label:l,on:(S.lsort||'recent')===k,act:()=>{S.lsort=k;saveS();renderHome()}}))));
+$$('#lView [data-lv]').forEach(b=>b.addEventListener('click',()=>{S.lview=b.dataset.lv;saveS();renderHome()}));
+/* drag a book onto a folder */
+$('#home').addEventListener('dragstart',e=>{const t=e.target.closest('.tile,.lrow');const fp=t&&(t.dataset.fp||t.querySelector('[data-fp]')?.dataset.fp);if(fp){e.dataTransfer.setData('text/x-maktabati',fp);e.dataTransfer.effectAllowed='move'}});
+$('#lnav').addEventListener('dragover',e=>{const l=e.target.closest('[data-fid]');if(l&&e.dataTransfer.types.includes('text/x-maktabati')){e.preventDefault();e.stopPropagation();$$('#lnav .drop-on').forEach(x=>x!==l&&x.classList.remove('drop-on'));l.classList.add('drop-on')}});
+$('#lnav').addEventListener('dragleave',e=>{const l=e.target.closest('[data-fid]');if(l)l.classList.remove('drop-on')});
+$('#lnav').addEventListener('drop',e=>{const l=e.target.closest('[data-fid]');const fp=e.dataTransfer.getData('text/x-maktabati');if(!l||!fp)return;e.preventDefault();e.stopPropagation();l.classList.remove('drop-on');const o=ORG();o.in[fp]=l.dataset.fid;saveOrg(o);renderHome();toast('Moved',1000)});
 function bookAct(k,fp){const x=document.createElement('button');x.dataset[k]=fp;$('#books').appendChild(x);x.click();x.remove()}
-$('#cont').addEventListener('click',e=>{const o=e.target.closest('[data-fp]');if(o)openLib(o.dataset.fp)});
 $('#books').addEventListener('click',async e=>{
  const rn=e.target.closest('[data-ren]');if(rn){const fp=rn.dataset.ren,b=LIB.find(x=>x.fp===fp);const v=await dialog({title:'Rename book',input:{value:b?b.name:'',ph:'Book title'},buttons:[{label:'Cancel',val:null},{label:'Save',val:true,primary:true}]});if(v==null||!v.trim())return;try{const d=await DB.get('docs',fp)||{fp,name:b?b.name:'Book'};d.title=v.trim().slice(0,120);await DB.put('docs',d)}catch(_){}renderHome();return}
  const x=e.target.closest('[data-rm]');if(x){const fp=x.dataset.rm,b=LIB.find(q=>q.fp===fp);const ok=await dialog({title:'Remove this book?',body:`<p><b>${esc(b?b.name:'This book')}</b>, with its highlights, comments and bookmarks, will be deleted from this device. Export your annotations first if you want to keep them.</p>`,buttons:[{label:'Cancel',val:null},{label:'Remove',val:true,danger:true}]});if(!ok)return;await DB.del('docs',fp).catch(()=>{});await DB.del('files',fp).catch(()=>{});if(LS.get('lastfp',null)===fp)LS.set('lastfp',null);renderHome();return}
@@ -1554,14 +1745,13 @@ $$('[data-mode]').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mo
 $$('[data-dir]').forEach(b=>b.addEventListener('click',()=>setDir(b.dataset.dir)));
 $('#bTheme').addEventListener('click',()=>{S.theme=app.classList.contains('light')?'dark':'light';saveS();applyTheme()});
 $('#bZo').addEventListener('click',()=>zoomBy(1/1.15));$('#bZi').addEventListener('click',()=>zoomBy(1.15));
-$('#bEdit').addEventListener('click',()=>toggleEdit());
+$('#bEdit').addEventListener('click',()=>toggleEdit(true));$('#bRead').addEventListener('click',()=>toggleEdit(false));$('#bMark').addEventListener('click',toggleMark);
 $('#bCom').addEventListener('click',()=>toggleComments());
 $('#bOpen').addEventListener('click',pickBooks);
 $('#bSet').addEventListener('click',showSettings);$('#bHelp').addEventListener('click',showHelp);
 $('#bUndo').addEventListener('click',undo);$('#bRedo').addEventListener('click',redo);
 $('#pillTb').addEventListener('click',toggleToolbar);
 $('#bSearch').addEventListener('click',openSearch);
-$('#bDone').addEventListener('click',()=>toggleEdit(false));
 $$('[data-tone]').forEach(b=>b.addEventListener('click',()=>{S.tone=b.dataset.tone;saveS();applyTheme()}));
 $$('[data-th]').forEach(b=>b.addEventListener('click',()=>{S.theme=b.dataset.th;saveS();applyTheme()}));
 $$('[data-fit]').forEach(b=>b.addEventListener('click',()=>setFit(b.dataset.fit)));
@@ -1576,7 +1766,6 @@ addEventListener('resize',()=>{if(!aa.hidden)placePop(aa,$('#bAa'))});
 function moreMenu(anchor){
  if(!D)return;const p=D.order[D.cur],dk=window.folioDesktop&&window.folioDesktop.saveEdited;toggleAa(false);
  menu(anchor,[
-  {label:hasMark(p)?'Remove bookmark':'Bookmark this page',icon:'bookmark',kbd:'B',act:toggleMark},
   {label:'Full screen',icon:'expand',kbd:'F',act:toggleFS},
   {label:'Hide toolbar',icon:'eye',kbd:'H',act:toggleToolbar},
   '-',
@@ -1766,10 +1955,11 @@ const AR={
 'Another save is still waiting, try again in a moment':'عملية حفظ أخرى قيد الانتظار، حاول بعد لحظة','Edited books folder':'مجلد الكتب المعدّلة','Change':'تغيير','Edited books will be saved here':'ستُحفظ الكتب المعدّلة هنا','Save to Edited Books now':'احفظ في الكتب المعدّلة الآن','Open Edited Books folder':'افتح مجلد الكتب المعدّلة','Saved to your Edited Books folder':'حُفظ في مجلد الكتب المعدّلة','Nothing edited in this book yet':'لا توجد تعديلات في هذا الكتاب بعد','Saving…':'جارٍ الحفظ…'
 };
 const TLA={Comment:'تعليق',Highlight:'تظليل',Drawing:'رسم',Text:'نص',Rectangle:'مستطيل',Ellipse:'شكل بيضاوي',Arrow:'سهم',Line:'خط','White-out':'تغطية',Image:'صورة',Note:'ملاحظة'};
+Object.assign(AR,{"Books": "الكتب", "Favourites": "المفضلة", "Recent": "الأخيرة", "Folders": "المجلدات", "New folder": "مجلد جديد", "Folder options": "خيارات المجلد", "Group books by subject, like Fiqh or Tafsīr.": "رتّب كتبك حسب الفن، كالفقه أو التفسير.", "Search your books": "ابحث في كتبك", "Search free books": "ابحث في الكتب المجانية", "Sort": "ترتيب", "Grid": "شبكة", "List": "قائمة", "Name": "الاسم", "Date added": "تاريخ الإضافة", "Add a PDF from your computer, or pick a free book from Garden of Ilm and SOK Academy.": "أضف ملف PDF من جهازك، أو اختر كتابًا مجانيًا من Garden of Ilm وأكاديمية SOK.", "Browse Discover": "تصفّح اكتشف", "No favourites yet": "لا توجد مفضلة بعد", "Click the star on a book to keep it here. Pages you bookmark show up here too.": "انقر النجمة على كتاب ليظهر هنا. والصفحات التي تضع عليها علامة تظهر هنا أيضًا.", "Nothing opened yet": "لم تفتح شيئًا بعد", "Books you read show up here.": "الكتب التي تقرؤها تظهر هنا.", "This folder is empty": "هذا المجلد فارغ", "Open the menu under a book and choose Move to folder.": "افتح القائمة تحت الكتاب واختر «نقل إلى مجلد».", "Bookmarked pages": "الصفحات المعلَّمة", "Add to favourites": "أضف إلى المفضلة", "Remove from favourites": "أزل من المفضلة", "Move to folder…": "نقل إلى مجلد…", "No folder": "بلا مجلد", "New folder…": "مجلد جديد…", "Rename folder": "إعادة تسمية المجلد", "Delete folder": "حذف المجلد", "Delete this folder?": "حذف هذا المجلد؟", "The books inside stay on your shelf.": "تبقى الكتب التي فيه على رفّك.", "Folder name": "اسم المجلد", "Create": "إنشاء", "Options": "خيارات", "Moved": "نُقل", "Free books from Garden of Ilm and SOK Academy. Click Add and the book lands on your shelf.": "كتب مجانية من Garden of Ilm وأكاديمية SOK. انقر «إضافة» ليصل الكتاب إلى رفّك.", "Pages, contents and bookmarks": "الصفحات والفهرس والعلامات", "Search in this book (Ctrl+F)": "ابحث في هذا الكتاب (Ctrl+F)", "Bookmark this page (B)": "ضع علامة على هذه الصفحة (B)", "Read": "قراءة", "Edit": "تحرير", "Read only: nothing on the page changes by accident": "قراءة فقط: لا يتغير شيء في الصفحة بالخطأ", "Edit: write, highlight and draw": "تحرير: اكتب وظلّل وارسم", "Mode": "الوضع", "Select": "تحديد", "Pen": "قلم", "Highlighter": "قلم التظليل", "Eraser": "ممحاة", "Text": "نص", "Note": "ملاحظة", "Image": "صورة", "Select, move and resize (V)": "تحديد وتحريك وتغيير الحجم (V)", "Pen (P)": "قلم (P)", "Highlighter (M)": "قلم التظليل (M)", "Eraser (E)": "ممحاة (E)", "Shapes (R)": "أشكال (R)", "Text box (T)": "مربع نص (T)", "Note pin (C)": "دبوس ملاحظة (C)", "Image or signature (J)": "صورة أو توقيع (J)", "Freehand": "حر", "Box": "مربع", "Click a mark to move, resize or recolour it": "انقر على علامة لتحريكها أو تغيير حجمها أو لونها", "Click a mark to erase it": "انقر على علامة لمسحها", "Click the page to pin a note": "انقر على الصفحة لتثبيت ملاحظة", "Drag to move around the page": "اسحب للتنقل في الصفحة", "Drag over text to cover it with white": "اسحب فوق النص لتغطيته بالأبيض", "Choose image": "اختر صورة", "Click or drag on a page to place it": "انقر أو اسحب على الصفحة لوضعها", "Click again to change this colour": "انقر مرة أخرى لتغيير هذا اللون", "Colour": "اللون", "Click again to adjust": "انقر مرة أخرى للتعديل"});
 Object.assign(AR,{"Pages and contents": "الصفحات والفهرس", "Notes": "الملاحظات", "Reading options": "خيارات القراءة", "More": "المزيد", "Layout": "التخطيط", "Book": "كتاب", "Scroll": "تمرير", "White": "أبيض", "Warm": "دافئ", "Page direction": "اتجاه الصفحات", "Right to left": "من اليمين إلى اليسار", "Left to right": "من اليسار إلى اليمين", "Right to left for Arabic books.": "من اليمين إلى اليسار للكتب العربية.", "Zoom": "التكبير", "Light or dark theme": "مظهر فاتح أو داكن", "Settings": "الإعدادات", "Keyboard shortcuts (?)": "اختصارات لوحة المفاتيح (?)", "Add books (Ctrl+O)": "إضافة كتب (Ctrl+O)", "Bookmark this page": "ضع علامة على هذه الصفحة", "Remove bookmark": "أزل العلامة", "Full screen": "ملء الشاشة", "Hide toolbar": "إخفاء الشريط", "Export PDF with notes": "تصدير PDF مع الملاحظات", "Export pages only": "تصدير الصفحات فقط", "Save to Edited Books now": "احفظ في الكتب المعدّلة الآن", "Open Edited Books folder": "افتح مجلد الكتب المعدّلة", "Delete this page": "احذف هذه الصفحة", "Delete this page?": "حذف هذه الصفحة؟", "You can bring it back with Undo, or from the Pages list.": "يمكنك استرجاعها بالتراجع أو من قائمة الصفحات.", "Export notes file (.json)": "تصدير ملف الملاحظات (.json)", "Import notes file…": "استيراد ملف ملاحظات…", "Shapes": "أشكال", "Shapes, cover and image": "أشكال وتغطية وصورة", "Your shelf is empty": "رفّك فارغ", "Add a PDF from your computer, or pick a book from Garden of Ilm and SOK Academy below.": "أضف ملف PDF من جهازك، أو اختر كتابًا من Garden of Ilm وأكاديمية SOK في الأسفل.", "Continue reading": "تابع القراءة", "Also on your shelf": "أيضًا على رفّك", "Your shelf": "رفّك", "New": "جديد", "Rename or remove": "إعادة تسمية أو إزالة", "Remove from shelf": "أزل من الرف", "Discover": "اكتشف", "Free books from Garden of Ilm and SOK Academy": "كتب مجانية من Garden of Ilm وأكاديمية SOK", "Search books": "ابحث في الكتب", "Drop PDFs anywhere to add them, or": "أفلت ملفات PDF في أي مكان لإضافتها، أو", "General": "عام", "Storage and updates": "التخزين والتحديثات", "Help and reset": "المساعدة وإعادة الضبط", "Where your books live": "أين تُحفظ كتبك", "Books, notes and progress are saved inside this app on this device. Nothing is uploaded.": "تُحفظ الكتب والملاحظات والتقدّم داخل التطبيق على هذا الجهاز. لا يُرفع شيء.", "The app around your books. Auto follows your computer.": "شكل التطبيق حول كتبك. التلقائي يتبع جهازك.", "Dark is easier on the eyes at night": "الداكن أريح للعين ليلًا", "In Book layout, page 1 sits alone like a real cover": "في تخطيط الكتاب تظهر الصفحة الأولى وحدها كغلاف حقيقي", "Scroll, single, book": "تمرير، صفحة واحدة، كتاب", "Dark pages on / off": "تشغيل / إيقاف الصفحات الداكنة", "In right to left books the arrow keys follow the book: → goes back, ← goes forward. Hold Shift while drawing for straight lines and squares.": "في الكتب العربية تتبع الأسهم اتجاه الكتاب: → للخلف و← للأمام. اضغط Shift أثناء الرسم لخطوط مستقيمة ومربعات.", "Shown on your notes": "يظهر على ملاحظاتك", "Click to place": "انقر لوضعها", "Edit and annotate": "تحرير وتعليق", "Back to library": "العودة إلى المكتبة"});
 const ARP=[
 [/^Page (\d+) of (\d+)$/,'صفحة $1 من $2'],[/^Pages?: (.+) of (\d+)$/,(m,a,b)=>'الصفحات: '+a+' من '+b],[/^(\d+) pages · Not started$/,'$1 صفحة · لم يبدأ'],
-[/^(\d+) notes? · (.+)$/,'$1 ملاحظة · $2'],[/^(\d+) books? on this device$/,'$1 كتاب على هذا الجهاز'],[/^(\d+) books?$/,'$1 كتاب'],[/^(\d+) pages$/,'$1 صفحة'],[/^No books match “(.+)”\.$/,'لا توجد كتب تطابق «$1».'],[/^Page (\d+) of (\d+) · (.+)$/,(m,a,b,c)=>'صفحة '+a+' من '+b+' · '+(TLA[c]||c)],[/^Page (\d+) · (.+)$/,(m,a,b)=>'صفحة '+a+' · '+(TLA[b]||b)],
+[/^(\d+) notes? · (.+)$/,'$1 ملاحظة · $2'],[/^(\d+) books? on this device$/,'$1 كتاب على هذا الجهاز'],[/^(\d+) books?$/,'$1 كتاب'],[/^Moved to (.+)$/,'نُقل إلى $1'],[/^Thickness (\d+)$/,'السماكة $1'],[/^Colour (\d+)$/,'اللون $1'],[/^No books match “(.+)”\.$/,'لا توجد كتب تطابق «$1».'],[/^(\d+) pages$/,'$1 صفحة'],[/^No books match “(.+)”\.$/,'لا توجد كتب تطابق «$1».'],[/^Page (\d+) of (\d+) · (.+)$/,(m,a,b,c)=>'صفحة '+a+' من '+b+' · '+(TLA[c]||c)],[/^Page (\d+) · (.+)$/,(m,a,b)=>'صفحة '+a+' · '+(TLA[b]||b)],
 [/^p\. (\d+)\/(\d+)$/,'ص $1/$2'],[/^(\d+|500\+) match(es)?$/,'$1 نتيجة'],[/^Indexing (\d+) of (\d+)…$/,'جارٍ الفهرسة $1 من $2…'],
 [/^Page (\d+) bookmarked$/,'وُضعت علامة على الصفحة $1'],[/^(\d+) books added to your library$/,'أُضيف $1 كتب إلى مكتبتك'],[/^(.+) could not be added$/,'تعذّرت إضافة $1'],[/^Saved (.+)$/,'تم حفظ $1'],
 [/^Could not open this PDF: (.+)$/,'تعذّر فتح الملف: $1'],[/^Could not save: (.+)$/,'تعذّر الحفظ: $1'],[/^Export failed: (.+)$/,'فشل التصدير: $1'],[/^Opening (.+)…$/,'جارٍ فتح $1…'],[/^Loading (.+)…$/,'جارٍ تحميل $1…'],[/^Adding (.+)…$/,'جارٍ إضافة $1…'],

@@ -1,10 +1,10 @@
 {
- "version": "1.7.1",
- "notes": "Fixes a crash when adding books with Arabic names from Discover. This one needs a quick reinstall: tap Download, run the installer, and your books and notes stay where they are.",
+ "version": "1.8.0",
+ "notes": "Rebuilt after Goodnotes. Your library now has folders, favourites, a Recent list and a list view. Books open in Read mode, so nothing changes by accident. Tap Edit for the writing tools, with five colours and three pen sizes always in view.",
  "minShell": "1.7.1",
  "installer": "https://github.com/oheroz/maktabati/raw/main/Maktabati-Setup.exe",
  "files": {
-  "index.html": "2d5ce50bc94de180c98eaca8a55b63becedd349799f81ba43c0842a9a0bd11db",
+  "index.html": "7f23cbcf41d28a4d8f53ed2beb800b6513cc8bdec5ac05d2dc0ee4bf22a5af1c",
   "intro.mp3": "1b5636b9316850f328a3a7af1ac0908697bed6fe68be12e69cd90a60c9dfe93d",
   "lib/pdf.min.js": "5b5799e6f8c680663207ac5b42ee14eed2a406fa7af48f50c154f0c0b1566946",
   "lib/pdf.worker.min.js": "feabdf309770ed24bba31a5467836cdc8cf639c705af27d52b585b041bb8527b",
