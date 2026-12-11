@@ -1,10 +1,10 @@
 {
- "version": "1.6.2",
- "notes": "Bigger toolbars on large screens, and every edit tool now has a name. New Interface size option in Settings.",
+ "version": "1.7.0",
+ "notes": "A redesigned Maktabati. The reading bar is down to a few buttons, with layout, page colour and zoom under Aa. Edit tools sit in a dock at the bottom. Home opens on the book you were reading, and Discover has a search box.",
  "minShell": "1.6.0",
  "installer": "https://github.com/oheroz/maktabati#download",
  "files": {
-  "index.html": "641c29219c45fe3d794e325922a7cc8d89bb57a17e835650a1a138b75aafd9c1",
+  "index.html": "2d5ce50bc94de180c98eaca8a55b63becedd349799f81ba43c0842a9a0bd11db",
   "intro.mp3": "1b5636b9316850f328a3a7af1ac0908697bed6fe68be12e69cd90a60c9dfe93d",
   "lib/pdf.min.js": "5b5799e6f8c680663207ac5b42ee14eed2a406fa7af48f50c154f0c0b1566946",
   "lib/pdf.worker.min.js": "feabdf309770ed24bba31a5467836cdc8cf639c705af27d52b585b041bb8527b",
