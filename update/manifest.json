@@ -1,10 +1,10 @@
 {
- "version": "1.9.0",
- "notes": "Benefits: select text and choose Benefit, or capture part of a page, and review them all from the Benefits page. Capture saves any part of a page as PNG or JPEG, or copies it to paste into WhatsApp. Text boxes can now be dragged to any size and reshaped like in PowerPoint.",
+ "version": "1.10.0",
+ "notes": "Text boxes: drag a side to change only the width or height, drag a corner to resize the text too. In Text mode, click a box to select it and double-click to edit. Continuous, Single, Book flip and EN / عربي are back on the top bar. Eleven new shapes, including star, heart, tick, exclamation and question marks, braces and a speech bubble. Discover shows each book's cover.",
  "minShell": "1.7.1",
  "installer": "https://github.com/oheroz/maktabati/raw/main/Maktabati-Setup.exe",
  "files": {
-  "index.html": "bb24b3b1f7ecdfbd4efea59375ee478a0aea9860a2472cc37653d18766f9b772",
+  "index.html": "ea477e6a17c963628a5e7bd9b6acb86ed511a9445e83024aec4d0f36f946f294",
   "intro.mp3": "1b5636b9316850f328a3a7af1ac0908697bed6fe68be12e69cd90a60c9dfe93d",
   "lib/pdf.min.js": "5b5799e6f8c680663207ac5b42ee14eed2a406fa7af48f50c154f0c0b1566946",
   "lib/pdf.worker.min.js": "feabdf309770ed24bba31a5467836cdc8cf639c705af27d52b585b041bb8527b",
