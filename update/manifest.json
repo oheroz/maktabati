@@ -1,10 +1,10 @@
 {
- "version": "1.8.0",
- "notes": "Rebuilt after Goodnotes. Your library now has folders, favourites, a Recent list and a list view. Books open in Read mode, so nothing changes by accident. Tap Edit for the writing tools, with five colours and three pen sizes always in view.",
+ "version": "1.9.0",
+ "notes": "Benefits: select text and choose Benefit, or capture part of a page, and review them all from the Benefits page. Capture saves any part of a page as PNG or JPEG, or copies it to paste into WhatsApp. Text boxes can now be dragged to any size and reshaped like in PowerPoint.",
  "minShell": "1.7.1",
  "installer": "https://github.com/oheroz/maktabati/raw/main/Maktabati-Setup.exe",
  "files": {
-  "index.html": "7f23cbcf41d28a4d8f53ed2beb800b6513cc8bdec5ac05d2dc0ee4bf22a5af1c",
+  "index.html": "bb24b3b1f7ecdfbd4efea59375ee478a0aea9860a2472cc37653d18766f9b772",
   "intro.mp3": "1b5636b9316850f328a3a7af1ac0908697bed6fe68be12e69cd90a60c9dfe93d",
   "lib/pdf.min.js": "5b5799e6f8c680663207ac5b42ee14eed2a406fa7af48f50c154f0c0b1566946",
   "lib/pdf.worker.min.js": "feabdf309770ed24bba31a5467836cdc8cf639c705af27d52b585b041bb8527b",
