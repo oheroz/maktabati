@@ -1,10 +1,14 @@
 # Maktabati · مكتبتي
 
-A quiet PDF library for students of knowledge, for Windows.
+A quiet PDF library for students of knowledge.
 
-Read your books like books, highlight and write in them, keep threaded notes beside the text, and add books from Garden of Ilm and SOK Academy in one click. Arabic and English interface.
+Read your books like books, highlight and write in them, keep threaded notes beside the text, save benefits to review later, and add free books from Garden of Ilm and the public Google Drive shared by Ustādh ʿAbd al-ʿAzīz Ḥaqqān, ḥafiẓahullāh. Arabic and English interface.
 
-## Download
+## Use it in your browser
+
+**[Open Maktabati](https://oheroz.github.io/maktabati/)** on a Mac, Windows PC, iPad or phone. Nothing to download. To keep it like an app, use **Install app** in the top bar (Chrome or Edge), or in Safari choose File → Add to Dock (Mac) or Share → Add to Home Screen (iPhone, iPad). It works offline once opened, and updates itself.
+
+## Windows app
 
 <a id="download"></a>
 **[Download Maktabati for Windows](https://github.com/oheroz/maktabati/raw/main/Maktabati-Setup.exe)** (about 90 MB)
