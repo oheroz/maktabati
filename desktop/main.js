@@ -188,6 +188,7 @@ async function smoke(out){
     fs.writeFileSync(path.join(out,'ready'),'1');
     for(let i=0;i<40&&!fs.existsSync(path.join(out,'opened'));i++)await wait(1000);
     await wait(9000);await shot('3-opened-pdf');
+    for(let i=0;i<20&&!fs.existsSync(path.join(out,'captured'));i++)await wait(1000);
     log('after open '+await js("({title:(document.querySelector('#fname')||document.querySelector('#bLib')||{}).textContent||'',home:!document.querySelector('#home')||document.querySelector('#home').hidden})"));
     log('shortcut label '+await js("(()=>{const m=document.createElement('div');document.body.appendChild(m);m.textContent='Undo (Ctrl+Z)';return new Promise(r=>setTimeout(()=>{const t=m.textContent;m.remove();r(t)},300))})()"));
   }catch(e){log('smoke error '+(e.stack||e))}

@@ -63,7 +63,7 @@ jobs:
           rm -rf dmgroot && mkdir dmgroot
           ditto "$APP" dmgroot/Maktabati.app
           ln -s /Applications dmgroot/Applications
-          for i in 1 2 3; do hdiutil create -volname Maktabati -srcfolder dmgroot -ov -fs HFS+ -format UDZO Maktabati-Mac.dmg && break; sleep 10; done
+          for i in 1 2 3; do hdiutil create -volname Maktabati -srcfolder dmgroot -ov -fs HFS+ -format ULMO Maktabati-Mac.dmg && break; sleep 10; done
           test -f Maktabati-Mac.dmg
           ls -la Maktabati-Mac.dmg
 
@@ -91,6 +91,21 @@ jobs:
           for i in $(seq 1 120); do [ -f "$OUT/ready" ] && break; sleep 1; done
           open -a "$A" "$PWD/docs/books/tazim-as-salah.pdf"
           touch "$OUT/opened"
+          for i in $(seq 1 60); do [ -f "$OUT/3-opened-pdf.png" ] && break; sleep 1; done
+          screencapture -x "$OUT/5-screen.png" 2>> "$OUT/build.txt" || echo "screencapture failed" >> "$OUT/build.txt"
+          touch "$OUT/captured"
+          cat > /tmp/icon.swift <<'SWIFT'
+          import AppKit
+          let img = NSWorkspace.shared.icon(forFile: CommandLine.arguments[1])
+          let n = 512
+          let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: n, pixelsHigh: n, bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)!
+          NSGraphicsContext.saveGraphicsState()
+          NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
+          img.draw(in: NSRect(x: 0, y: 0, width: n, height: n))
+          NSGraphicsContext.restoreGraphicsState()
+          try! rep.representation(using: .png, properties: [:])!.write(to: URL(fileURLWithPath: CommandLine.arguments[2]))
+          SWIFT
+          swift /tmp/icon.swift "$A" "$OUT/4-finder-icon.png" >> "$OUT/build.txt" 2>&1 || echo "icon render failed" >> "$OUT/build.txt"
           for i in $(seq 1 120); do grep -q '^done' "$OUT/smoke.txt" 2>/dev/null && break; sleep 1; done
           cat "$OUT/smoke.txt" || true
           grep -q 'SIGNATURE VALID' "$OUT/build.txt" && test -f "$OUT/3-opened-pdf.png"
@@ -119,7 +134,7 @@ jobs:
           set -uo pipefail
           cd out
           echo "run $GITHUB_RUN_ID sha $GITHUB_SHA $(date -u)" > run.txt
-          rm -f ready opened
+          rm -f ready opened captured
           git init -q
           git checkout -q -b ci-mac
           git add -A
