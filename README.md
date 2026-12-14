@@ -2,7 +2,7 @@
 
 A quiet PDF library for students of knowledge.
 
-Read your books like books, highlight and write in them, keep threaded notes beside the text, save benefits to review later, and add free books from Garden of Ilm and the public Google Drive shared by Ustādh ʿAbd al-ʿAzīz Ḥaqqān, ḥafiẓahullāh. Arabic and English interface.
+Read your books like books, highlight and write in them, keep threaded notes beside the text, save benefits to review later, and add free books from Garden of Ilm and the public Google Drive shared by Ustādh ʿAbd al-ʿAzīz al-Ḥaqqān, ḥafiẓahullāh. Arabic and English interface.
 
 ## Use it in your browser (PROTOTYPE --- THIS IS NOT RECOMMENDED UNLESS YOU BACK UP YOUR PDFS TO YOUR LOCAL FOLDERS EVERY NOW AND THEN (see note below) USE THE WINDOWS APP IF YOU ARE ABLE TO)
 
