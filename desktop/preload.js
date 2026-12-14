@@ -1,0 +1,19 @@
+const {contextBridge,ipcRenderer}=require('electron');
+contextBridge.exposeInMainWorld('folioDesktop',{
+  pending:()=>ipcRenderer.invoke('folio:pending'),
+  onOpenFile:cb=>ipcRenderer.on('folio:open',(_e,f)=>cb(f)),
+  download:id=>ipcRenderer.invoke('folio:download',id),
+  saveEdited:(name,bytes)=>ipcRenderer.invoke('folio:saveEdited',name,bytes),
+  booksDir:()=>ipcRenderer.invoke('folio:booksDir'),
+  chooseBooksDir:()=>ipcRenderer.invoke('folio:chooseBooksDir'),
+  openBooksDir:()=>ipcRenderer.invoke('folio:openBooksDir'),
+  onFlush:cb=>ipcRenderer.on('folio:flush',()=>cb()),
+  flushed:()=>ipcRenderer.send('folio:flushed'),
+  resetAll:()=>ipcRenderer.invoke('folio:resetAll'),
+  version:()=>ipcRenderer.invoke('folio:version'),
+  checkUpdate:()=>ipcRenderer.invoke('folio:checkUpdate'),
+  installUpdate:()=>ipcRenderer.invoke('folio:installUpdate'),
+  openInstallerPage:u=>ipcRenderer.invoke('folio:openInstallerPage',u),
+  onUpdate:cb=>ipcRenderer.on('folio:update',(_e,u)=>cb(u)),
+  onUpdProgress:cb=>ipcRenderer.on('folio:updProgress',(_e,p)=>cb(p))
+});

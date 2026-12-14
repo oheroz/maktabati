@@ -1,0 +1,37 @@
+{
+  "name": "maktabati",
+  "productName": "Maktabati",
+  "version": "1.12.0",
+  "description": "Maktabati, a PDF library for students of knowledge",
+  "main": "main.js",
+  "author": "Maktabati",
+  "private": true,
+  "devDependencies": {
+    "electron": "38.8.6",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "com.maktabati.reader",
+    "productName": "Maktabati",
+    "copyright": "Maktabati",
+    "directories": { "output": "dist", "buildResources": "build" },
+    "files": ["main.js", "preload.js", "index.html", "icon.png", "intro.mp3", "lib/**"],
+    "fileAssociations": [
+      { "ext": "pdf", "name": "PDF Document", "role": "Viewer", "rank": "Alternate", "mimeType": "application/pdf" }
+    ],
+    "mac": {
+      "target": [{ "target": "dir", "arch": ["universal"] }],
+      "icon": "build/icon.icns",
+      "category": "public.app-category.education",
+      "identity": null,
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false,
+      "darkModeSupport": true,
+      "extendInfo": {
+        "NSDesktopFolderUsageDescription": "Maktabati keeps your edited books in a folder on your Desktop.",
+        "NSDocumentsFolderUsageDescription": "Maktabati saves the files you export to your Documents folder.",
+        "NSDownloadsFolderUsageDescription": "Maktabati opens the PDFs you choose from your Downloads folder."
+      }
+    }
+  }
+}

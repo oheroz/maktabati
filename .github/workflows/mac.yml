@@ -1,0 +1,127 @@
+name: Mac app
+
+# Builds Maktabati for Mac on a real Mac, checks it opens, and puts the DMG on the Releases page.
+# The app content (index.html, intro.mp3, lib/) comes from update/app, the same files the Windows app updates from.
+on:
+  push:
+    branches: [main]
+    paths: ['desktop/**', '.github/workflows/mac.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mac-app
+  cancel-in-progress: true
+
+jobs:
+  mac:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Assemble app folder
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          V=$(python3 -c "import json;print(json.load(open('update/manifest.json'))['version'])")
+          echo "V=$V" >> "$GITHUB_ENV"
+          cd desktop
+          cp ../update/app/index.html ../update/app/intro.mp3 .
+          mkdir -p lib && cp ../update/app/lib/* lib/
+          npm pkg set version="$V"
+          npm install --no-audit --no-fund 2>&1 | tail -20 | tee ../out/npm.log
+
+      - name: Build (universal, Apple Silicon and Intel)
+        shell: bash
+        working-directory: desktop
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: |
+          set -euo pipefail
+          npx electron-builder --mac --universal --publish never 2>&1 | tee ../out/builder.log
+
+      - name: Sign ad-hoc and make the DMG
+        shell: bash
+        working-directory: desktop
+        run: |
+          set -euo pipefail
+          APP="dist/mac-universal/Maktabati.app"
+          test -d "$APP"
+          xattr -cr "$APP"
+          codesign --force --deep --sign - "$APP"
+          codesign --verify --deep --strict --verbose=2 "$APP"
+          rm -rf dmgroot && mkdir dmgroot
+          ditto "$APP" dmgroot/Maktabati.app
+          ln -s /Applications dmgroot/Applications
+          for i in 1 2 3; do hdiutil create -volname Maktabati -srcfolder dmgroot -ov -fs HFS+ -format UDZO Maktabati-Mac.dmg && break; sleep 10; done
+          test -f Maktabati-Mac.dmg
+          ls -la Maktabati-Mac.dmg
+
+      - name: Open the DMG and run the app
+        shell: bash
+        run: |
+          set -uo pipefail
+          OUT="$PWD/out"
+          hdiutil attach desktop/Maktabati-Mac.dmg -nobrowse -readonly -mountpoint /tmp/mkdmg
+          ls -la /tmp/mkdmg > "$OUT/dmg-contents.txt"
+          rm -rf /tmp/mktest && mkdir -p /tmp/mktest
+          ditto /tmp/mkdmg/Maktabati.app /tmp/mktest/Maktabati.app
+          hdiutil detach /tmp/mkdmg
+          A=/tmp/mktest/Maktabati.app
+          {
+            echo "version $V"; sw_vers
+            echo "--- binary"; lipo -info "$A/Contents/MacOS/Maktabati"
+            echo "--- signature"; codesign -dv "$A" 2>&1
+            codesign --verify --deep --strict --verbose=2 "$A" 2>&1 && echo "SIGNATURE VALID"
+            echo "--- gatekeeper (unnotarized apps are expected to be rejected here)"; spctl -a -vv "$A" 2>&1 || true
+            echo "--- sizes"; du -sh "$A"; ls -la desktop/Maktabati-Mac.dmg
+            echo "--- Info.plist"; plutil -p "$A/Contents/Info.plist"
+          } > "$OUT/build.txt" 2>&1
+          if ! open --env MAKTABATI_SMOKE="$OUT" -a "$A"; then launchctl setenv MAKTABATI_SMOKE "$OUT"; open -a "$A"; fi
+          for i in $(seq 1 120); do [ -f "$OUT/ready" ] && break; sleep 1; done
+          open -a "$A" "$PWD/docs/books/tazim-as-salah.pdf"
+          touch "$OUT/opened"
+          for i in $(seq 1 120); do grep -q '^done' "$OUT/smoke.txt" 2>/dev/null && break; sleep 1; done
+          cat "$OUT/smoke.txt" || true
+          grep -q 'SIGNATURE VALID' "$OUT/build.txt" && test -f "$OUT/3-opened-pdf.png"
+
+      - name: Publish to Releases
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="mac-v$V"
+          gh release delete "$TAG" -y --cleanup-tag 2>/dev/null || true
+          printf '%s\n' \
+            "Maktabati $V for Mac (Apple Silicon and Intel, macOS 12 or newer)." \
+            "" \
+            "1. Open Maktabati-Mac.dmg and drag Maktabati into Applications." \
+            "2. Open Maktabati. The first time, macOS says it cannot check the app. Click Done." \
+            "3. Open System Settings, then Privacy & Security, scroll down and click Open Anyway next to Maktabati." \
+            "" \
+            "After that it opens normally, and it updates its content by itself like the Windows app." > notes.md
+          gh release create "$TAG" desktop/Maktabati-Mac.dmg --title "Maktabati $V for Mac" --notes-file notes.md --latest
+          echo "published $TAG" >> out/build.txt
+
+      - name: Save results to the ci-mac branch
+        if: always()
+        shell: bash
+        run: |
+          set -uo pipefail
+          cd out
+          echo "run $GITHUB_RUN_ID sha $GITHUB_SHA $(date -u)" > run.txt
+          rm -f ready opened
+          git init -q
+          git checkout -q -b ci-mac
+          git add -A
+          git -c user.name="maktabati-ci" -c user.email="ci@users.noreply.github.com" commit -qm "Mac build ${V:-?} for $GITHUB_SHA"
+          git push -fq "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" ci-mac

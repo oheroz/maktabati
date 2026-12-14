@@ -1,10 +1,11 @@
 {
- "version": "1.11.3",
- "notes": "New in Fountain of Ilm: Explanation of the Important Lessons for Every Muslim, by Imām ʿAbd al-ʿAzīz ibn Bāz, prepared by Shaykh Haytham Sarḥān.",
+ "version": "1.12.0",
+ "notes": "Getting ready for the Mac version: shortcut names show ⌘ on a Mac, and the welcome screen talks about the Dock there.",
  "minShell": "1.7.1",
  "installer": "https://github.com/oheroz/maktabati/raw/main/Maktabati-Setup.exe",
+ "installerMac": "https://github.com/oheroz/maktabati/releases/latest/download/Maktabati-Mac.dmg",
  "files": {
-  "index.html": "24cf74b50f2b78c6568c0348b048c2e97d6bc1270d1f6f490a322088456f8559",
+  "index.html": "933acbcdb2f959f5a87f9874bfb99f990bbeb2bf0cc08f6f936c7c343e6cd190",
   "intro.mp3": "1b5636b9316850f328a3a7af1ac0908697bed6fe68be12e69cd90a60c9dfe93d",
   "lib/pdf.min.js": "5b5799e6f8c680663207ac5b42ee14eed2a406fa7af48f50c154f0c0b1566946",
   "lib/pdf.worker.min.js": "feabdf309770ed24bba31a5467836cdc8cf639c705af27d52b585b041bb8527b",
