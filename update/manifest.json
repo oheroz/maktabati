@@ -1,10 +1,10 @@
 {
- "version": "1.11.0",
- "notes": "New in Discover: Fountain of Ilm (Taʿẓīm aṣ-Ṣalāh, Kashf al-Shubuhāt, Tajweed Level 1), and This Is Islam by Shaykh Muḥammad Hishām aṭ-Ṭāhirī, ḥafiẓahullāh.",
+ "version": "1.11.1",
+ "notes": "Dr. Muḥammad Hishām Ṭāhirī's name now matches his book.",
  "minShell": "1.7.1",
  "installer": "https://github.com/oheroz/maktabati/raw/main/Maktabati-Setup.exe",
  "files": {
-  "index.html": "a698215708090b7d45b5fc53c1eef4f512340fa6570e847b5c80bcfed70a0c6a",
+  "index.html": "cbcd8e1365433fd69b447f78cb8aa12139f5c38371597d32c7ead932981031b7",
   "intro.mp3": "1b5636b9316850f328a3a7af1ac0908697bed6fe68be12e69cd90a60c9dfe93d",
   "lib/pdf.min.js": "5b5799e6f8c680663207ac5b42ee14eed2a406fa7af48f50c154f0c0b1566946",
   "lib/pdf.worker.min.js": "feabdf309770ed24bba31a5467836cdc8cf639c705af27d52b585b041bb8527b",
