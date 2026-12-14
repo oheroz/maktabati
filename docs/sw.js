@@ -1,5 +1,5 @@
 /* Maktabati web app: keeps the app itself on the device so it opens offline. Books live in IndexedDB, not here. */
-const CACHE="maktabati-1.11.3-39f0ef8e1d",FONTS='maktabati-fonts';
+const CACHE="maktabati-1.12.0-646e849ff0",FONTS='maktabati-fonts';
 const SHELL=["./", "index.html", "manifest.webmanifest", "intro.mp3", "lib/pdf.min.js", "lib/pdf.worker.min.js", "lib/pdf-lib.min.js", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png"];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL.map(u=>new Request(u,{cache:'reload'})))))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE&&k!==FONTS&&k.startsWith('maktabati-')).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});

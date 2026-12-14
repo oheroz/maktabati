@@ -1,6 +1,6 @@
 {
  "version": "1.12.0",
- "notes": "Getting ready for the Mac version: shortcut names show ⌘ on a Mac, and the welcome screen talks about the Dock there.",
+ "notes": "Maktabati is now available for Mac too. Shortcut names show ⌘ on a Mac.",
  "minShell": "1.7.1",
  "installer": "https://github.com/oheroz/maktabati/raw/main/Maktabati-Setup.exe",
  "installerMac": "https://github.com/oheroz/maktabati/releases/latest/download/Maktabati-Mac.dmg",
