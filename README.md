@@ -4,8 +4,7 @@ A quiet PDF library for students of knowledge.
 
 Read your books like books, highlight and write in them, keep threaded notes beside the text, save benefits to review later, and add free books from Garden of Ilm and the public Google Drive shared by Ustādh ʿAbd al-ʿAzīz al-Ḥaqqān, ḥafiẓahullāh. Arabic and English interface.
 
-## Use it in your browser (PROTOTYPE --- THIS IS NOT RECOMMENDED UNLESS YOU BACK UP YOUR PDFS TO YOUR LOCAL FOLDERS EVERY NOW AND THEN (see note below) USE THE WINDOWS APP IF YOU ARE ABLE TO)
-
+## Use it in your browser (PROTOTYPE --- THIS IS NOT RECOMMENDED -- USE YOUR APPROPRIATE OS's installation [MacOS / Windows])
 **[Open Maktabati](https://oheroz.github.io/maktabati/)** on a Mac, Windows PC, iPad or phone. Nothing to download. To keep it like an app, use **Install app** in the top bar (Chrome or Edge), or in Safari choose File → Add to Dock (Mac) or Share → Add to Home Screen (iPhone, iPad). It works offline once opened, and updates itself.
 
 --> !! Note that if you clear your cookies then your pdfs will be gone, so be careful !! <---
