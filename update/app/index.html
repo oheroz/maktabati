@@ -19,7 +19,7 @@ body{font:13px/1.4 Inter,system-ui,"Segoe UI",sans-serif;-webkit-font-smoothing:
 #app[dir=rtl] #scroller,#app[dir=rtl] #spread,#app[dir=rtl] .thc{direction:ltr}
 #app[dir=rtl] .onb-card,#app[dir=rtl] .mbox{text-align:right}
 #app[dir=rtl] .hero h1 .ar{display:none}
-.ci a.b{color:inherit;text-decoration:none}
+a.b{color:inherit;text-decoration:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 #app{--bg:#0e1014;--panel:#15171c;--panel2:#1d2027;--hov:#262a34;--line:#2a2e38;--ink:#e9ebf1;--mute:#8d93a3;--acc:#c9a45c;--acc2:#e0c07c;--accink:#1c1608;--stage:#0a0b0e;--ok:#3ecf8e;--danger:#f0506e;
  position:fixed;inset:0;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);color-scheme:dark}
@@ -103,6 +103,7 @@ kbd{font:11px Inter,sans-serif;padding:1px 5px;border-radius:4px;background:rgba
 .mlogo{width:26px;height:26px;flex:none}
 #app:not(.nodoc) .lo{display:none!important}
 #app[dir=rtl] .brand .ar{display:none}
+.betapill{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:999px;border:1px solid var(--acc);color:var(--acc2);line-height:1.3}
 #bClose{padding:0 10px 0 6px;color:var(--mute)}#bClose:hover{color:var(--ink)}
 #app[dir=rtl] #bClose .ic,#app[dir=rtl] #bPrev .ic,#app[dir=rtl] #bNext .ic{transform:scaleX(-1)}
 .libbtn{display:flex;align-items:center;gap:6px;height:34px;padding:0 10px;border-radius:8px;min-width:0;max-width:340px;font-weight:600}
@@ -174,7 +175,7 @@ kbd{font:11px Inter,sans-serif;padding:1px 5px;border-radius:4px;background:rgba
 </style>
 <header id="tb">
  <div class="tbl">
-  <div class="brand lo"><svg class="mlogo" viewBox="0 0 80 80" aria-hidden="true"><rect x="2" y="2" width="76" height="76" rx="18" fill="#c9a45c"/><path d="M40 22c-8-5-17-6-25-4v40c8-2 17-1 25 4z" fill="#fff"/><path d="M40 22c8-5 17-6 25-4v40c-8-2-17-1-25 4z" fill="#f3ead6"/><path d="M46 44h15" stroke="#1c1608" stroke-width="5" stroke-linecap="round" opacity=".35"/></svg><b>Maktabati</b><span class="ar" lang="ar">مكتبتي</span></div>
+  <div class="brand lo"><svg class="mlogo" viewBox="0 0 80 80" aria-hidden="true"><rect x="2" y="2" width="76" height="76" rx="18" fill="#c9a45c"/><path d="M40 22c-8-5-17-6-25-4v40c8-2 17-1 25 4z" fill="#fff"/><path d="M40 22c8-5 17-6 25-4v40c-8-2-17-1-25 4z" fill="#f3ead6"/><path d="M46 44h15" stroke="#1c1608" stroke-width="5" stroke-linecap="round" opacity=".35"/></svg><b>Maktabati</b><span class="ar" lang="ar">مكتبتي</span><span class="betapill" id="betaPill" hidden>Beta</span></div>
   <button class="b sq dc" id="bClose" title="Library"><i data-ic="books"></i></button>
   <button class="b sq dc" id="bSide" title="Pages, contents and bookmarks"><i data-ic="sidebar"></i></button>
   <button class="b sq dc" id="bSearch" title="Search in this book (Ctrl+F)"><i data-ic="search"></i></button>
@@ -761,6 +762,7 @@ svg.ann{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointe
 <input type="file" id="fileIn" accept="application/pdf,.pdf" multiple hidden>
 <input type="file" id="imgIn" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
 <input type="file" id="jsonIn" accept=".json,application/json" hidden>
+<input type="file" id="bkIn" hidden>
 </div>
 
 <script src="lib/pdf.min.js"></script>
@@ -1808,6 +1810,7 @@ const isPdf=f=>/pdf$/i.test(f.type)||/\.pdf$/i.test(f.name);
 function pickBooks(){$('#fileIn').value='';$('#fileIn').click()}
 async function addFiles(fl){askPersist();return addFiles0(fl)}
 async function addFiles0(list){
+ const bk=[...list].find(f=>/\.maktabati$/i.test(f.name));if(bk)return restoreLibrary(bk);
  const files=[...list].filter(isPdf);if(!files.length)return toast('Choose PDF files');
  if(!pdfjs)return toast('The PDF engine did not load. Check your connection and reload.');
  for(let i=1;i<files.length;i++){
@@ -1829,6 +1832,68 @@ async function makeCover(){
  const doc=D;try{const p=D.order[0],page=await D.pages[p],vp=page.getViewport({scale:200/D.info[p].w}),c=document.createElement('canvas');c.width=Math.ceil(vp.width);c.height=Math.ceil(vp.height);await page.render({canvasContext:c.getContext('2d',{alpha:false}),viewport:vp}).promise;if(doc!==D)return;D.cover=c.toDataURL('image/jpeg',.72);scheduleSave(true)}catch(e){}
 }
 
+/* ---------- backup: the whole library in one file, so clearing the browser or changing computers never loses a book ---------- */
+/* format: magic line, 12-digit length of the JSON header, newline, the JSON header, then every PDF one after another */
+const BK_MAGIC='MAKTABATI-BACKUP\n',BK_LS=['org','catfp','catver'];
+async function backupLibrary(){
+ await dbReady;if(D){commitEditor();await saveNow()}
+ let files=[],docs=[];try{files=await DB.all('files');docs=await DB.all('docs')}catch(e){return toast('Your library could not be read on this device')}
+ files=files.filter(f=>f&&f.blob&&f.blob.size);
+ if(!files.length)return toast('Your shelf is empty. Add books first.');
+ const keep=new Set(files.map(f=>f.fp)),list=[];let off=0;
+ for(const f of files){list.push({fp:f.fp,name:f.name,t:f.t||0,size:f.blob.size,off});off+=f.blob.size}
+ const ls={};BK_LS.forEach(k=>{ls[k]=LS.get(k,null)});
+ let ver=window.MK_WEB||'';try{if(!ver&&window.folioDesktop&&window.folioDesktop.version)ver=await window.folioDesktop.version()}catch(e){}
+ const head=new TextEncoder().encode(JSON.stringify({app:'maktabati',v:1,created:Date.now(),version:ver,docs:docs.filter(d=>d&&keep.has(d.fp)),files:list,ls}));
+ const d=new Date(),stamp=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+ await saveFile(`Maktabati backup ${stamp}.maktabati`,new Blob([BK_MAGIC,String(head.length).padStart(12,'0')+'\n',head,...files.map(f=>f.blob)]),'application/octet-stream');
+ LS.set('lastBackup',Date.now());toast(`Backup of ${files.length} book${files.length===1?'':'s'} made. Keep the file somewhere safe.`,4200);
+}
+async function readBackup(file){
+ const td=new TextDecoder(),L=BK_MAGIC.length+13;
+ const pre=td.decode(await file.slice(0,L).arrayBuffer());
+ if(!pre.startsWith(BK_MAGIC)||pre[L-1]!=='\n')return null;
+ const n=parseInt(pre.slice(BK_MAGIC.length,L-1),10);if(!(n>0)||L+n>file.size)return null;
+ const m=JSON.parse(td.decode(await file.slice(L,L+n).arrayBuffer()));
+ if(!m||m.app!=='maktabati'||!Array.isArray(m.files)||!Array.isArray(m.docs))return null;
+ m.base=L+n;return m;
+}
+async function restoreLibrary(file){
+ if(!file)return;await dbReady;if(!DB.db)return toast('This device cannot store books here');
+ let m=null;try{m=await readBackup(file)}catch(e){}
+ if(!m)return toast('That is not a Maktabati backup file');
+ if(m.v>1)return toast('This backup was made by a newer Maktabati. Update the app, then try again.');
+ const files=m.files.filter(f=>f&&typeof f.fp==='string'&&f.size>0&&f.off>=0&&m.base+f.off+f.size<=file.size);
+ if(!files.length)return toast('This backup has no books in it');
+ const when=m.created?new Date(m.created).toLocaleDateString(S.lang==='ar'?'ar-u-nu-latn':[],{year:'numeric',month:'long',day:'numeric'}):'';
+ const ok=await dialog({title:`Restore ${files.length} book${files.length===1?'':'s'}?`,body:`<p>${when?`<span>This backup was made on</span> <b class="notr">${esc(when)}</b>. `:''}<span>Books you already have keep whichever notes are newest. Nothing on this device is deleted.</span></p>`,buttons:[{label:'Cancel',val:null},{label:'Restore',val:true,primary:true}]});
+ if(!ok)return;
+ if(D)await goHome();
+ const docs={};m.docs.forEach(d=>{if(d&&d.fp)docs[d.fp]=d});
+ let added=0,kept=0,failed=0,full=false;
+ for(let i=0;i<files.length;i++){
+  const f=files[i];showLoad(`Restoring ${i+1} of ${files.length}`);
+  try{
+   const have=await DB.get('files',f.fp).catch(()=>null);
+   if(have&&have.blob&&have.blob.size)kept++;
+   else{const buf=await file.slice(m.base+f.off,m.base+f.off+f.size).arrayBuffer(),h=new Uint8Array(buf,0,5);
+    if(String.fromCharCode(...h)!=='%PDF-'){failed++;continue}
+    await DB.put('files',{fp:f.fp,name:String(f.name||'Book.pdf'),blob:new Blob([buf],{type:'application/pdf'}),t:f.t||Date.now()});added++}
+   const nd=docs[f.fp];if(nd){const od=await DB.get('docs',f.fp).catch(()=>null);if(!od||(nd.updated||0)>(od.updated||0))await DB.put('docs',nd)}
+  }catch(e){failed++;if(e&&e.name==='QuotaExceededError'){full=true;break}}
+ }
+ const ls=m.ls||{},o=ORG(),bo=ls.org||{};
+ (bo.folders||[]).forEach(f=>{if(f&&f.id&&!o.folders.some(x=>x.id===f.id))o.folders.push({id:String(f.id),name:String(f.name||'Folder').slice(0,60)})});
+ for(const[fp,id]of Object.entries(bo.in||{}))if(!(fp in o.in)&&o.folders.some(x=>x.id===id))o.in[fp]=id;
+ for(const fp of Object.keys(bo.fav||{}))o.fav[fp]=1;
+ saveOrg(o);
+ for(const k of['catfp','catver']){if(ls[k]&&typeof ls[k]==='object')LS.set(k,Object.assign({},ls[k],LS.get(k,{})))}
+ hideLoad();askPersist();await renderHome();
+ toast(full?'Your device ran out of space. Some books were not restored.':failed?`Restored ${added} book${added===1?'':'s'}. ${failed} could not be read.`:!added?'Every book in this backup is already on your shelf. Newer notes were brought in.':`Restored ${added} book${added===1?'':'s'}`+(kept?`, ${kept} already here`:''),5000);
+}
+$('#bkIn').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';restoreLibrary(f)});
+/* the web app keeps books in the browser: remind now and then to keep a copy */
+function backupNudge(){if(!window.MK_WEB||LIB.length<3||D)return;const now=Date.now(),last=LS.get('lastBackup',0),nag=LS.get('bkNag',0);if(now-last<30*864e5||now-nag<14*864e5)return;LS.set('bkNag',now);setTimeout(()=>{if(!D)toast('Tip: keep a copy of your library. Settings › Back up.',6000)},2500)}
 /* ---------- book catalog ---------- */
 const CAT={"goi": {"name": "Garden of Ilm", "url": "https://www.gardenofilm.com/resources", "groups": [{"t": "Free resources", "items": [["1G51EbeVfBfk4HcZ2YrfrZ7Ld0pxHhzkI", "The Book of Tawḥīd"], ["1oWEJTWLZQHtMqahr8ZOfmFxuBoqBy_ug", "Al-ʿAqīdah al-Wāsiṭiyyah"], ["18HIP0aMhf-XdDMV0-y13gZQetjTBt6er", "Manẓūmah al-Qawāʿid al-Fiqhiyyah"], ["1Zb7ZPV25n1kjrV_HNCubd-0tSePTVmqb", "Tāʾiyyah of al-Ilbīrī"], ["1xppVZt0X_FdakhmciKIiS5oTD2PFgxIj", "Faḍl al-Islām"], ["1yV0HizJS35iCvi_F3vhTqWp6-SGpme4f", "Al-Fatḥ al-Mubīn: Forty Aḥādīth on Hearing and Obeying"], ["1vB8GDnf6Ztfs6FchOTfP9B3w_M_6MILl", "Sharḥ of Chapter 37, Taysīr al-ʿAzīz al-Ḥamīd"], ["1bcCYzNXLFMyEylRRzxbAqAEfZtHbHMjZ", "Why Do We Beautify Our Books?"], ["1GLkmhq7bNgsZsFMIreqWOc_7Yi-qR_l2", "Five Meanings of “min”, Ibn ʿUthaymīn"], ["116lZKHfvkXhhIeMeBnY24Ofm07JYCMyL", "“I Don’t Know”, Imām Muḥammad bin ʿAbdil-Wahhāb"]]}], "credit": "Free books from Garden of Ilm."}, "sok": {"name": "Ustādh ʿAbd al-ʿAzīz al-Ḥaqqān", "url": "https://drive.google.com/drive/folders/1wryVgiz5Rd2gqjPqJvdKA9aOCkApQ_-a", "groups": [{"t": "Currently in use", "items": [["1_YyPNIeo0xgSbl5sD_uxexA0FS4RDFAY", "Al-Qawl al-Mufīd, Vol. 1"], ["1N2pjCUkefLQyfw2x6giS3siu9Cf95kYf", "Al-Qawl al-Mufīd, Vol. 2"], ["1CbfqgX4SSmHHG-8OkKcC0s9L4pkwTsnR", "القول المفيد شرح كتاب التوحيد"], ["1fupCdumQCJiY_Podq9wtjBMNfhSSGKiu", "Riyāḍ aṣ-Ṣāliḥīn, Vol. 1"], ["1oTAghuyy1iKVpMz0Olp62d5lf6iZpcZk", "Riyāḍ aṣ-Ṣāliḥīn, Vol. 2"], ["14K8uJ75iZXeWG1OOj02mDjQr1doIYJQD", "Riyāḍ aṣ-Ṣāliḥīn, Vol. 3"], ["1q3kk7T47BOt355xKFrTb9BhJDpTkPrG9", "Taysīr al-ʿAllām"], ["1cva6wdDqKRciqVC1E1CKvHdMYSNScz5KIAdi42KIT7w", "Taysīr al-ʿAllām, Ḥadīth 122 onwards"], ["1nDqU8QoorKZciGPukbJCbrhNldpm_PC7", "Uṣūl min ʿIlm al-Uṣūl"]]}, {"t": "Dawrah", "items": [["1aA2UtXmfWrD3pYZvAbFmhTUvDoq-SaLX", "Faḍl al-Islām"], ["1FznWbOr1Gv4JcNrI0GDdxMZ59ax99vCu", "Al-Manẓūmah al-Bayqūniyyah (matn)"], ["1DX9_LmwesFZJE6UFUxodqwUuTvPV6TOF", "Manẓūmah al-Qawāʿid al-Fiqhiyyah"], ["17Nqv1JK_hwWeydKdDjGBMiJaKV-_8l1S", "Tāʾiyyah of Abū Isḥāq al-Ilbīrī"], ["14uToo7o4W9XOREcblm99RKMEw1gCD8RA", "Al-Uṣūl as-Sittah (matn)"]]}, {"t": "Tafsīr as-Saʿdī", "items": [["16b_ahtKyjnwjrZehXmKscxwXfimZOnWO", "Book 1: al-Baqarah to Āl ʿImrān"], ["1QssOxM0V-JERgm2iooQvUNrb4e952d7N", "Book 2: Āl ʿImrān to al-Māʾidah"], ["1bv_QfPx8KyGmnTJLQekSUZq9UKtLGoUf", "Vol. 9: Juzʾ 25 to 27"], ["1dmP7x2DHXmqRQlnVkBscqVVfW4NL_t8N", "Vol. 10: Juzʾ 28 to 30"]]}, {"t": "More books", "items": [["15D7znwHhs1kxf2PrxxbiGyFOPgmDCS9s", "Al-Bayqūniyyah, Ibn ʿUthaymīn"], ["10rb1AIWQEP46RMPegWpNaDFc3Y0B6obm", "Explanation of the Four Rules Regarding Shirk"], ["1RjsDlGtEYk6-1IhahPzn_FgFyQAg7V8S", "Explanation of the Six Foundations, Ibn ʿUthaymīn"], ["1wcIDEgl-PHji4drRpfyYglpJdju4UE_S", "An-Nawawī’s Forty Ḥadīth, al-Fawzān"], ["16-y8Et1RlCLj0v8peKbe_XgFkLovIXJn", "Fatḥ al-Muʿīn, Haytham Sarhān"], ["1CgRCmjkcWFVS_FhGg4Iqla_g8Xih1pec", "Ḥāʾiyyah of Ibn Abī Dāwūd"], ["1jBuxUz2O0T-KNDHYN6yz-SmqPrIrrHiX", "Important Lessons, Haytham Sarhān"], ["1K3BncD-wFZ4OFK9x5_SeVSgvpBwrkO1V", "Kashf ash-Shubuhāt, Ibn ʿUthaymīn"], ["1qeKoAc4EdJnOGVxUCoKqMEbnY7HMgQEb", "Kitāb at-Tawḥīd"], ["1v4qhoXDRx5SXRL1wT8IKAaMcN4vxd5go", "Minhāj as-Sālikīn"], ["1bkgB4UBYLsi5wlqwzuoI-CIVbZPja282", "Al-Qawāʿid al-Muthlā"], ["1HNrTgou1rSUjOAjT7TEVLzTUUHB7ueua", "Exemplary Principles (al-Qawāʿid al-Muthlā)"], ["1EVbK5LgYPoB5LC03UCHnXweDzCZUJb9S", "Taysīr al-ʿAllām (earlier edition)"], ["1q5lG1V_897sgEGUC5-tNATsie4-nxA_f", "Taysīr al-ʿAllām, Part 2: Fiqh of Ṣalāh"], ["1xiziSa1z-rSn5N2SUBaRsiur9oTciJzt", "The Etiquette of Seeking Knowledge"], ["1pwVub8Mp3xlJPC4u--dUh_ixNhy1PeoK", "The Manhaj of the Prophets in Daʿwah"], ["1mSn9_bkyQscURK3Lyl91ri80oqNkVvi9", "This is Islām: Three Principles and Four Foundations"], ["15iULbgP6X9k-UqIQ4D7bQu1UNJXTu4-Q", "ʿUmdat al-Aḥkām: Book of Ṭahārah"]]}], "credit": "From the public Google Drive shared by Ustādh ʿAbd al-ʿAzīz al-Ḥaqqān, ḥafiẓahullāh."}, "foi": {"name": "Fountain of Ilm", "credit": "Free books from Fountain of Ilm.", "groups": [{"t": "Books", "items": [["foi-tazim-as-salah", "Taʿẓīm aṣ-Ṣalāh: Revering the Prayer", "tazim-as-salah"], ["foi-kashf-ash-shubuhat", "Kashf al-Shubuhāt: Uncovering the Doubts", "kashf-ash-shubuhat"], ["foi-tajweed-1", "Tajweed, Level 1: Foundations", "tajweed-level-1"], ["foi-important-lessons", "Explanation of the Important Lessons for Every Muslim", "important-lessons"]]}, {"t": "In progress", "items": [["foi-tafsir-juz-amma", "Tafsīr of Juzʾ ʿAmma (extract)", "tafsir-juz-amma", "2026-12-14"]]}]}, "tahiri": {"name": "Dr. Muḥammad Hishām Ṭāhirī", "credit": "By Dr. Muḥammad Hishām Ṭāhirī, ḥafiẓahullāh.", "groups": [{"t": "Books", "items": [["tahiri-this-is-islam", "This Is Islam: A Brief Message Explaining the Definition of True Islam", "this-is-islam"]]}]}};
 let catTab=LS.get('cattab','sok');
@@ -1907,7 +1972,7 @@ async function renderHome(){
  $('#lCount').textContent=list.length?`${list.length} book${list.length===1?'':'s'}`:'';
  setTimeout(fillCovers,300);
  if(!LIB.length){box.innerHTML=`<div class="empty-hero"><div class="eh-ic">${ic('book')}</div><h2>Your shelf is empty</h2><p>Add a PDF from your computer, or pick a free book from Discover.</p><div class="row2"><button class="b primary" id="ehAdd">${ic('plus')}Add books</button><button class="b" id="ehDisc">${ic('compass')}Browse Discover</button></div></div>`;$('#ehAdd').onclick=pickBooks;$('#ehDisc').onclick=()=>setView('discover');return}
- let h='';
+ let h='';backupNudge();
  if(!list.length&&!(HV==='fav'&&bmAll().length))h=q?`<div class="lempty">No books match “${esc(HQ)}”.</div>`:HV==='fav'?`<div class="lempty">${ic('star')}<b>No favourites yet</b>Click the star on a book to keep it here. Pages you bookmark show up here too.</div>`:HV==='recent'?`<div class="lempty">${ic('clock')}<b>Nothing opened yet</b>Books you read show up here.</div>`:fold?`<div class="lempty">${ic('folder')}<b>This folder is empty</b>Open the menu under a book and choose Move to folder.</div>`:'';
  else if(list.length)h=(S.lview==='list'&&HV!=='recent')?bookRows(list):bookGrid(list);
  if(HV==='fav'&&!q){const bms=bmAll();if(bms.length)h+=`<h3 class="lsec">Bookmarked pages</h3><div class="bml">${bms.map(m=>`<button class="bm" data-bmfp="${esc(m.fp)}" data-bmpos="${m.pos}"><span class="mini">${m.cover?`<img src="${esc(m.cover)}" alt="">`:''}</span><span class="bmt"><b dir="auto">${esc(m.label||m.name)}</b><small dir="auto">${esc(m.label?m.name:'')}</small></span><span class="bmp">Page ${m.pos+1}</span></button>`).join('')}</div>`}
@@ -2008,6 +2073,7 @@ async function showSettings(){
  <div class="setrow" id="webWinRow" hidden><label>${MACPC?'Mac app':'Windows app'}<small>${MACPC?'The same Maktabati as a Mac app, with one-click Add in Discover':'The same Maktabati as a Windows program, with one-click Add in Discover'}</small></label><a class="b" href="${MACPC?'https://github.com/oheroz/maktabati/releases/latest/download/Maktabati-Mac.dmg':'https://github.com/oheroz/maktabati/raw/main/Maktabati-Setup.exe'}" target="_blank" rel="noopener">${ic('download')}<span>Download</span></a></div>
  <div class="setrow" id="deskRow" hidden><label>Desktop app<small>Its own window, outside the browser</small></label><button class="b primary" id="deskBtn">${ic('desktop')}<span id="deskT">Install</span></button></div>
  <div class="setrow"><label>Where your books live<small>Books, notes and progress are saved inside this app on this device. Nothing is uploaded.</small></label></div>
+ <div class="setrow"><label>Back up your library<small>${window.MK_WEB?'Clearing this browser’s data removes your books. One backup file keeps every book, note and folder safe.':'One file with every book, note and folder, to keep safe or move to another computer.'}</small><small id="sBkWhen"></small></label><span style="display:flex;gap:6px"><button class="b" id="sRestore">Restore</button><button class="b primary" id="sBackup">Back up</button></span></div>
  <h4 class="sgh">Help and reset</h4>
  <div class="setrow"><label>Welcome and setup<small>Replay the intro and pick your look again</small></label><button class="b" id="sOnb">Replay</button></div>
  ${D?`<div class="setrow"><label>This file's saved data<small>Annotations, comments, bookmarks, position</small></label><button class="b danger" id="sClear">Clear</button></div>`:''}
@@ -2020,6 +2086,7 @@ async function showSettings(){
  $('#sFlip').addEventListener('change',e=>{S.flip=e.target.checked;saveS()});
  $('#sMk').addEventListener('change',e=>{S.marks=e.target.checked;$('#sMarks').checked=S.marks;saveS();if(D){D.idxP=null;doSearch($('#sq').value)}});
  $('#sOnb').addEventListener('click',()=>{m._close();openOnb()});
+ {const lb=LS.get('lastBackup',0);$('#sBkWhen').textContent=lb?'Last backup: '+fmtTime(lb):'No backup yet';$('#sBackup').addEventListener('click',async()=>{m._close();await backupLibrary()});$('#sRestore').addEventListener('click',()=>{m._close();$('#bkIn').click()})}
  if($('#sUpd')){window.folioDesktop.version().then(v=>{$('#sVer').textContent='Maktabati v'+v});$('#sUpd').addEventListener('click',async()=>{const b=$('#sUpd');b.disabled=true;b.textContent='Checking…';const u=await window.folioDesktop.checkUpdate();b.disabled=false;b.textContent='Check for updates';if(u.state==='available'||u.state==='installer'){m._close();showUpdate({...u,manual:true})}else toast(u.state==='latest'?'You have the latest version':'Could not check for updates right now')})}
  $('#sReset').addEventListener('click',async()=>{m._close();const ok=await dialog({title:'Start fresh?',body:`<p>All books in your library, with their highlights, comments and bookmarks, and all settings will be removed from this app. ${window.folioDesktop&&window.folioDesktop.booksDir?'Your Edited Books folder is kept.':'This cannot be undone.'}</p>`,buttons:[{label:'Cancel',val:null},{label:'Start fresh',val:true,danger:true}]});if(!ok)return;
   showLoad('Clearing…');try{if(D)closeDoc()}catch(e){}
@@ -2270,6 +2337,7 @@ Object.assign(AR,{"Search benefits":"ابحث في الفوائد","Capture part
 Object.assign(AR,{"Books": "الكتب", "Favourites": "المفضلة", "Recent": "الأخيرة", "Folders": "المجلدات", "New folder": "مجلد جديد", "Folder options": "خيارات المجلد", "Group books by subject, like Fiqh or Tafsīr.": "رتّب كتبك حسب الفن، كالفقه أو التفسير.", "Search your books": "ابحث في كتبك", "Search free books": "ابحث في الكتب المجانية", "Sort": "ترتيب", "Grid": "شبكة", "List": "قائمة", "Name": "الاسم", "Date added": "تاريخ الإضافة", "Add a PDF from your computer, or pick a free book from Garden of Ilm and SOK Academy.": "أضف ملف PDF من جهازك، أو اختر كتابًا مجانيًا من Garden of Ilm وأكاديمية SOK.", "Browse Discover": "تصفّح اكتشف", "No favourites yet": "لا توجد مفضلة بعد", "Click the star on a book to keep it here. Pages you bookmark show up here too.": "انقر النجمة على كتاب ليظهر هنا. والصفحات التي تضع عليها علامة تظهر هنا أيضًا.", "Nothing opened yet": "لم تفتح شيئًا بعد", "Books you read show up here.": "الكتب التي تقرؤها تظهر هنا.", "This folder is empty": "هذا المجلد فارغ", "Open the menu under a book and choose Move to folder.": "افتح القائمة تحت الكتاب واختر «نقل إلى مجلد».", "Bookmarked pages": "الصفحات المعلَّمة", "Add to favourites": "أضف إلى المفضلة", "Remove from favourites": "أزل من المفضلة", "Move to folder…": "نقل إلى مجلد…", "No folder": "بلا مجلد", "New folder…": "مجلد جديد…", "Rename folder": "إعادة تسمية المجلد", "Delete folder": "حذف المجلد", "Delete this folder?": "حذف هذا المجلد؟", "The books inside stay on your shelf.": "تبقى الكتب التي فيه على رفّك.", "Folder name": "اسم المجلد", "Create": "إنشاء", "Options": "خيارات", "Moved": "نُقل", "Free books from Garden of Ilm and SOK Academy. Click Add and the book lands on your shelf.": "كتب مجانية من Garden of Ilm وأكاديمية SOK. انقر «إضافة» ليصل الكتاب إلى رفّك.", "Pages, contents and bookmarks": "الصفحات والفهرس والعلامات", "Search in this book (Ctrl+F)": "ابحث في هذا الكتاب (Ctrl+F)", "Bookmark this page (B)": "ضع علامة على هذه الصفحة (B)", "Read": "قراءة", "Edit": "تحرير", "Read only: nothing on the page changes by accident": "قراءة فقط: لا يتغير شيء في الصفحة بالخطأ", "Edit: write, highlight and draw": "تحرير: اكتب وظلّل وارسم", "Mode": "الوضع", "Select": "تحديد", "Pen": "قلم", "Highlighter": "قلم التظليل", "Eraser": "ممحاة", "Text": "نص", "Note": "ملاحظة", "Image": "صورة", "Select, move and resize (V)": "تحديد وتحريك وتغيير الحجم (V)", "Pen (P)": "قلم (P)", "Highlighter (M)": "قلم التظليل (M)", "Eraser (E)": "ممحاة (E)", "Shapes (R)": "أشكال (R)", "Text box (T)": "مربع نص (T)", "Note pin (C)": "دبوس ملاحظة (C)", "Image or signature (J)": "صورة أو توقيع (J)", "Freehand": "حر", "Box": "مربع", "Click a mark to move, resize or recolour it": "انقر على علامة لتحريكها أو تغيير حجمها أو لونها", "Click a mark to erase it": "انقر على علامة لمسحها", "Click the page to pin a note": "انقر على الصفحة لتثبيت ملاحظة", "Drag to move around the page": "اسحب للتنقل في الصفحة", "Drag over text to cover it with white": "اسحب فوق النص لتغطيته بالأبيض", "Choose image": "اختر صورة", "Click or drag on a page to place it": "انقر أو اسحب على الصفحة لوضعها", "Click again to change this colour": "انقر مرة أخرى لتغيير هذا اللون", "Colour": "اللون", "Click again to adjust": "انقر مرة أخرى للتعديل"});
 Object.assign(AR,{"Pages and contents": "الصفحات والفهرس", "Notes": "الملاحظات", "Reading options": "خيارات القراءة", "More": "المزيد", "Layout": "التخطيط", "Book": "كتاب", "Scroll": "تمرير", "White": "أبيض", "Warm": "دافئ", "Page direction": "اتجاه الصفحات", "Right to left": "من اليمين إلى اليسار", "Left to right": "من اليسار إلى اليمين", "Right to left for Arabic books.": "من اليمين إلى اليسار للكتب العربية.", "Zoom": "التكبير", "Light or dark theme": "مظهر فاتح أو داكن", "Settings": "الإعدادات", "Keyboard shortcuts (?)": "اختصارات لوحة المفاتيح (?)", "Add books (Ctrl+O)": "إضافة كتب (Ctrl+O)", "Bookmark this page": "ضع علامة على هذه الصفحة", "Remove bookmark": "أزل العلامة", "Full screen": "ملء الشاشة", "Hide toolbar": "إخفاء الشريط", "Export PDF with notes": "تصدير PDF مع الملاحظات", "Export pages only": "تصدير الصفحات فقط", "Save to Edited Books now": "احفظ في الكتب المعدّلة الآن", "Open Edited Books folder": "افتح مجلد الكتب المعدّلة", "Delete this page": "احذف هذه الصفحة", "Delete this page?": "حذف هذه الصفحة؟", "You can bring it back with Undo, or from the Pages list.": "يمكنك استرجاعها بالتراجع أو من قائمة الصفحات.", "Export notes file (.json)": "تصدير ملف الملاحظات (.json)", "Import notes file…": "استيراد ملف ملاحظات…", "Shapes": "أشكال", "Shapes, cover and image": "أشكال وتغطية وصورة", "Your shelf is empty": "رفّك فارغ", "Add a PDF from your computer, or pick a book from Garden of Ilm and SOK Academy below.": "أضف ملف PDF من جهازك، أو اختر كتابًا من Garden of Ilm وأكاديمية SOK في الأسفل.", "Continue reading": "تابع القراءة", "Also on your shelf": "أيضًا على رفّك", "Your shelf": "رفّك", "New": "جديد", "Rename or remove": "إعادة تسمية أو إزالة", "Remove from shelf": "أزل من الرف", "Discover": "اكتشف", "Free books from Garden of Ilm and SOK Academy": "كتب مجانية من Garden of Ilm وأكاديمية SOK", "Search books": "ابحث في الكتب", "Drop PDFs anywhere to add them, or": "أفلت ملفات PDF في أي مكان لإضافتها، أو", "General": "عام", "Storage and updates": "التخزين والتحديثات", "Help and reset": "المساعدة وإعادة الضبط", "Where your books live": "أين تُحفظ كتبك", "Books, notes and progress are saved inside this app on this device. Nothing is uploaded.": "تُحفظ الكتب والملاحظات والتقدّم داخل التطبيق على هذا الجهاز. لا يُرفع شيء.", "The app around your books. Auto follows your computer.": "شكل التطبيق حول كتبك. التلقائي يتبع جهازك.", "Dark is easier on the eyes at night": "الداكن أريح للعين ليلًا", "In Book layout, page 1 sits alone like a real cover": "في تخطيط الكتاب تظهر الصفحة الأولى وحدها كغلاف حقيقي", "Scroll, single, book": "تمرير، صفحة واحدة، كتاب", "Dark pages on / off": "تشغيل / إيقاف الصفحات الداكنة", "In right to left books the arrow keys follow the book: → goes back, ← goes forward. Hold Shift while drawing for straight lines and squares.": "في الكتب العربية تتبع الأسهم اتجاه الكتاب: → للخلف و← للأمام. اضغط Shift أثناء الرسم لخطوط مستقيمة ومربعات.", "Shown on your notes": "يظهر على ملاحظاتك", "Click to place": "انقر لوضعها", "Edit and annotate": "تحرير وتعليق", "Back to library": "العودة إلى المكتبة"});
 Object.assign(AR,{'Keep in Dock?':'إبقاء في Dock؟','Control-click the Maktabati icon in the Dock, then choose':'انقر مع الضغط على Control فوق أيقونة مكتبتي في Dock، ثم اختر','Options \u203a Keep in Dock':'خيارات \u203a الإبقاء في Dock','Mac app':'تطبيق ماك','The same Maktabati as a Mac app, with one-click Add in Discover':'مكتبتي نفسه كتطبيق لماك، مع الإضافة بنقرة واحدة في «اكتشف»'});
+Object.assign(AR,{"Back up your library":"نسخة احتياطية لمكتبتك","Clearing this browser’s data removes your books. One backup file keeps every book, note and folder safe.":"مسح بيانات هذا المتصفح يحذف كتبك. ملف نسخة احتياطية واحد يحفظ كل كتاب وملاحظة ومجلد.","One file with every book, note and folder, to keep safe or move to another computer.":"ملف واحد يضم كل كتاب وملاحظة ومجلد، لتحفظه أو تنقله إلى جهاز آخر.","Back up":"نسخ احتياطي","Beta":"تجريبي","No backup yet":"لا توجد نسخة احتياطية بعد","Your library could not be read on this device":"تعذّرت قراءة مكتبتك على هذا الجهاز","Your shelf is empty. Add books first.":"رفّك فارغ. أضف كتبًا أولًا.","That is not a Maktabati backup file":"هذا ليس ملف نسخة احتياطية من مكتبتي","This backup was made by a newer Maktabati. Update the app, then try again.":"صُنعت هذه النسخة بإصدار أحدث من مكتبتي. حدّث التطبيق ثم حاول مجددًا.","This backup has no books in it":"لا تحتوي هذه النسخة على كتب","This device cannot store books here":"لا يمكن حفظ الكتب على هذا الجهاز","This backup was made on":"صُنعت هذه النسخة في","Books you already have keep whichever notes are newest. Nothing on this device is deleted.":"الكتب الموجودة لديك تحتفظ بالملاحظات الأحدث، ولا يُحذف شيء من هذا الجهاز.","Your device ran out of space. Some books were not restored.":"امتلأت مساحة جهازك، فلم تُستعد بعض الكتب.","Every book in this backup is already on your shelf. Newer notes were brought in.":"كل كتب هذه النسخة موجودة على رفّك، وأُضيفت الملاحظات الأحدث.","Tip: keep a copy of your library. Settings › Back up.":"نصيحة: احتفظ بنسخة من مكتبتك. الإعدادات › نسخ احتياطي."});
 const ARP=[
 [/^Page (\d+) of (\d+)$/,'صفحة $1 من $2'],[/^Pages?: (.+) of (\d+)$/,(m,a,b)=>'الصفحات: '+a+' من '+b],[/^(\d+) pages · Not started$/,'$1 صفحة · لم يبدأ'],
 [/^(\d+) notes? · (.+)$/,'$1 ملاحظة · $2'],[/^(\d+) books? on this device$/,'$1 كتاب على هذا الجهاز'],[/^(\d+) books?$/,'$1 كتاب'],[/^Moved to (.+)$/,'نُقل إلى $1'],[/^(\d+) benefits?$/,'$1 فائدة'],[/^Page (\d+)$/,'صفحة $1'],[/^No benefits match “(.+)”\.$/,'لا توجد فوائد تطابق «$1».'],[/^(\d+) of (\d+)$/,'$1 من $2'],[/^· Page (\d+)$/,'· صفحة $1'],[/^Thickness (\d+)$/,'السماكة $1'],[/^Colour (\d+)$/,'اللون $1'],[/^No books match “(.+)”\.$/,'لا توجد كتب تطابق «$1».'],[/^(\d+) pages$/,'$1 صفحة'],[/^No books match “(.+)”\.$/,'لا توجد كتب تطابق «$1».'],[/^Page (\d+) of (\d+) · (.+)$/,(m,a,b,c)=>'صفحة '+a+' من '+b+' · '+(TLA[c]||c)],[/^Page (\d+) · (.+)$/,(m,a,b)=>'صفحة '+a+' · '+(TLA[b]||b)],
@@ -2279,6 +2347,7 @@ const ARP=[
 [/^Reading pages (\d+) of (\d+)$/,'جارٍ قراءة الصفحات $1 من $2'],[/^Adding annotations, page (\d+) of (\d+)$/,'جارٍ إضافة التعليقات، صفحة $1 من $2'],[/^Page (\d+) ↺$/,'صفحة $1 ↺'],[/^Downloading (\d+)%$/,'جارٍ التنزيل $1%'],
 [/^(.+) \(([^()]+)\)$/,(m,a,b)=>AR[a]?AR[a]+' ('+b+')':m],[/^([^·]+) · ([^·]+)$/,(m,a,b)=>(AR[a]||a)+' · '+(AR[b]||b)]
 ];
+ARP.unshift([/^Last backup: (.+)$/,'آخر نسخة احتياطية: $1'],[/^Restore (\d+) books?\?$/,'استعادة $1 كتاب؟'],[/^Restoring (\d+) of (\d+)$/,'جارٍ الاستعادة $1 من $2'],[/^Backup of (\d+) books? made\. Keep the file somewhere safe\.$/,'صُنعت نسخة احتياطية من $1 كتاب. احفظ الملف في مكان آمن.'],[/^Restored (\d+) books?\. (\d+) could not be read\.$/,'استُعيد $1 كتاب، وتعذّرت قراءة $2.'],[/^Restored (\d+) books?, (\d+) already here$/,'استُعيد $1 كتاب، و$2 موجودة مسبقًا'],[/^Restored (\d+) books?$/,'استُعيد $1 كتاب']);
 function tr(s){return kb(tr0(s))}
 function tr0(s){if(S.lang!=='ar'||!s)return s;const k=s.trim();if(!k)return s;let v=AR[k];if(v===undefined){for(const[re,r]of ARP){if(re.test(k)){const o=k.replace(re,r);if(o!==k){v=o;break}}}}return v===undefined?s:s.replace(k,v)}
 const NOTR='.textLayer,.notr,#fname,.rcn,.msg p,.mh b,blockquote,.sr span[dir],.ol,.onb-poem,.onb-ar,.ci>span,.cbt,.cbph,.links,svg,kbd,textarea,option,#loadT .notr';
@@ -2345,6 +2414,8 @@ const FD=window.folioDesktop;
 const openPassed=f=>{try{const u=f.data instanceof Uint8Array?f.data:new Uint8Array(f.data);openBytes(u.buffer.slice(u.byteOffset,u.byteOffset+u.byteLength),f.name)}catch(e){toast('Could not open that file')}};
 if(FD&&FD.onOpenFile)FD.onOpenFile(openPassed);
 applyLang();applyUIZ();
+/* a beta build says so, so a tester never mistakes it for a release */
+(async()=>{let v=window.MK_WEB||'';try{if(!v&&FD&&FD.version)v=await FD.version()}catch(e){}if(/-beta/i.test(v)){const b=$('#betaPill');b.hidden=false;b.title='Maktabati '+v}})();
 if(!S.setup)openOnb();
 renderHome().then(async()=>{let pf=null;try{pf=FD&&FD.pending?await FD.pending():null}catch(e){}if(pf)return openPassed(pf);const last=LS.get('lastfp',null);if(last&&LIB.some(b=>b.fp===last))openLib(last)});
 if(!pdfjs)toast('The PDF engine did not load. Check your connection and reload.',6000);

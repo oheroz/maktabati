@@ -1,0 +1,52 @@
+name: Check
+
+# Every push and pull request: the builds must match update/app, the app script must parse,
+# and the web build must pass the smoke test in a real browser. Publishes nothing.
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Builds match the source
+        run: python3 tools/build.py --check
+
+      - name: App script parses
+        run: |
+          python3 - <<'PY'
+          s=open('update/app/index.html',encoding='utf-8').read()
+          a=s.index('<script>\n{');b=s.index('</script>',a)
+          open('/tmp/app.js','w',encoding='utf-8').write(s[a+8:b])
+          PY
+          node --check /tmp/app.js
+          node --check desktop/main.js
+          node --check desktop/preload.js
+          node --check docs/sw.js
+
+      - name: Install Playwright
+        run: |
+          mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i playwright@1 --no-audit --no-fund
+          npx playwright install --with-deps chromium
+
+      - name: Smoke test
+        run: |
+          python3 -m http.server 8199 --directory docs >/dev/null 2>&1 &
+          sleep 1
+          NODE_PATH=/tmp/pw/node_modules node tools/smoke.js http://localhost:8199/
