@@ -32,6 +32,7 @@ After that it opens like any other app. On macOS 14 or older you can skip step 3
 ## Updates
 
 You only install once. When a new version is out, Maktabati shows **Update available** in the corner. Click **Update now** and it updates in a few seconds, no reinstall. Your books and notes are kept.
+You can also 'Check for updates' in settings 
 
 ## Your data
 
