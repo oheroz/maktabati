@@ -4,7 +4,7 @@ app.setName('Maktabati');
 process.on('uncaughtException',e=>{try{fs.appendFileSync(path.join(app.getPath('userData'),'errors.log'),new Date().toISOString()+' '+(e&&e.stack||e)+'\n')}catch(_){}});
 try{const ad=app.getPath('appData'),nu=path.join(ad,'Maktabati'),old=path.join(ad,'Folio');if(!fs.existsSync(nu)&&fs.existsSync(old))fs.cpSync(old,nu,{recursive:true});app.setPath('userData',nu)}catch(e){}
 app.commandLine.appendSwitch('autoplay-policy','no-user-gesture-required');
-if(!app.requestSingleInstanceLock())app.quit();
+if(!app.requestSingleInstanceLock()){app.quit();return}
 const IS_MAC=process.platform==='darwin';
 let win,pendingQ=[],rendererReady=false;
 function pdfFromPath(p){if(!p||!/\.pdf$/i.test(p))return null;try{return{name:path.basename(p),data:new Uint8Array(fs.readFileSync(p))}}catch(e){return null}}
@@ -46,7 +46,7 @@ ipcMain.handle('folio:download',async(_e,id)=>{
 const DIRNAME='Maktabati Edited Books';
 const cfgPath=()=>path.join(app.getPath('userData'),'maktabati.json');
 function readCfg(){try{return JSON.parse(fs.readFileSync(cfgPath(),'utf8'))}catch(e){return{}}}
-function writeCfg(c){try{fs.mkdirSync(path.dirname(cfgPath()),{recursive:true});fs.writeFileSync(cfgPath(),JSON.stringify(c,null,1))}catch(e){}}
+function writeCfg(c){try{fs.mkdirSync(path.dirname(cfgPath()),{recursive:true});const t=cfgPath()+'.tmp';fs.writeFileSync(t,JSON.stringify(c,null,1));fs.renameSync(t,cfgPath())}catch(e){}}
 function regBooksDir(){if(process.platform!=='win32')return null;try{const o=execFileSync('reg',['query','HKCU\\Software\\Maktabati','/v','BooksDir'],{encoding:'utf8',windowsHide:true});const m=o.match(/BooksDir\s+REG_\w+\s+(.+)/);return m?m[1].trim():null}catch(e){return null}}
 function setRegBooksDir(p){if(process.platform!=='win32')return;execFile('reg',['add','HKCU\\Software\\Maktabati','/v','BooksDir','/t','REG_SZ','/d',p,'/f'],{windowsHide:true},()=>{})}
 function booksDir(){const c=readCfg();return c.booksDir||regBooksDir()||path.join(app.getPath('desktop'),DIRNAME)}
@@ -77,8 +77,9 @@ ipcMain.handle('folio:resetAll',async()=>{await wipeAll();app.relaunch();app.exi
 /* updates: app content is fetched from the oheroz/maktabati repo, no reinstall needed */
 const crypto=require('crypto');
 const RAW=process.env.MAKTABATI_UPDATE_URL||'https://raw.githubusercontent.com/oheroz/maktabati/main/update/';
-const verNum=v=>String(v||'0').replace(/^v/i,'').split('.').map(x=>parseInt(x,10)||0);
-const newer=(a,b)=>{const x=verNum(a),y=verNum(b);for(let i=0;i<3;i++){if((x[i]||0)!==(y[i]||0))return(x[i]||0)>(y[i]||0)}return false};
+const VER_RE=/^v?(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?$/;
+const verNum=v=>{const m=VER_RE.exec(String(v||''));return m?{n:[+m[1],+m[2],+m[3]],pre:m[4]?m[4].split('.'):null}:{n:[0,0,0],pre:null}};
+const newer=(a,b)=>{const x=verNum(a),y=verNum(b);for(let i=0;i<3;i++)if(x.n[i]!==y.n[i])return x.n[i]>y.n[i];if(!x.pre||!y.pre)return!x.pre&&!!y.pre;for(let i=0;i<Math.max(x.pre.length,y.pre.length);i++){const p=x.pre[i],q=y.pre[i];if(p===undefined)return false;if(q===undefined)return true;if(p===q)continue;const pn=/^\d+$/.test(p),qn=/^\d+$/.test(q);if(pn&&qn)return +p>+q;if(pn!==qn)return qn;return p>q}return false};
 const contentRoot=()=>path.join(app.getPath('userData'),'content');
 function activeContent(){
   const c=readCfg();const bundled={dir:__dirname,version:app.getVersion()};
@@ -93,7 +94,7 @@ async function checkUpdate(){
     const r=await net.fetch(RAW+'manifest.json'+q('?t='+Date.now()),{headers:{'User-Agent':'Maktabati','Cache-Control':'no-cache'}});
     if(!r.ok)return{state:'latest',current:cur};
     const j=await r.json();
-    if(!j.version||!newer(j.version,cur))return{state:'latest',current:cur};
+    if(!j.version||!VER_RE.test(j.version)||!newer(j.version,cur)||j.version===readCfg().badContent)return{state:'latest',current:cur};
     if(j.minShell&&newer(j.minShell,app.getVersion()))return{state:'installer',current:cur,version:j.version,notes:j.notes||'',url:(IS_MAC?j.installerMac:j.installer)||'https://github.com/oheroz/maktabati'};
     updInfo=j;return{state:'available',current:cur,version:j.version,notes:String(j.notes||'').slice(0,600)};
   }catch(e){return{state:'error',current:cur}}
@@ -121,10 +122,10 @@ ipcMain.handle('folio:installUpdate',async()=>{
   setTimeout(()=>{if(win&&!win.isDestroyed())win.loadFile(path.join(fin,'index.html'))},400);
   return true;
 });
-let quitting=false;
+let quitting=false,health=null;
 ipcMain.on('folio:flushed',()=>{quitting=true;if(win&&!win.isDestroyed())win.close()});
 ipcMain.handle('folio:pending',()=>{
-  rendererReady=true;const f=pendingQ.shift()||null,rest=pendingQ.splice(0);
+  rendererReady=true;clearTimeout(health);const f=pendingQ.shift()||null,rest=pendingQ.splice(0);
   if(rest.length)setTimeout(()=>rest.forEach(deliver),1500);
   return f;
 });
@@ -147,9 +148,11 @@ function create(){
   win.on('close',e=>{if(quitting)return;e.preventDefault();quitting=true;win.webContents.send('folio:flush');setTimeout(()=>{if(win&&!win.isDestroyed())win.destroy()},15000)});
   win.loadFile(path.join(activeContent().dir,'index.html'));
   win.webContents.on('did-start-loading',()=>{rendererReady=false});
-  win.webContents.on('did-fail-load',()=>{const c=readCfg();if(c.contentVersion){delete c.contentVersion;writeCfg(c);win.loadFile(path.join(__dirname,'index.html'))}});
+  const rollback=()=>{clearTimeout(health);const c=readCfg();if(c.contentVersion){c.badContent=c.contentVersion;delete c.contentVersion;writeCfg(c);if(win&&!win.isDestroyed())win.loadFile(path.join(__dirname,'index.html'))}};
+  win.webContents.on('did-fail-load',(_e,code,_d,_u,isMain)=>{if(isMain&&code!==-3)rollback()});
+  win.webContents.on('did-finish-load',()=>{clearTimeout(health);if(activeContent().dir!==__dirname)health=setTimeout(rollback,30000)});
   win.webContents.setWindowOpenHandler(({url})=>{if(/^https?:/i.test(url))shell.openExternal(url);return{action:'deny'}});
-  win.webContents.on('will-navigate',(e,url)=>{if(!url.startsWith('file:')){e.preventDefault();if(/^https?:/i.test(url))shell.openExternal(url)}});
+  win.webContents.on('will-navigate',(e,url)=>{e.preventDefault();if(/^https?:/i.test(url))shell.openExternal(url)});
   win.webContents.on('before-input-event',(e,i)=>{
     if(i.type!=='keyDown')return;
     if(i.key==='F11'){win.setFullScreen(!win.isFullScreen());e.preventDefault()}

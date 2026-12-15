@@ -124,7 +124,7 @@ jobs:
             "3. Open System Settings, then Privacy & Security, scroll down and click Open Anyway next to Maktabati." \
             "" \
             "After that it opens normally, and it updates its content by itself like the Windows app." > notes.md
-          gh release create "$TAG" desktop/Maktabati-Mac.dmg --title "Maktabati $V for Mac" --notes-file notes.md --latest
+          gh release create "$TAG" desktop/Maktabati-Mac.dmg --title "Maktabati $V for Mac" --notes-file notes.md $([[ "$V" == *-* ]] && echo "--prerelease --latest=false" || echo --latest)
           echo "published $TAG" >> out/build.txt
 
       - name: Save results to the ci-mac branch

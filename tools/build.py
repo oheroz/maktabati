@@ -12,7 +12,8 @@ Generated from it: docs/index.html  (web head inserted, window.MK_WEB set to the
   python3 tools/build.py --check    change nothing; exit 1 and list what is out of date
   python3 tools/build.py --version 1.13.0 --notes "..."   set the version first, then write
 """
-import argparse, hashlib, json, os, re, shutil, sys
+import argparse, hashlib, json, os, re, sys
+sys.dont_write_bytecode = True
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 APP = os.path.join(ROOT, 'update', 'app')

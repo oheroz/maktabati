@@ -28,6 +28,12 @@ jobs:
       - name: Builds match the source
         run: python3 tools/build.py --check
 
+      - name: No beta version on main
+        if: github.ref == 'refs/heads/main'
+        run: |
+          V=$(python3 -c "import json;print(json.load(open('update/manifest.json'))['version'])")
+          case "$V" in *-*) echo "update/manifest.json says $V. Every installed app updates from main: set the release version with tools/build.py --version first."; exit 1;; esac
+
       - name: App script parses
         run: |
           python3 - <<'PY'

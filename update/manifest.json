@@ -1,11 +1,11 @@
 {
- "version": "1.13.0-beta.1",
- "notes": "Beta: back up and restore your whole library in one file, plus fixes. Not for general release yet.",
+ "version": "1.12.90-beta.1",
+ "notes": "Beta of Maktabati 1.13: back up and restore your whole library in one file, safer notes import, smoother page turns, and many fixes. For testing only.",
  "minShell": "1.7.1",
  "installer": "https://github.com/oheroz/maktabati/raw/main/Maktabati-Setup.exe",
  "installerMac": "https://github.com/oheroz/maktabati/releases/latest/download/Maktabati-Mac.dmg",
  "files": {
-  "index.html": "272171972531d67d3b26bc3988a279b11af85949b1632a30a02c0c299fa8c3bf",
+  "index.html": "e78f9d5015440549fdd1b6e7791896db02634133417dbdeddac7e13edfab5a06",
   "intro.mp3": "1b5636b9316850f328a3a7af1ac0908697bed6fe68be12e69cd90a60c9dfe93d",
   "lib/pdf.min.js": "5b5799e6f8c680663207ac5b42ee14eed2a406fa7af48f50c154f0c0b1566946",
   "lib/pdf.worker.min.js": "feabdf309770ed24bba31a5467836cdc8cf639c705af27d52b585b041bb8527b",

@@ -12,7 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Maktabati">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<script>window.MK_WEB="1.13.0-beta.1"</script>
+<script>window.MK_WEB="1.12.90-beta.1"</script>
 <title>Maktabati · مكتبتي</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Amiri:wght@400;700&family=Cormorant+Garamond:ital,wght@1,500&display=swap" rel="stylesheet">
@@ -33,7 +33,7 @@ a.b{color:inherit;text-decoration:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 #app{--bg:#0e1014;--panel:#15171c;--panel2:#1d2027;--hov:#262a34;--line:#2a2e38;--ink:#e9ebf1;--mute:#8d93a3;--acc:#c9a45c;--acc2:#e0c07c;--accink:#1c1608;--stage:#0a0b0e;--ok:#3ecf8e;--danger:#f0506e;
  position:fixed;inset:0;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);color-scheme:dark}
-#app.light{--acc:#b8913e;--acc2:#8c6a22;--accink:#fff;--bg:#f2f3f6;--panel:#fff;--panel2:#f0f1f5;--hov:#e7e9ef;--line:#dfe2e9;--ink:#16181d;--mute:#666c7c;--stage:#e3e5ea;color-scheme:light}
+#app.light{--acc:#b8913e;--acc2:#8c6a22;--accink:#1a1408;--bg:#f2f3f6;--panel:#fff;--panel2:#f0f1f5;--hov:#e7e9ef;--line:#dfe2e9;--ink:#16181d;--mute:#666c7c;--stage:#e3e5ea;color-scheme:light}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
 i[data-ic]{display:contents}
 .ic{width:17px;height:17px;flex:none}
@@ -158,6 +158,7 @@ kbd{font:11px Inter,sans-serif;padding:1px 5px;border-radius:4px;background:rgba
 #tb.c3 .tseg,#tb.c3 .tsep{display:none!important}
 #tb.c4 .modes span{display:none}#tb.c4 .modes .b{padding:0 9px}
 #tb.c5 .saved{display:none!important}
+#tb.c6{grid-template-columns:minmax(0,1fr) auto;height:auto;padding:6px 8px;row-gap:4px}#tb.c6 .tbc{grid-column:1/-1;order:3}
 .tbl{gap:2px}
 .tbc{gap:10px;align-items:center}
 .modes .b{height:30px;gap:6px;padding:0 12px;font-size:13px}.modes .ic{width:15px;height:15px}
@@ -495,7 +496,7 @@ svg.ann{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointe
 #app.capmode .ov{pointer-events:auto!important;cursor:crosshair!important;touch-action:none}
 .capr{position:absolute;z-index:8;border:2px dashed #c9a45c;background:rgba(201,164,92,.10);box-shadow:0 0 0 9999px rgba(0,0,0,.18);pointer-events:none}
 #capPop{width:360px;padding:12px}
-.cph{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.cph b{font-size:14px}.cph .b{width:28px;height:28px}
+#capPop .cph{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}#capPop .cph b{font-size:14px}#capPop .cph .b{width:28px;height:28px}
 .cpv{border-radius:8px;overflow:hidden;background:var(--panel2);max-height:220px;display:grid;place-items:center}
 .cpv img{max-width:100%;max-height:220px;display:block}
 .cpo{display:flex;flex-direction:column;gap:6px;margin:10px 0}.cpo .chk{font-size:13px}
@@ -623,7 +624,7 @@ svg.ann{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointe
 </section>
 
 <aside id="cpanel">
- <div class="cph"><b>Comments</b><span class="grow"></span><div class="seg"><button class="b on" data-cf="open">Open</button><button class="b" data-cf="resolved">Resolved</button><button class="b" data-cf="all">All</button></div><button class="b sq" id="cClose" title="Close"><i data-ic="x"></i></button></div>
+ <div class="cph"><b>Comments</b><span class="grow"></span><div class="seg"><button class="b on" data-cf="open">Unresolved</button><button class="b" data-cf="resolved">Resolved</button><button class="b" data-cf="all">All</button></div><button class="b sq" id="cClose" title="Close"><i data-ic="x"></i></button></div>
  <div id="clist"></div>
  
 </aside>
@@ -860,8 +861,9 @@ function showLoad(t){$('#load').hidden=false;$('#loadT').textContent=t}
 function hideLoad(){$('#load').hidden=true}
 function fmtSize(n){return n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB'}
 function fmtTime(t){if(!t)return'';const d=new Date(t),now=new Date();const same=d.toDateString()===now.toDateString();const L=S.lang==='ar'?'ar-u-nu-latn':[];return same?d.toLocaleTimeString(L,{hour:'numeric',minute:'2-digit'}):d.toLocaleDateString(L,{month:'short',day:'numeric',year:d.getFullYear()===now.getFullYear()?undefined:'numeric'})}
-function dialog({title,body='',input=null,buttons=[{label:'OK',val:true,primary:true}]}){return new Promise(res=>{const m=$('#modal');m.innerHTML=`<div class="mbox" role="dialog" aria-modal="true"><h2>${esc(title)}</h2><div class="mbody">${body}</div>${input?`<input class="fld" id="dlgIn" type="${input.type||'text'}" value="${esc(input.value||'')}" placeholder="${esc(input.ph||'')}">`:''}<div class="mact">${buttons.map((b,i)=>`<button class="b ${b.primary?'primary':''} ${b.danger?'danger':''}" data-i="${i}">${esc(b.label)}</button>`).join('')}</div></div>`;m.classList.add('open');const inp=$('#dlgIn');(inp||m.querySelector('.primary,.danger')||m.querySelector('button')).focus();const done=v=>{m.classList.remove('open');m.innerHTML='';m.onclick=null;m._close=null;res(v)};m.onclick=e=>{if(e.target===m)return done(null);const b=e.target.closest('[data-i]');if(!b)return;const bb=buttons[+b.dataset.i];done(input&&bb.val===true?inp.value:bb.val)};if(inp)inp.onkeydown=e=>{if(e.key==='Enter')done(inp.value)};m._close=()=>done(null)})}
-function openModal(html){const m=$('#modal');m.innerHTML=`<div class="mbox" role="dialog" aria-modal="true">${html}</div>`;m.classList.add('open');const close=()=>{m.classList.remove('open');m.innerHTML='';m._close=null};m._close=close;m.onclick=e=>{if(e.target===m||e.target.closest('[data-close]'))close()};return m}
+function dialog({title,body='',input=null,buttons=[{label:'OK',val:true,primary:true}]}){return new Promise(res=>{const m=$('#modal');m.innerHTML=`<div class="mbox" role="dialog" aria-modal="true"><h2>${esc(title)}</h2><div class="mbody">${body}</div>${input?`<input class="fld" id="dlgIn" type="${input.type||'text'}" value="${esc(input.value||'')}" placeholder="${esc(input.ph||'')}">`:''}<div class="mact">${buttons.map((b,i)=>`<button class="b ${b.primary?'primary':''} ${b.danger?'danger':''}" data-i="${i}">${esc(b.label)}</button>`).join('')}</div></div>`;m.classList.add('open');const inp=$('#dlgIn');(inp||m.querySelector('.primary')||m.querySelector('button')).focus();const done=v=>{m.classList.remove('open');m.innerHTML='';m.onclick=null;m._close=null;res(v)};m.onclick=e=>{if(e.target===m)return done(null);const b=e.target.closest('[data-i]');if(!b)return;const bb=buttons[+b.dataset.i];done(input&&bb.val===true?inp.value:bb.val)};if(inp)inp.onkeydown=e=>{if(e.key==='Enter')done(inp.value)};m._close=()=>done(null)})}
+function trapTab(e,root){const f=[...root.querySelectorAll('button,input,select,textarea,a[href]')].filter(x=>!x.disabled&&x.getClientRects().length);if(!f.length)return;const i=f.indexOf(document.activeElement);if(i<0||(e.shiftKey&&i===0)||(!e.shiftKey&&i===f.length-1)){e.preventDefault();(e.shiftKey?f[f.length-1]:f[0]).focus()}}
+function openModal(html){const m=$('#modal');const back=document.activeElement;m.innerHTML=`<div class="mbox" role="dialog" aria-modal="true" tabindex="-1" style="outline:none">${html}</div>`;m.classList.add('open');m.firstChild.focus();const close=()=>{m.classList.remove('open');m.innerHTML='';m._close=null;if(back&&back.focus)back.focus()};m._close=close;m.onclick=e=>{if(e.target===m||e.target.closest('[data-close]'))close()};return m}
 function menu(anchor,items){const m=$('#menu');if(m.classList.contains('open')&&m._a===anchor){closeMenu();return}m._a=anchor;m.innerHTML=items.map((it,i)=>it==='-'?'<hr>':`<button data-i="${i}" class="${it.on?'on':''}">${it.icon?ic(it.icon):'<span class="ic"></span>'}<span>${esc(it.label)}</span>${it.kbd?`<kbd>${esc(kb(it.kbd))}</kbd>`:''}</button>`).join('');m.classList.add('open');const z=UIZ,r=anchor.getBoundingClientRect(),mr=m.getBoundingClientRect(),mw=mr.width,mh=mr.height;m.style.left=clamp(r.right-mw,8,innerWidth-mw-8)/z+'px';const below=r.bottom+6+mh<innerHeight-8;m.style.top=(below?r.bottom+6:Math.max(8,r.top-6-mh))/z+'px';m.onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;closeMenu();items[+b.dataset.i].act()}}
 function closeMenu(){const m=$('#menu');m.classList.remove('open');m._a=null}
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#menu')&&!e.target.closest('[data-menu]'))closeMenu()},true);
@@ -886,12 +888,27 @@ async function saveFile(name,data,mime){
 /* ---------- state ---------- */
 const pdfjs=window.pdfjsLib;
 if(pdfjs)pdfjs.GlobalWorkerOptions.workerSrc=new URL('lib/pdf.worker.min.js',location.href).href;
-let D=null,PE={},SEL=null,tool='text',drag=null,editor=null,flipping=false,pendingGo=null,IO=null,LINKS=[],OUT=[],pendingImg=null,CF='open';
+let D=null,PE={},SEL=null,tool='text',drag=null,editor=null,flipping=false,flipTo=null,pendingGo=null,IO=null,LINKS=[],OUT=[],pendingImg=null,CF='open';
 const VIS=new Set();
 const rotOf=p=>(D.rot[p]||0);
 const annsOf=p=>D.ann[p]||(D.ann[p]=[]);
 const clean=o=>JSON.parse(JSON.stringify(o,(k,v)=>k[0]==='_'?undefined:v));
-const snapshot=()=>JSON.stringify({ann:D.ann,order:D.order,rot:D.rot},(k,v)=>k[0]==='_'?undefined:v);
+const sanRot=r=>{const o={};for(const k in(r||{}))if(/^\d+$/.test(k)&&[90,180,270].includes(+r[k]))o[k]=+r[k];return o};
+/* annotations from files or storage: numbers stay numbers and ids stay plain, so nothing can reach the page as markup */
+function sanAnn(ann){const N=['x','y','w','h','x1','y1','x2','y2','width','size','opacity'],out={};
+ for(const k in(ann||{})){if(!/^\d+$/.test(k)||!Array.isArray(ann[k]))continue;
+  out[k]=ann[k].filter(a=>a&&typeof a==='object'&&typeof a.type==='string').map(a=>{a={...a,id:String(a.id||'').replace(/[^\w-]/g,'')||uid()};
+   for(const n of N)if(n in a)a[n]=Number(a[n])||0;
+   if('pts'in a)a.pts=(Array.isArray(a.pts)?a.pts:[]).map(q=>[Number(q&&q[0])||0,Number(q&&q[1])||0]);
+   if('rects'in a)a.rects=(Array.isArray(a.rects)?a.rects:[]).map(r=>[0,1,2,3].map(i=>Number(r&&r[i])||0));
+   if(a.color!=null&&!/^#[0-9a-f]{3,8}$/i.test(a.color))a.color='#111827';
+   if(Array.isArray(a.thread))a.thread=a.thread.filter(m=>m&&typeof m==='object').map(m=>({...m,id:String(m.id||'').replace(/[^\w-]/g,'')||uid(),t:Number(m.t)||0}));else delete a.thread;
+   return a})}
+ return out}
+/* reviver for JSON from outside (notes files, backups): numeric fields become numbers, ids lose anything but letters, digits, _ and - */
+const safeJ=(k,v)=>/^(\d+|x|y|w|h|x1|y1|x2|y2|width|size|opacity|p|pos|t)$/.test(k)&&(v===null||typeof v!=='object')?(Number.isFinite(+v)?+v:0):k==='id'&&v!=null&&typeof v!=='object'?String(v).replace(/[^\w-]/g,''):v;
+const IMGS=new Map();
+const snapshot=()=>JSON.stringify({ann:D.ann,order:D.order,rot:D.rot},function(k,v){if(k[0]==='_')return undefined;if(k==='src'&&typeof v==='string'&&v.length>4096){const key=this.id+':'+v.length;IMGS.set(key,v);return'\u0001'+key}return v});
 function dims(p){const i=D.info[p],r=rotOf(p);return r%180?[i.h,i.w]:[i.w,i.h]}
 
 /* ---------- open / close ---------- */
@@ -911,7 +928,7 @@ async function openBytes(buf,name,src){
   const fp=(pdf.fingerprints&&pdf.fingerprints[0])||(name+':'+bytes.length);
   D={pdf,bytes,fp,name,src:src||null,size:bytes.length,info,pages,order:[...Array(n).keys()],rot:{},ann:{},marks:[],benefits:[],cur:0,mode:S.mode,dir:S.dir,fit:'page',scale:1,undo:[],redo:[],tc:[],thumbs:[],idxP:null,idx:null,q:'',sres:[],sk:-1,active:null};
   let rec=null;try{rec=await DB.get('docs',fp)}catch(e){}
-  if(rec){D.ann=rec.ann||{};if(Array.isArray(rec.order)&&rec.order.length&&rec.order.every(p=>p>=0&&p<n))D.order=rec.order;D.rot=rec.rot||{};D.marks=rec.marks||[];D.cur=clamp(rec.cur|0,0,D.order.length-1);D.mode=rec.mode||D.mode;D.dir=rec.dir||D.dir;D.fit=rec.fit===undefined?'page':rec.fit;D.scale=rec.scale||1;D.title=rec.title||'';D.cover=rec.cover||'';D.benefits=rec.benefits||[]}
+  if(rec){D.ann=sanAnn(rec.ann);if(Array.isArray(rec.order)&&rec.order.length&&rec.order.every(p=>p>=0&&p<n))D.order=rec.order;D.rot=sanRot(rec.rot);D.marks=rec.marks||[];D.cur=clamp(rec.cur|0,0,D.order.length-1);D.mode=rec.mode||D.mode;D.dir=rec.dir||D.dir;D.fit=rec.fit===undefined?'page':rec.fit;D.scale=rec.scale||1;D.title=rec.title||'';D.cover=rec.cover||'';D.benefits=rec.benefits||[]}
   else if(D.mode==='continuous')D.fit='width';
   LS.set('lastfp',fp);
   DB.put('files',{fp,name,blob:new Blob([bytes],{type:'application/pdf'}),t:Date.now()}).catch(()=>{});
@@ -925,7 +942,7 @@ async function openBytes(buf,name,src){
  }catch(e){console.error(e);hideLoad();if(e&&e.name!=='PasswordException')toast('Could not open this PDF: '+(e&&e.message||e))}
 }
 function closeDoc(){
- if(!D)return;commitEditor();IO&&IO.disconnect();IO=null;VIS.clear();
+ if(!D)return;commitEditor();flipping=false;flipTo=null;pendingGo=null;spread.querySelectorAll('.flipper').forEach(f=>f.remove());IO&&IO.disconnect();IO=null;VIS.clear();
  for(const k in PE){try{PE[k].task&&PE[k].task.cancel()}catch(e){}}
  PE={};column.replaceChildren();slotL.replaceChildren();slotR.replaceChildren();
  try{D.pdf.destroy()}catch(e){}
@@ -967,7 +984,7 @@ function renderPage(p){
  (async()=>{try{
   const page=await doc.pages[p];if(doc!==D||pe.busy!==key)return;
   const i=doc.info[p],W=Math.round(i.w*s),H=Math.round(i.h*s);
-  let k=Math.min(devicePixelRatio||1,3);while(k>1&&W*k*H*k>18e6)k-=.25;
+  const k=Math.min(devicePixelRatio||1,3,Math.sqrt(16e6/(W*H)));
   const cw=Math.max(1,Math.round(W*k)),ch=Math.max(1,Math.round(H*k)),vp=page.getViewport({scale:s*k});
   const cv=document.createElement('canvas');cv.width=cw;cv.height=ch;
   const filt=TONEF[tone],tgt=filt?document.createElement('canvas'):cv;if(filt){tgt.width=cw;tgt.height=ch}
@@ -979,7 +996,7 @@ function renderPage(p){
   if(!pe.lkDone){pe.lkDone=true;renderLinks(p,page)}
  }catch(e){if(pe.busy===key)pe.busy=0}})();
 }
-function freePage(p){const pe=PE[p];if(!pe||(!pe.scale&&!pe.busy))return;pe.tone=null;try{pe.task&&pe.task.cancel()}catch(e){}pe.task=null;const c=document.createElement('canvas');pe.inner.replaceChild(c,pe.cv);pe.cv=c;pe.scale=0;pe.busy=0;pe.el.classList.remove('ready')}
+function freePage(p){const pe=PE[p];if(!pe||(!pe.scale&&!pe.busy))return;pe.tone=null;try{pe.task&&pe.task.cancel()}catch(e){}pe.task=null;const c=document.createElement('canvas');pe.inner.replaceChild(c,pe.cv);pe.cv=c;pe.scale=0;pe.busy=0;pe.el.classList.remove('ready');if(pe.tlDone){const d=document.createElement('div');d.className='textLayer';pe.inner.replaceChild(d,pe.tl);pe.tl=d;pe.tlDone=false}}
 async function renderText(p,page){
  const pe=PE[p];try{
   let tc=D.tc[p];if(!tc)tc=D.tc[p]=await page.getTextContent();
@@ -1027,7 +1044,7 @@ function visualSides(si){
 }
 function computeScale(){
  if(!D.fit)return;const cont=D.mode==='continuous';
- const vw=Math.max(160,scroller.clientWidth-(cont?52:(innerWidth<700?24:150))),vh=Math.max(160,scroller.clientHeight-(cont?36:84));
+ const vw=Math.max(160,scroller.clientWidth-(cont?52:(innerWidth<700?24:150))),vh=Math.max(160,scroller.clientHeight-(cont?36:92));
  let w,h;
  if(D.mode==='book'){const sp=spreads()[spreadIdx(D.cur)]||[0];const ds=sp.map(pos=>dims(D.order[pos]));w=ds.length===2?ds[0][0]+ds[1][0]:ds[0][0]*2;h=Math.max(...ds.map(d=>d[1]))}
  else[w,h]=dims(D.order[D.cur]);
@@ -1035,7 +1052,7 @@ function computeScale(){
  if(cont&&D.fit==='width')s=Math.min(s,1150/w);
  D.scale=clamp(+s.toFixed(3),.15,6);
 }
-function curFrac(){const el=PE[D.order[D.cur]]&&PE[D.order[D.cur]].el;if(!el||!el.isConnected)return 0;const top=column.offsetTop+el.offsetTop;return clamp((scroller.scrollTop+14-top)/el.offsetHeight,0,1)}
+function curFrac(){const el=PE[D.order[D.cur]]&&PE[D.order[D.cur]].el;if(!el||!el.isConnected)return 0;const top=column.offsetTop+el.offsetTop;return (scroller.scrollTop+14-top)/el.offsetHeight}
 function scrollToPos(pos,frac=0){const el=PE[D.order[pos]].el;scroller.scrollTop=column.offsetTop+el.offsetTop+frac*el.offsetHeight-14;if(scroller.scrollWidth>scroller.clientWidth)scroller.scrollLeft=column.offsetLeft+el.offsetLeft+el.offsetWidth/2-scroller.clientWidth/2}
 function layout(first,delayRender){
  if(!D)return;const m=D.mode;app.dataset.mode=m;
@@ -1071,8 +1088,8 @@ function go(pos,anim){
  if(D.mode==='book')return bookGo(pos,anim);
  D.cur=pos;layout();scheduleSave(true);
 }
-function next(){if(!D)return;if(D.mode==='book'){const sp=spreads(),i=spreadIdx(pendingGo!=null?pendingGo:D.cur);if(i<sp.length-1)go(sp[i+1][0],true)}else go(D.cur+1,true)}
-function prev(){if(!D)return;if(D.mode==='book'){const sp=spreads(),i=spreadIdx(pendingGo!=null?pendingGo:D.cur);if(i>0)go(sp[i-1][0],true)}else go(D.cur-1,true)}
+function next(){if(!D)return;if(D.mode==='book'){const sp=spreads(),i=spreadIdx(pendingGo!=null?pendingGo:flipping?flipTo:D.cur);if(i<sp.length-1)go(sp[i+1][0],true)}else go(D.cur+1,true)}
+function prev(){if(!D)return;if(D.mode==='book'){const sp=spreads(),i=spreadIdx(pendingGo!=null?pendingGo:flipping?flipTo:D.cur);if(i>0)go(sp[i-1][0],true)}else go(D.cur-1,true)}
 function waitRendered(ps,ms){return new Promise(res=>{const t0=performance.now();const chk=()=>{if(!D||ps.every(p=>PE[p]&&PE[p].scale===D.scale)||performance.now()-t0>ms)return res();setTimeout(chk,30)};chk()})}
 function snap(p,w,h){
  if(p==null){const b=document.createElement('div');b.style.cssText=`width:${w}px;height:${h}px`;return b}
@@ -1085,10 +1102,10 @@ async function bookGo(pos,anim){
  const sp=spreads(),si=spreadIdx(D.cur),ti=spreadIdx(pos);
  if(si===ti){D.cur=pos;updateUI();return}
  if(!(anim&&S.flip&&!reduced)){D.cur=sp[ti][0];layout();scheduleSave(true);return}
- flipping=true;
+ flipping=true;flipTo=sp[ti][0];const doc=D;
  const oldV=visualSides(si),newV=visualSides(ti),forward=ti>si,turnRight=(D.dir==='ltr')===forward;
  const want=[newV.L,newV.R].filter(v=>v!=null);want.forEach(p=>{sizePage(p);renderPage(p)});
- await waitRendered(want,1500);
+ await waitRendered(want,1500);if(D!==doc)return;
  const slot=turnRight?slotR:slotL,sw=slot.offsetWidth,sh=slot.offsetHeight;
  let front,back;
  if(turnRight){front=snap(oldV.R,sw,sh);const bd=newV.L!=null?dims(newV.L):[sw/D.scale,sh/D.scale];back=snap(newV.L,bd[0]*D.scale,bd[1]*D.scale);setSlot(slotR,newV.R,newV.L)}
@@ -1108,7 +1125,7 @@ async function bookGo(pos,anim){
  const a=fl.animate([{transform:'rotateY(0deg)'},{transform:`rotateY(${turnRight?-180:180}deg)`}],{duration:dur,easing:ease,fill:'forwards'});
  s0.animate([{opacity:0},{opacity:1}],{duration:dur/2,fill:'forwards'});
  s1.animate([{opacity:1},{opacity:1,offset:.5},{opacity:0}],{duration:dur,fill:'forwards'});
- try{await a.finished}catch(e){}
+ try{await a.finished}catch(e){}if(D!==doc){fl.remove();return}
  D.cur=sp[ti][0];fl.remove();flipping=false;layout();scheduleSave(true);
  if(pendingGo!=null){const g=pendingGo;pendingGo=null;if(spreadIdx(g)!==spreadIdx(D.cur))bookGo(g,true)}
 }
@@ -1151,7 +1168,8 @@ function toggleFS(){if(document.fullscreenElement)document.exitFullscreen().catc
 function toggleSide(force){S.side=force??!S.side;saveS();app.classList.toggle('side',S.side);if(S.side)markThumbs()}
 /* the reader bar drops labels step by step until it fits, whatever the window, language or zoom */
 let fitKey='';
-function fitBar(force){if(!D||app.classList.contains('nodoc'))return;const k=[innerWidth,UIZ,S.edit,S.lang,$('#fname').textContent].join('|');if(!force&&k===fitKey)return;fitKey=k;const tb=$('#tb'),l=tb.querySelector('.tbl'),r=tb.querySelector('.tbr'),C=['c1','c2','c3','c4','c5'];tb.classList.remove(...C);for(const c of C){if(l.scrollWidth<=l.clientWidth+1&&r.scrollWidth<=r.clientWidth+1)break;tb.classList.add(c)}if(!force)setTimeout(()=>fitBar(true),80)}
+const ovf=e=>{const k=[...e.children].filter(c=>c.offsetWidth);const g=parseFloat(getComputedStyle(e).columnGap)||0;return k.reduce((s,c)=>s+c.offsetWidth,0)+g*Math.max(0,k.length-1)>e.clientWidth+1};
+function fitBar(force){if(!D||app.classList.contains('nodoc'))return;const k=[innerWidth,UIZ,S.edit,S.lang,$('#fname').textContent].join('|');if(!force&&k===fitKey)return;fitKey=k;const tb=$('#tb'),l=tb.querySelector('.tbl'),r=tb.querySelector('.tbr'),C=['c1','c2','c3','c4','c5','c6'];tb.classList.remove(...C);for(const c of C){if(!ovf(l)&&!ovf(r))break;tb.classList.add(c)}if(!force)setTimeout(()=>fitBar(true),80)}
 addEventListener('resize',()=>requestAnimationFrame(()=>fitBar()));
 function toggleEdit(force){S.edit=force??!S.edit;saveS();setTimeout(()=>fitBar(),0);app.classList.toggle('edit',S.edit);$('#bEdit').classList.toggle('on',S.edit);$('#bRead').classList.toggle('on',!S.edit);$('#bRead').classList.toggle('on',!S.edit);if(!S.edit)setTool('text');else if(tool==='text'||tool==='hand')setTool(S.lastTool||'pen');if(D)setTimeout(()=>layout(),0)}
 function toggleComments(force){const on=force??!app.classList.contains('cpan');app.classList.toggle('cpan',on);$('#bCom').classList.toggle('on',on);if(!on&&D){setActive(null)}renderComments()}
@@ -1210,7 +1228,7 @@ function svgOf(a){
   case'image':return`<image href="${esc(a.src)}" x="${a.x}" y="${a.y}" width="${a.w}" height="${a.h}" preserveAspectRatio="none"/>`;
   case'line':case'arrow':case'darrow':{let s=`<line x1="${a.x1}" y1="${a.y1}" x2="${a.x2}" y2="${a.y2}" stroke="${c}" stroke-width="${a.width}" stroke-linecap="round"/>`;if(a.type!=='line')s+=arrowHead(a.x1,a.y1,a.x2,a.y2,a.width,c);if(a.type==='darrow')s+=arrowHead(a.x2,a.y2,a.x1,a.y1,a.width,c);return s}
   case'shp':return shpSvg(a,c);
-  case'text':{const{lines,w,pad}=textMetrics(a),rtl=RTLRE.test(a.text),x=rtl?r2(a.x+w-pad):r2(a.x+pad),y0=a.y+pad;return`<text font-size="${a.size}" fill="${c}" font-family="${esc(FONT)}"${rtl?' text-anchor="end"':''}>${lines.map((l,i)=>`<tspan x="${x}" y="${r2(y0+a.size*.95+i*a.size*1.25)}">${esc(l)||' '}</tspan>`).join('')}</text>`}
+  case'text':{const{lines,w,pad}=textMetrics(a),rtl=RTLRE.test((String(a.text).match(/[A-Za-z\u00C0-\u024F\u0370-\u052F\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/)||[''])[0]),x=rtl?r2(a.x+w-pad):r2(a.x+pad),y0=a.y+pad;return`<text font-size="${a.size}" fill="${c}" font-family="${esc(FONT)}"${rtl?' direction="rtl"':''}>${lines.map((l,i)=>`<tspan x="${x}" y="${r2(y0+a.size*.95+i*a.size*1.25)}">${esc(l)||' '}</tspan>`).join('')}</text>`}
   case'tbox':return`<rect x="${a.x}" y="${a.y}" width="${a.w}" height="${a.h}" fill="rgba(201,164,92,.08)" stroke="#c9a45c" stroke-width="${1.3/D.scale}" stroke-dasharray="${5/D.scale} ${3/D.scale}"/>`;
  }
  return'';
@@ -1290,8 +1308,8 @@ function commit(snap){if(!D)return;D.editDirty=true;D.undo.push(snap);if(D.undo.
 let comT;
 function changed(){scheduleSave();updateUndo();clearTimeout(comT);comT=setTimeout(renderComments,30)}
 function restore(str){
- const o=JSON.parse(str),pg=JSON.stringify(o.order)!==JSON.stringify(D.order)||JSON.stringify(o.rot||{})!==JSON.stringify(D.rot);
- D.ann=o.ann||{};D.order=o.order;D.rot=o.rot||{};SEL=null;D.active=null;D.editDirty=true;
+ const o=JSON.parse(str,(k,v)=>k==='src'&&typeof v==='string'&&v[0]==='\u0001'?IMGS.get(v.slice(1))||'':v),pg=JSON.stringify(o.order)!==JSON.stringify(D.order)||JSON.stringify(o.rot||{})!==JSON.stringify(D.rot);
+ const curP=D.order[D.cur];D.ann=o.ann||{};D.order=o.order;{const ci=D.order.indexOf(curP);if(ci>=0)D.cur=ci}D.rot=o.rot||{};SEL=null;D.active=null;D.editDirty=true;
  for(const k in PE)renderAnn(+k);if(pg)afterPages();else renderComments();
  scheduleSave();updateUndo();updateEditBar();
 }
@@ -1369,7 +1387,7 @@ function editSize(btn,k,i){const arr=k==='m'?S.mws:S.pws;szT={k,i,snap:getSel()?
 $('#szr').addEventListener('input',e=>{if(!szT)return;const v=+e.target.value,arr=szT.k==='m'?S.mws:S.pws;arr[szT.i]=v;$('#szv').textContent=v;setWidth(v,true);if(!getSel()){if(szT.k==='m')S.mwidth=v;else S.width=v}saveS()});
 $('#szr').addEventListener('change',()=>{if(szT&&szT.snap){commit(szT.snap);szT.snap=null}updateEditBar()});
 document.addEventListener('pointerdown',e=>{if(!szpop.hidden&&!e.target.closest('#szpop,[data-size]')){szpop.hidden=true;szT=null;updateEditBar()}},true);
-function setColor(c){const a=getSel();if(a){const s=snapshot();a.color=c;commit(s);renderAnn(SEL.p)}else{const isHl=['hlrect','marker'].includes(tool);if(isHl)S.hl=c;else S.color=c;saveS()}updateEditBar()}
+function setColor(c){if(editor){editor.color=c;editor.fit();S.color=c;saveS();updateEditBar();return}const a=getSel();if(a){const s=snapshot();a.color=c;commit(s);renderAnn(SEL.p)}else{const isHl=['hlrect','marker'].includes(tool);if(isHl)S.hl=c;else S.color=c;saveS()}updateEditBar()}
 const eb=$('#eb');
 eb.addEventListener('click',e=>{
  const l=e.target.closest('[data-lt]');if(l)return setTool(ltTool(l.dataset.lt));
@@ -1385,6 +1403,7 @@ eb.addEventListener('click',e=>{
  if(e.target.closest('#selCom')){const a=getSel();if(a)openThread(SEL.p,a.id,true);return}
 });
 eb.addEventListener('pointerdown',e=>{if(e.target.id==='wrng'&&getSel())eb._snap=snapshot()});
+eb.addEventListener('mousedown',e=>{if(editor&&e.target.closest('[data-slot]'))e.preventDefault()});
 eb.addEventListener('input',e=>{
  if(e.target.id==='wrng'){const v=+e.target.value;$('#wval').textContent=v;const a=getSel();if(a){a.width=v;renderAnn(SEL.p)}else{if(tool==='marker')S.mwidth=v;else S.width=v;saveS()}}
  if(e.target.id==='cpick'){const a=getSel();if(a){a.color=e.target.value;renderAnn(SEL.p)}}
@@ -1400,9 +1419,10 @@ function toPt(el,p,cx,cy){const r=el.getBoundingClientRect();const u=(cx-r.left)
 function paintTemp(){if(!drag||!drag.g)return;const a=drag.kind==='box'?boxToAnn(drag.a):drag.a;drag.g.innerHTML=svgOf(a)}
 scroller.addEventListener('pointerdown',e=>{
  if(!D||(e.pointerType==='mouse'&&e.button!==0))return;
+ if(drag&&drag.pid!=null&&drag.pid!==e.pointerId){if(drag.g)drag.g.remove();if(['draw','box','line'].includes(drag.kind)||e.pointerType!=='touch'){drag=null;scroller.classList.remove('panning')}if(e.pointerType==='touch')return}
  const ov=e.target.closest('.ov');
  if(CAPM){if(!ov)return;const el=ov.closest('.pg'),p=+el.dataset.p,[x,y]=toPt(el,p,e.clientX,e.clientY);e.preventDefault();if(CAP&&CAP.box)CAP.box.remove();CAP=null;capPop.hidden=true;drag={kind:'cap',p,el,sx:x,sy:y,a:{type:'tbox',x,y,w:0,h:0},box:capBox(p)};placeCapBox(drag.box,p,[x,y,0,0]);try{ov.setPointerCapture(e.pointerId)}catch(_){}return}
- if(tool==='hand'&&(ov||e.target===scroller||e.target===stage||e.target===column||e.target===spread)){drag={kind:'pan',x:e.clientX,y:e.clientY,t:scroller.scrollTop,l:scroller.scrollLeft};scroller.classList.add('panning');e.preventDefault();return}
+ if(tool==='hand'&&(ov||e.target===scroller||e.target===stage||e.target===column||e.target===spread)){drag={kind:'pan',pid:e.pointerId,x:e.clientX,y:e.clientY,t:scroller.scrollTop,l:scroller.scrollLeft};scroller.classList.add('panning');e.preventDefault();return}
  if(!ov){if(tool==='select'&&SEL&&!e.target.closest('.nt'))select(null);return}
  const hadEd=!!editor;if(editor)commitEditor();
  const el=ov.closest('.pg'),p=+el.dataset.p,[x,y]=toPt(el,p,e.clientX,e.clientY);
@@ -1418,12 +1438,13 @@ scroller.addEventListener('pointerdown',e=>{
   case'textbox':{const g=grabAt(e,base,p,x,y);if(g==='edit')return;if(g)break;if(hadEd||SEL){select(null);return}drag={...base,kind:'box',a:{id:uid(),type:'tbox',x,y,w:0,h:0}};break}
   case'note':{const g=grabAt(e,base,p,x,y);if(g==='edit')return;if(g)break;if(SEL){select(null);return}const a={id:uid(),type:'note',x:r2(x-4/D.scale),y:r2(y-18/D.scale),color:'#fbbf24',thread:[]};a._new=base.snap;annsOf(p).push(a);renderAnn(p);openThread(p,a.id,true);return}
  }
- if(drag){if(['draw','box','line'].includes(drag.kind)){drag.g=document.createElementNS(SVGNS,'g');PE[p].svg.appendChild(drag.g);paintTemp()}try{ov.setPointerCapture(e.pointerId)}catch(_){}}
+ if(drag){drag.pid=e.pointerId;if(['draw','box','line'].includes(drag.kind)){drag.g=document.createElementNS(SVGNS,'g');PE[p].svg.appendChild(drag.g);paintTemp()}try{ov.setPointerCapture(e.pointerId)}catch(_){}}
 });
 const HCUR={nw:'nwse-resize',se:'nwse-resize',ne:'nesw-resize',sw:'nesw-resize',n:'ns-resize',s:'ns-resize',e:'ew-resize',w:'ew-resize'};
 viewer.addEventListener('pointermove',e=>{if(drag||!['select','textbox','note'].includes(tool)||!SEL||!D)return;const ov=e.target.closest('.ov');if(!ov)return;const el=ov.closest('.pg'),p=+el.dataset.p;const a=SEL.p===p?getSel():null;let c='';if(a&&resizable(a)){const[x,y]=toPt(el,p,e.clientX,e.clientY),hs=10/D.scale,H=handlesOf(bboxOf(a)),hk=HORDER.find(k=>Math.abs(x-H[k][0])<hs&&Math.abs(y-H[k][1])<hs);if(hk){const rot=rotOf(p);c=HCUR[rot%180?{nw:'ne',ne:'nw',se:'sw',sw:'se',n:'e',s:'w',e:'n',w:'s'}[hk]:hk]}}ov.style.cursor=c},{passive:true});
 addEventListener('pointermove',e=>{
  if(!drag)return;
+ if(drag.pid!=null&&e.pointerId!==drag.pid)return;
  if(drag.kind==='pan'){scroller.scrollTop=drag.t-(e.clientY-drag.y);scroller.scrollLeft=drag.l-(e.clientX-drag.x);return}
  if(!drag.el.isConnected||!drag.el.offsetWidth)return;
  const[x,y]=toPt(drag.el,drag.p,e.clientX,e.clientY),a=drag.a;
@@ -1437,8 +1458,8 @@ addEventListener('pointermove',e=>{
   case'erase':eraseAt(drag.p,x,y);break;
  }
 });
-function onUp(){
- if(!drag)return;const d=drag;drag=null;scroller.classList.remove('panning');if(d.kind==='pan')return;
+function onUp(e){
+ if(!drag||(e&&drag.pid!=null&&e.pointerId!==drag.pid))return;const d=drag;drag=null;scroller.classList.remove('panning');if(d.kind==='pan')return;
  if(d.kind==='cap'){const i=D.info[d.p],b=boxToAnn(d.a);let r=[b.x,b.y,b.w,b.h];if(b.w<8||b.h<8)r=[0,0,i.w,i.h];const x0=clamp(r[0],0,i.w),y0=clamp(r[1],0,i.h),x1=clamp(r[0]+r[2],0,i.w),y1=clamp(r[1]+r[3],0,i.h);r=[x0,y0,Math.max(4,x1-x0),Math.max(4,y1-y0)];placeCapBox(d.box,d.p,r);CAP={p:d.p,r,box:d.box};openCapPop();return}
  const p=d.p,list=annsOf(p);
  switch(d.kind){
@@ -1487,7 +1508,7 @@ function editText(p,a,at,box){
 function commitEditor(){
  if(!editor)return;const E=editor;editor=null;const v=E.ta.value.replace(/\s+$/,''),cancel=E.ta.dataset.cancel;E.wr.remove();if(!D)return;const l=annsOf(E.p);
  const geo=a=>{a.x=r2(E.x);a.y=r2(E.y);a.size=r2(E.size);if(E.w){a.w=r2(E.w);a.h=r2(E.h||0)}else{delete a.w;delete a.h}};
- if(E.a){delete E.a._editing;if(!cancel){if(!v){l.splice(l.indexOf(E.a),1);if(SEL&&SEL.id===E.a.id)SEL=null;commit(E.snap)}else{const k=o=>JSON.stringify([o.text,o.x,o.y,o.w,o.h,o.size]),b=k(E.a);E.a.text=v;geo(E.a);if(k(E.a)!==b)commit(E.snap)}}}
+ if(E.a){delete E.a._editing;if(!cancel){if(!v){l.splice(l.indexOf(E.a),1);if(SEL&&SEL.id===E.a.id)SEL=null;commit(E.snap)}else{const k=o=>JSON.stringify([o.text,o.x,o.y,o.w,o.h,o.size,o.color]),b=k(E.a);E.a.text=v;E.a.color=E.color;geo(E.a);if(k(E.a)!==b)commit(E.snap)}}}
  else if(v&&!cancel){const a={id:uid(),type:'text',text:v,size:E.size,color:E.color};geo(a);l.push(a);commit(E.snap);E.newId=a.id}
  renderAnn(E.p);if(E.selAfter){const id=E.newId||(E.a&&l.includes(E.a)&&E.a.id);if(id)return select(E.p,id)}updateEditBar();
 }
@@ -1511,7 +1532,7 @@ async function renderRegion(p,[rx,ry,rw,rh],o={}){
  const page=await D.pages[p],k=o.k||clamp(2600/Math.max(rw,rh),1,4),W=Math.max(1,Math.round(rw*k)),H=Math.max(1,Math.round(rh*k));
  const c=document.createElement('canvas');c.width=W;c.height=H;const ctx=c.getContext('2d',{alpha:false});ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
  await page.render({canvasContext:ctx,viewport:page.getViewport({scale:k}),transform:[1,0,0,1,-rx*k,-ry*k]}).promise;
- if(o.ann){const items=annsOf(p).filter(a=>a.type!=='note');for(const blend of[true,false]){const it=items.filter(a=>isHlAnn(a)===blend);if(!it.length)continue;
+ if(o.ann){for(const{blend,items:it}of annRuns(annsOf(p))){
   const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="${rx} ${ry} ${rw} ${rh}">${it.map(svgOf).join('')}</svg>`;
   try{const im=await loadImg('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg));ctx.globalCompositeOperation=blend?'multiply':'source-over';ctx.drawImage(im,0,0,W,H)}catch(e){}}
   ctx.globalCompositeOperation='source-over'}
@@ -1544,12 +1565,12 @@ capPop.addEventListener('click',async e=>{
  if(k==='ben'){const raw=await renderRegion(my.p,my.r,{ann:S.capAnn!==false,label:false}),sc=Math.min(1,1000/raw.width),t=document.createElement('canvas');t.width=Math.round(raw.width*sc);t.height=Math.round(raw.height*sc);t.getContext('2d').drawImage(raw,0,0,t.width,t.height);const img=t.toDataURL('image/jpeg',.82);
   const p=my.p,r=my.r.map(r2);closeCap();const note=await benefitDialog({img});if(note===null)return;addBenefit({p,img,rect:r,note})}
 });
-document.addEventListener('pointerdown',e=>{if(!capPop.hidden&&!e.target.closest('#capPop,#modal,#bCap')){if(CAPM&&e.target.closest('.ov'))return closeCap(),void 0;closeCap()}},true);
+document.addEventListener('pointerdown',e=>{if(!capPop.hidden&&!e.target.closest('#capPop,#modal,#bCap')){if(CAPM&&e.target.closest('.ov'))return;closeCap()}},true);
 
 /* ---------- benefits: portions you want to come back to ---------- */
 function addBenefit(b){if(!D)return;D.benefits=D.benefits||[];D.benefits.push({id:uid(),t:Date.now(),...b});scheduleSave();renderBens();toast('Saved to Benefits')}
 function benefitDialog(prev,initial=''){return new Promise(res=>{
- const m=openModal(`<h2>Save as benefit</h2>${prev.img?`<img class="bprev" src="${prev.img}" alt="">`:`<blockquote class="bq" dir="auto">${esc(prev.quote)}</blockquote>`}<label class="bnl" for="bNote">Note <small>optional</small></label><textarea id="bNote" class="fld" rows="3" dir="auto" placeholder="A heading or a thought, to find it again later">${esc(initial)}</textarea><div class="mact"><button class="b" data-close>Cancel</button><button class="b primary" id="bSave">Save benefit</button></div>`);
+ const m=openModal(`<h2>Save as benefit</h2>${prev.img?`<img class="bprev" src="${esc(prev.img)}" alt="">`:`<blockquote class="bq" dir="auto">${esc(prev.quote)}</blockquote>`}<label class="bnl" for="bNote">Note <small>optional</small></label><textarea id="bNote" class="fld" rows="3" dir="auto" placeholder="A heading or a thought, to find it again later">${esc(initial)}</textarea><div class="mact"><button class="b" data-close>Cancel</button><button class="b primary" id="bSave">Save benefit</button></div>`);
  let done=false;const fin=v=>{if(!done){done=true;res(v)}};const c0=m._close,oc=m.onclick;
  m._close=()=>{c0();fin(null)};m.onclick=e=>{const closing=e.target===m||e.target.closest('[data-close]');oc(e);if(closing)fin(null)};
  const ta=$('#bNote');setTimeout(()=>ta.focus(),40);
@@ -1566,7 +1587,7 @@ const pgWord=()=>S.lang==='ar'?'ص':'p.';
 function benText(b,book){return[b.quote||'',b.note||'',`(${book}, ${pgWord()} ${b.pos+1})`].filter(x=>x.trim()).join('\n\n')}
 async function copyBenefit(b,book){const text=benText(b,book);if(b.img){try{const im=await loadImg(b.img),c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext('2d').drawImage(im,0,0);const lab=addLabel(c,`${book} · ${pgWord()} ${b.pos+1}`);return copyImageBlob(await blobOf(lab,'image/png'),text)}catch(e){}}
  try{await navigator.clipboard.writeText(text);toast('Copied')}catch(e){toast("Couldn't copy here")}}
-function benCard(b,book,withSrc){return`<div class="bc" data-bfp="${esc(b.fp||'')}" data-bid="${b.id}">${b.img?`<img class="bci" src="${b.img}" alt="">`:`<p class="bcq" dir="auto">${esc(b.quote)}</p>`}${b.note?`<p class="bcn" dir="auto">${esc(b.note)}</p>`:''}<div class="bcf"><button class="bcsrc" data-bopen="${b.pos}" title="Open at this page">${withSrc?`<span class="notr" dir="auto">${esc(book)}</span> · `:''}Page ${b.pos+1}</button><span class="grow"></span><button class="b sq" data-bcopy title="Copy">${ic('copy')}</button><button class="b sq" data-bdel title="Delete">${ic('trash')}</button></div></div>`}
+function benCard(b,book,withSrc){return`<div class="bc" data-bfp="${esc(b.fp||'')}" data-bid="${esc(b.id)}">${b.img?`<img class="bci" src="${esc(b.img)}" alt="">`:`<p class="bcq" dir="auto">${esc(b.quote)}</p>`}${b.note?`<p class="bcn" dir="auto">${esc(b.note)}</p>`:''}<div class="bcf"><button class="bcsrc" data-bopen="${b.pos}" title="Open at this page">${withSrc?`<span class="notr" dir="auto">${esc(book)}</span> · `:''}Page ${b.pos+1}</button><span class="grow"></span><button class="b sq" data-bcopy title="Copy">${ic('copy')}</button><button class="b sq" data-bdel title="Delete">${ic('trash')}</button></div></div>`}
 function renderBens(){if(!D)return;const bs=(D.benefits||[]).map(b=>({...b,pos:D.order.indexOf(b.p)})).filter(b=>b.pos>=0).sort((a,b)=>a.pos-b.pos||a.t-b.t);
  $('#bens').innerHTML=bs.length?`<div class="bcl">${bs.map(b=>benCard(b,'',false)).join('')}</div>`:'<p class="empty">No benefits yet. Select text and choose Benefit, or use Capture to save part of a page.</p>'}
 async function delBenefit(fp,id){
@@ -1583,7 +1604,7 @@ function reviewBens(list){
  if(!list.length)return;let i=0,order=[...list];
  const m=openModal(`<div class="rv"><div class="rvh"><span id="rvN" class="mute"></span><span class="grow"></span><button class="b" id="rvShuf">${ic('shuffle')}Shuffle</button><button class="b sq" data-close aria-label="Close">${ic('x')}</button></div><div class="rvc" id="rvC"></div><div class="rvf"><button class="b" id="rvPrev">${ic('chl')}<span>Previous</span></button><button class="b" id="rvOpen">${ic('book')}<span>Open in book</span></button><button class="b primary" id="rvNext"><span>Next</span>${ic('chr')}</button></div></div>`);
  m.querySelector('.mbox').classList.add('rvbox');
- const show=()=>{const b=order[i];$('#rvN').textContent=`${i+1} of ${order.length}`;$('#rvC').innerHTML=(b.img?`<img src="${b.img}" alt="">`:`<p class="rvq${(b.quote||'').length>320?' long':''}" dir="auto">${esc(b.quote)}</p>`)+(b.note?`<p class="rvn" dir="auto">${esc(b.note)}</p>`:'')+`<p class="rvs"><span class="notr" dir="auto">${esc(b.book)}</span> · Page ${b.pos+1}</p>`;$('#rvPrev').disabled=i===0;$('#rvNext').disabled=i===order.length-1};
+ const show=()=>{const b=order[i];$('#rvN').textContent=`${i+1} of ${order.length}`;$('#rvC').innerHTML=(b.img?`<img src="${esc(b.img)}" alt="">`:`<p class="rvq${(b.quote||'').length>320?' long':''}" dir="auto">${esc(b.quote)}</p>`)+(b.note?`<p class="rvn" dir="auto">${esc(b.note)}</p>`:'')+`<p class="rvs"><span class="notr" dir="auto">${esc(b.book)}</span> · Page ${b.pos+1}</p>`;$('#rvPrev').disabled=i===0;$('#rvNext').disabled=i===order.length-1};
  $('#rvPrev').onclick=()=>{if(i>0){i--;show()}};$('#rvNext').onclick=()=>{if(i<order.length-1){i++;show()}};
  $('#rvShuf').onclick=()=>{for(let k=order.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[order[k],order[j]]=[order[j],order[k]]}i=0;show()};
  $('#rvOpen').onclick=()=>{const b=order[i];m._close();openAt(b.fp,b.pos)};
@@ -1662,7 +1683,7 @@ function renderComments(){
  if(!app.classList.contains('cpan'))return;
  const list=all.filter(t=>CF==='all'||(CF==='open'?!t.a.resolved:t.a.resolved)||(D.active&&D.active.id===t.a.id));
  const fe=document.activeElement,keep=fe&&fe.tagName==='TEXTAREA'&&clist.contains(fe)?{id:fe.closest('.cc').dataset.id,v:fe.value,s:fe.selectionStart}:null;
- $('#clist').innerHTML=list.length?list.map(({p,pos,a})=>{const act=D.active&&D.active.id===a.id,th=a.thread||[];return`<div class="cc${act?' act':''}${a.resolved?' res':''}" data-p="${p}" data-id="${a.id}"><div class="cch"><span class="cdot" style="background:${esc(a.color||'#fbbf24')}"></span><span>Page ${pos+1} · ${TL[a.type]||'Note'}</span><span class="grow"></span>${th.length?`<button data-c="resolve" title="${a.resolved?'Reopen':'Resolve'}">${ic('check')}</button>`:''}<button data-c="del" title="Delete">${ic('trash')}</button></div>${a.quote?`<blockquote dir="auto">${esc(a.quote.slice(0,300))}</blockquote>`:''}${th.map(m=>`<div class="msg" data-m="${m.id}"><div class="mh"><b>${esc(m.author)}</b><time>${fmtTime(m.t)}</time><button data-c="delm" title="Delete message">${ic('x')}</button></div><p dir="auto">${esc(m.text)}</p></div>`).join('')}${a.resolved?'':`<div class="crep"><textarea dir="auto" rows="${act?2:1}" placeholder="${th.length?'Reply…':'Write a comment…'}" aria-label="Comment"></textarea><button class="b primary" data-c="send">Send</button></div>`}</div>`}).join(''):`<p class="empty">${CF==='resolved'?'No resolved comments.':'No comments yet.'}</p>`;
+ $('#clist').innerHTML=list.length?list.map(({p,pos,a})=>{const act=D.active&&D.active.id===a.id,th=a.thread||[];return`<div class="cc${act?' act':''}${a.resolved?' res':''}" data-p="${p}" data-id="${a.id}"><div class="cch"><span class="cdot" style="background:${esc(a.color||'#fbbf24')}"></span><span>Page ${pos+1} · ${TL[a.type]||'Note'}</span><span class="grow"></span>${th.length?`<button data-c="resolve" title="${a.resolved?'Reopen':'Resolve'}">${ic('check')}</button>`:''}<button data-c="del" title="Delete">${ic('trash')}</button></div>${a.quote?`<blockquote dir="auto">${esc(a.quote.slice(0,300))}</blockquote>`:''}${th.map(m=>`<div class="msg" data-m="${m.id}"><div class="mh"><b>${esc(m.author==='Me'?tr('Me'):m.author)}</b><time>${fmtTime(m.t)}</time><button data-c="delm" title="Delete message">${ic('x')}</button></div><p dir="auto">${esc(m.text)}</p></div>`).join('')}${a.resolved?'':`<div class="crep"><textarea dir="auto" rows="${act?2:1}" placeholder="${th.length?'Reply…':'Write a comment…'}" aria-label="Comment"></textarea><button class="b primary" data-c="send">Send</button></div>`}</div>`}).join(''):`<p class="empty">${CF==='resolved'?'No resolved comments.':'No comments yet.'}</p>`;
  if(keep){const t=$(`#clist [data-id="${keep.id}"] textarea`);if(t){t.value=keep.v;t.focus();try{t.setSelectionRange(keep.s,keep.s)}catch(e){}}}
 }
 function setCF(v){CF=v;$$('[data-cf]').forEach(b=>b.classList.toggle('on',b.dataset.cf===v));renderComments()}
@@ -1695,9 +1716,9 @@ function buildThumbs(){
 }
 async function renderThumb(p,holder){let c=D.thumbs[p];const doc=D;if(!c){const page=await D.pages[p];if(doc!==D)return;const vp=page.getViewport({scale:180/D.info[p].w});c=document.createElement('canvas');c.width=Math.ceil(vp.width);c.height=Math.ceil(vp.height);D.thumbs[p]=c;await page.render({canvasContext:c.getContext('2d'),viewport:vp}).promise.catch(()=>{})}if(holder&&holder.isConnected)holder.replaceChildren(c)}
 function markThumbs(){if(!D)return;const cur=new Set(curPositions());let first=null;$$('#thumbs .th').forEach(t=>{const on=cur.has(+t.dataset.i);t.classList.toggle('cur',on);if(on&&!first)first=t});if(first&&app.classList.contains('side')&&$('#p-pages').classList.contains('on')){const box=$('#p-pages'),r=first.getBoundingClientRect(),br=box.getBoundingClientRect();if(r.top<br.top||r.bottom>br.bottom)box.scrollTop+=r.top-br.top-60}}
-function afterPages(){D.cur=clamp(D.cur,0,D.order.length-1);if(SEL&&!D.order.includes(SEL.p))SEL=null;buildThumbs();renderMarks();layout();renderComments();updateEditBar()}
+function afterPages(){D.cur=clamp(D.cur,0,D.order.length-1);if(D.q)doSearch(D.q);if(SEL&&!D.order.includes(SEL.p))SEL=null;buildThumbs();renderMarks();layout();renderComments();updateEditBar()}
 function rotatePage(p,d){if(!D)return;const s=snapshot();D.rot[p]=((rotOf(p)+d)%360+360)%360;if(!D.rot[p])delete D.rot[p];commit(s);afterPages()}
-function deletePage(p){if(!D)return;if(D.order.length<2)return toast('A PDF needs at least one page');const s=snapshot();D.order.splice(D.order.indexOf(p),1);PE[p].el.remove();commit(s);afterPages();toast('Page deleted. Ctrl+Z brings it back')}
+function deletePage(p){if(!D)return;if(D.order.length<2)return toast('A PDF needs at least one page');const s=snapshot();const at=D.order.indexOf(p);D.order.splice(at,1);if(at<D.cur)D.cur--;PE[p].el.remove();commit(s);afterPages();toast('Page deleted. Ctrl+Z brings it back')}
 function restorePage(p){const s=snapshot();let i=D.order.findIndex(q=>q>p);if(i<0)i=D.order.length;D.order.splice(i,0,p);commit(s);afterPages()}
 const thumbs=$('#thumbs');
 thumbs.addEventListener('click',e=>{if(!D)return;const rs=e.target.closest('[data-restore]');if(rs)return restorePage(+rs.dataset.restore);const t=e.target.closest('.th');if(!t)return;const p=+t.dataset.p,act=e.target.closest('[data-act]');if(act){const k=act.dataset.act;if(k==='rotl')rotatePage(p,-90);else if(k==='rotr')rotatePage(p,90);else deletePage(p);return}go(+t.dataset.i);if(innerWidth<760)toggleSide(false)});
@@ -1741,7 +1762,7 @@ async function doSearch(raw){
 }
 function markHits(p){const pe=PE[p];if(!pe||!pe.tl)return;const q=D&&D.q;pe.tl.querySelectorAll('span:not(.markedContent)').forEach(s=>{if(s.dataset.o!==undefined){s.textContent=s.dataset.o;delete s.dataset.o}s.classList.remove('hit');if(!q)return;const t=s.textContent;if(!norm(t).includes(q))return;const low=t.toLowerCase();if(norm(t)!==low){s.classList.add('hit');return}let h='',i=0,j;while((j=low.indexOf(q,i))>=0){h+=esc(t.slice(i,j))+'<mark class="hm">'+esc(t.slice(j,j+q.length))+'</mark>';i=j+q.length}s.dataset.o=t;s.innerHTML=h+esc(t.slice(i))})}
 function markAll(){for(const k in PE)markHits(+k)}
-function gotoResult(k){if(!D.sres.length)return;D.sk=(k+D.sres.length)%D.sres.length;const r=D.sres[D.sk];$$('#sres .sr').forEach((b,i)=>b.classList.toggle('on',i===D.sk));const b=$(`#sres .sr[data-k="${D.sk}"]`);b&&b.scrollIntoView({block:'nearest'});if(!curPositions().includes(r.pos))go(r.pos)}
+function gotoResult(k){if(!D.sres.length)return;D.sk=(k+D.sres.length)%D.sres.length;const r=D.sres[D.sk];$$('#sres .sr').forEach((b,i)=>b.classList.toggle('on',i===D.sk));const b=$(`#sres .sr[data-k="${D.sk}"]`);b&&b.scrollIntoView({block:'nearest'});const pos=D.order.indexOf(r.p);if(pos<0)return toast('That page was deleted');if(!curPositions().includes(pos))go(pos)}
 $('#sq').addEventListener('input',e=>{clearTimeout(sT);sT=setTimeout(()=>doSearch(e.target.value),250)});
 $('#sq').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();gotoResult(D.sk+(e.shiftKey?-1:1))}if(e.key==='Escape'){e.target.value='';doSearch('');scroller.focus()}});
 $('#sres').addEventListener('click',e=>{const b=e.target.closest('.sr');if(b)gotoResult(+b.dataset.k)});
@@ -1753,6 +1774,7 @@ $$('.stab').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
 
 /* ---------- export ---------- */
 function hexRgb(h){const m=/^#?([0-9a-f]{6})$/i.exec(h||'');if(!m)return[1,.75,.1];const n=parseInt(m[1],16);return[(n>>16&255)/255,(n>>8&255)/255,(n&255)/255]}
+function annRuns(list){const runs=[];for(const a of list){if(a.type==='note')continue;const bl=isHlAnn(a),r=runs[runs.length-1];if(r&&r.blend===bl)r.items.push(a);else runs.push({blend:bl,items:[a]})}return runs}
 async function rasterize(items,w,h){
  const k=Math.min(3.2,2600/Math.max(w,h)),W=Math.round(w*k),H=Math.round(h*k);
  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${w} ${h}">${items.map(svgOf).join('')}</svg>`;
@@ -1771,7 +1793,7 @@ async function buildPDF(withAnn,quiet){
    if(!withAnn)continue;const list=(doc.ann[p]||[]);if(!list.length)continue;
    if(!quiet)showLoad(`Adding annotations, page ${i+1} of ${copied.length}`);
    const info=doc.info[p],vp=info.vp,conv=(x,y)=>vp.convertToPdfPoint(x,y),BL=conv(0,info.h),BR=conv(info.w,info.h),ang=Math.atan2(BR[1]-BL[1],BR[0]-BL[0])*180/Math.PI;
-   for(const blend of[true,false]){const items=list.filter(a=>a.type!=='note'&&isHlAnn(a)===blend);if(!items.length)continue;const png=await out.embedPng(await rasterize(items,info.w,info.h));const o={x:BL[0],y:BL[1],width:info.w,height:info.h,rotate:degrees(ang)};if(blend)o.blendMode=BlendMode.Multiply;pg.drawImage(png,o)}
+   for(const{blend,items}of annRuns(list)){const png=await out.embedPng(await rasterize(items,info.w,info.h));const o={x:BL[0],y:BL[1],width:info.w,height:info.h,rotate:degrees(ang)};if(blend)o.blendMode=BlendMode.Multiply;pg.drawImage(png,o)}
    for(const a of list){const th=a.thread||[];if(!th.length)continue;const b=bboxOf(a),pt=conv(a.type==='note'?b[0]:b[2],b[1]);
     const text=th.map(m=>`${m.author} (${new Date(m.t).toLocaleString()}): ${m.text}`).join('\n\n')+(a.quote?`\n\n“${a.quote}”`:'');
     const an=out.context.obj({Type:'Annot',Subtype:'Text',Rect:[pt[0],pt[1]-20,pt[0]+20,pt[1]],Contents:PDFHexString.fromText(text),T:PDFHexString.fromText(th[0].author||'Me'),Name:'Comment',Open:false,C:hexRgb(a.color),F:4});
@@ -1800,7 +1822,7 @@ setInterval(()=>{if(D&&D.editDirty&&!drag&&!editor)flushEdited()},60000);
 if(window.folioDesktop&&window.folioDesktop.onFlush)window.folioDesktop.onFlush(async()=>{try{commitEditor();await saveNow();await flushEdited()}catch(e){}window.folioDesktop.flushed()});
 
 function exportJSON(){if(!D)return;saveFile(D.name.replace(/\.pdf$/i,'')+' annotations.json',JSON.stringify({app:'maktabati',v:1,name:D.name,fp:D.fp,ann:clean(D.ann),order:D.order,rot:D.rot,marks:D.marks}),'application/json')}
-$('#jsonIn').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f||!D)return;try{const o=JSON.parse(await f.text());if(!o||typeof o.ann!=='object')throw 0;const ok=await dialog({title:'Import annotations?',body:`<p>This replaces the annotations on this PDF with the ones in <b>${esc(f.name)}</b>${o.name&&o.name!==D.name?` (made for “${esc(o.name)}”)`:''}. Ctrl+Z undoes it.</p>`,buttons:[{label:'Cancel',val:null},{label:'Import',val:true,primary:true}]});if(!ok)return;const s=snapshot();D.ann=o.ann;if(Array.isArray(o.order)&&o.order.length&&o.order.every(p=>p>=0&&p<D.info.length))D.order=o.order;if(o.rot)D.rot=o.rot;if(Array.isArray(o.marks))D.marks=o.marks;commit(s);for(const k in PE)renderAnn(+k);afterPages();toast('Annotations imported')}catch(_){toast('That is not a Maktabati annotations file')}});
+$('#jsonIn').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f||!D)return;try{const o=JSON.parse(await f.text(),safeJ);if(!o||typeof o.ann!=='object')throw 0;const ok=await dialog({title:'Import annotations?',body:`<p>This replaces the annotations on this PDF with the ones in <b>${esc(f.name)}</b>${o.name&&o.name!==D.name?` <span>(made for “${esc(o.name)}”)</span>`:''}<span>. Ctrl+Z undoes it.</span></p>`,buttons:[{label:'Cancel',val:null},{label:'Import',val:true,primary:true}]});if(!ok)return;const s=snapshot();D.ann=sanAnn(o.ann);if(Array.isArray(o.order)&&o.order.length&&o.order.every(p=>p>=0&&p<D.info.length))D.order=o.order;if(o.rot)D.rot=sanRot(o.rot);if(Array.isArray(o.marks))D.marks=o.marks;commit(s);for(const k in PE)renderAnn(+k);afterPages();toast('Annotations imported')}catch(_){toast('That is not a Maktabati annotations file')}});
 
 /* ---------- library (private to this device) ---------- */
 let LIB=[];
@@ -1834,7 +1856,7 @@ async function addFiles0(list){
 }
 async function libMenu(anchor){
  if(D)await saveNow();await loadLib();
- const items=LIB.slice(0,20).map(b=>{const cur=!!(D&&D.fp===b.fp);return{label:b.name,icon:cur?'check':'book',on:cur,kbd:b.opened?`p. ${b.cur+1}/${b.pages}`:'new',act:()=>openLib(b.fp)}});
+ const items=LIB.slice(0,20).map(b=>{const cur=!!(D&&D.fp===b.fp);return{label:b.name,icon:cur?'check':'book',on:cur,kbd:tr(b.opened?`p. ${b.cur+1}/${b.pages}`:'new'),act:()=>openLib(b.fp)}});
  menu(anchor,[...items,...(items.length?['-']:[]),{label:'Add books…',icon:'upload',kbd:'Ctrl O',act:pickBooks},{label:'Library',icon:'grid',act:goHome}]);
 }
 async function goHome(){if(!D)return;await saveNow();await flushEdited();closeDoc()}
@@ -1864,7 +1886,7 @@ async function readBackup(file){
  const pre=td.decode(await file.slice(0,L).arrayBuffer());
  if(!pre.startsWith(BK_MAGIC)||pre[L-1]!=='\n')return null;
  const n=parseInt(pre.slice(BK_MAGIC.length,L-1),10);if(!(n>0)||L+n>file.size)return null;
- const m=JSON.parse(td.decode(await file.slice(L,L+n).arrayBuffer()));
+ const m=JSON.parse(td.decode(await file.slice(L,L+n).arrayBuffer()),safeJ);
  if(!m||m.app!=='maktabati'||!Array.isArray(m.files)||!Array.isArray(m.docs))return null;
  m.base=L+n;return m;
 }
@@ -1906,7 +1928,7 @@ $('#bkIn').addEventListener('change',e=>{const f=e.target.files[0];e.target.valu
 function backupNudge(){if(!window.MK_WEB||LIB.length<3||D)return;const now=Date.now(),last=LS.get('lastBackup',0),nag=LS.get('bkNag',0);if(now-last<30*864e5||now-nag<14*864e5)return;LS.set('bkNag',now);setTimeout(()=>{if(!D)toast('Tip: keep a copy of your library. Settings › Back up.',6000)},2500)}
 /* ---------- book catalog ---------- */
 const CAT={"goi": {"name": "Garden of Ilm", "url": "https://www.gardenofilm.com/resources", "groups": [{"t": "Free resources", "items": [["1G51EbeVfBfk4HcZ2YrfrZ7Ld0pxHhzkI", "The Book of Tawḥīd"], ["1oWEJTWLZQHtMqahr8ZOfmFxuBoqBy_ug", "Al-ʿAqīdah al-Wāsiṭiyyah"], ["18HIP0aMhf-XdDMV0-y13gZQetjTBt6er", "Manẓūmah al-Qawāʿid al-Fiqhiyyah"], ["1Zb7ZPV25n1kjrV_HNCubd-0tSePTVmqb", "Tāʾiyyah of al-Ilbīrī"], ["1xppVZt0X_FdakhmciKIiS5oTD2PFgxIj", "Faḍl al-Islām"], ["1yV0HizJS35iCvi_F3vhTqWp6-SGpme4f", "Al-Fatḥ al-Mubīn: Forty Aḥādīth on Hearing and Obeying"], ["1vB8GDnf6Ztfs6FchOTfP9B3w_M_6MILl", "Sharḥ of Chapter 37, Taysīr al-ʿAzīz al-Ḥamīd"], ["1bcCYzNXLFMyEylRRzxbAqAEfZtHbHMjZ", "Why Do We Beautify Our Books?"], ["1GLkmhq7bNgsZsFMIreqWOc_7Yi-qR_l2", "Five Meanings of “min”, Ibn ʿUthaymīn"], ["116lZKHfvkXhhIeMeBnY24Ofm07JYCMyL", "“I Don’t Know”, Imām Muḥammad bin ʿAbdil-Wahhāb"]]}], "credit": "Free books from Garden of Ilm."}, "sok": {"name": "Ustādh ʿAbd al-ʿAzīz al-Ḥaqqān", "url": "https://drive.google.com/drive/folders/1wryVgiz5Rd2gqjPqJvdKA9aOCkApQ_-a", "groups": [{"t": "Currently in use", "items": [["1_YyPNIeo0xgSbl5sD_uxexA0FS4RDFAY", "Al-Qawl al-Mufīd, Vol. 1"], ["1N2pjCUkefLQyfw2x6giS3siu9Cf95kYf", "Al-Qawl al-Mufīd, Vol. 2"], ["1CbfqgX4SSmHHG-8OkKcC0s9L4pkwTsnR", "القول المفيد شرح كتاب التوحيد"], ["1fupCdumQCJiY_Podq9wtjBMNfhSSGKiu", "Riyāḍ aṣ-Ṣāliḥīn, Vol. 1"], ["1oTAghuyy1iKVpMz0Olp62d5lf6iZpcZk", "Riyāḍ aṣ-Ṣāliḥīn, Vol. 2"], ["14K8uJ75iZXeWG1OOj02mDjQr1doIYJQD", "Riyāḍ aṣ-Ṣāliḥīn, Vol. 3"], ["1q3kk7T47BOt355xKFrTb9BhJDpTkPrG9", "Taysīr al-ʿAllām"], ["1cva6wdDqKRciqVC1E1CKvHdMYSNScz5KIAdi42KIT7w", "Taysīr al-ʿAllām, Ḥadīth 122 onwards"], ["1nDqU8QoorKZciGPukbJCbrhNldpm_PC7", "Uṣūl min ʿIlm al-Uṣūl"]]}, {"t": "Dawrah", "items": [["1aA2UtXmfWrD3pYZvAbFmhTUvDoq-SaLX", "Faḍl al-Islām"], ["1FznWbOr1Gv4JcNrI0GDdxMZ59ax99vCu", "Al-Manẓūmah al-Bayqūniyyah (matn)"], ["1DX9_LmwesFZJE6UFUxodqwUuTvPV6TOF", "Manẓūmah al-Qawāʿid al-Fiqhiyyah"], ["17Nqv1JK_hwWeydKdDjGBMiJaKV-_8l1S", "Tāʾiyyah of Abū Isḥāq al-Ilbīrī"], ["14uToo7o4W9XOREcblm99RKMEw1gCD8RA", "Al-Uṣūl as-Sittah (matn)"]]}, {"t": "Tafsīr as-Saʿdī", "items": [["16b_ahtKyjnwjrZehXmKscxwXfimZOnWO", "Book 1: al-Baqarah to Āl ʿImrān"], ["1QssOxM0V-JERgm2iooQvUNrb4e952d7N", "Book 2: Āl ʿImrān to al-Māʾidah"], ["1bv_QfPx8KyGmnTJLQekSUZq9UKtLGoUf", "Vol. 9: Juzʾ 25 to 27"], ["1dmP7x2DHXmqRQlnVkBscqVVfW4NL_t8N", "Vol. 10: Juzʾ 28 to 30"]]}, {"t": "More books", "items": [["15D7znwHhs1kxf2PrxxbiGyFOPgmDCS9s", "Al-Bayqūniyyah, Ibn ʿUthaymīn"], ["10rb1AIWQEP46RMPegWpNaDFc3Y0B6obm", "Explanation of the Four Rules Regarding Shirk"], ["1RjsDlGtEYk6-1IhahPzn_FgFyQAg7V8S", "Explanation of the Six Foundations, Ibn ʿUthaymīn"], ["1wcIDEgl-PHji4drRpfyYglpJdju4UE_S", "An-Nawawī’s Forty Ḥadīth, al-Fawzān"], ["16-y8Et1RlCLj0v8peKbe_XgFkLovIXJn", "Fatḥ al-Muʿīn, Haytham Sarhān"], ["1CgRCmjkcWFVS_FhGg4Iqla_g8Xih1pec", "Ḥāʾiyyah of Ibn Abī Dāwūd"], ["1jBuxUz2O0T-KNDHYN6yz-SmqPrIrrHiX", "Important Lessons, Haytham Sarhān"], ["1K3BncD-wFZ4OFK9x5_SeVSgvpBwrkO1V", "Kashf ash-Shubuhāt, Ibn ʿUthaymīn"], ["1qeKoAc4EdJnOGVxUCoKqMEbnY7HMgQEb", "Kitāb at-Tawḥīd"], ["1v4qhoXDRx5SXRL1wT8IKAaMcN4vxd5go", "Minhāj as-Sālikīn"], ["1bkgB4UBYLsi5wlqwzuoI-CIVbZPja282", "Al-Qawāʿid al-Muthlā"], ["1HNrTgou1rSUjOAjT7TEVLzTUUHB7ueua", "Exemplary Principles (al-Qawāʿid al-Muthlā)"], ["1EVbK5LgYPoB5LC03UCHnXweDzCZUJb9S", "Taysīr al-ʿAllām (earlier edition)"], ["1q5lG1V_897sgEGUC5-tNATsie4-nxA_f", "Taysīr al-ʿAllām, Part 2: Fiqh of Ṣalāh"], ["1xiziSa1z-rSn5N2SUBaRsiur9oTciJzt", "The Etiquette of Seeking Knowledge"], ["1pwVub8Mp3xlJPC4u--dUh_ixNhy1PeoK", "The Manhaj of the Prophets in Daʿwah"], ["1mSn9_bkyQscURK3Lyl91ri80oqNkVvi9", "This is Islām: Three Principles and Four Foundations"], ["15iULbgP6X9k-UqIQ4D7bQu1UNJXTu4-Q", "ʿUmdat al-Aḥkām: Book of Ṭahārah"]]}], "credit": "From the public Google Drive shared by Ustādh ʿAbd al-ʿAzīz al-Ḥaqqān, ḥafiẓahullāh."}, "foi": {"name": "Fountain of Ilm", "credit": "Free books from Fountain of Ilm.", "groups": [{"t": "Books", "items": [["foi-tazim-as-salah", "Taʿẓīm aṣ-Ṣalāh: Revering the Prayer", "tazim-as-salah"], ["foi-kashf-ash-shubuhat", "Kashf al-Shubuhāt: Uncovering the Doubts", "kashf-ash-shubuhat"], ["foi-tajweed-1", "Tajweed, Level 1: Foundations", "tajweed-level-1"], ["foi-important-lessons", "Explanation of the Important Lessons for Every Muslim", "important-lessons"]]}, {"t": "In progress", "items": [["foi-tafsir-juz-amma", "Tafsīr of Juzʾ ʿAmma (extract)", "tafsir-juz-amma", "2026-12-14"]]}]}, "tahiri": {"name": "Dr. Muḥammad Hishām Ṭāhirī", "credit": "By Dr. Muḥammad Hishām Ṭāhirī, ḥafiẓahullāh.", "groups": [{"t": "Books", "items": [["tahiri-this-is-islam", "This Is Islam: A Brief Message Explaining the Definition of True Islam", "this-is-islam"]]}]}};
-let catTab=LS.get('cattab','sok');
+let catTab=LS.get('cattab','sok');if(!CAT[catTab])catTab='sok';
 const catFp=()=>LS.get('catfp',{});
 async function storeFile(f){
  const buf=new Uint8Array(await f.arrayBuffer());
@@ -1927,7 +1949,7 @@ function renderCat(){
  const src=q?Object.values(CAT).flatMap(cc=>cc.groups.map(g=>({t:cc.name+' · '+g.t,items:normQ(g.t).includes(q)?g.items:g.items.filter(([,t])=>normQ(t).includes(q))}))).filter(g=>g.items.length):c.groups;
  const hostedAll=src.every(g=>g.items.every(x=>x[2]));
  const vers=LS.get('catver',{});
- const row=([id,t,slug,ver])=>{const got=have[id]&&lib.has(have[id]),stale=got&&ver&&(vers[id]||'')!==ver;return`<div class="ci cb"><span class="cbt" dir="auto" title="${esc(t)}">${esc(t)}</span><button class="cbc" data-ccov tabindex="-1" aria-hidden="true"><span class="cbph" dir="auto">${esc(t)}</span><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="${(got&&(LIB.find(b=>b.fp===have[id])||{}).cover)||(slug?`${BOOKS}covers/${slug}.jpg`:`https://drive.google.com/thumbnail?id=${id}&sz=w320`)}" alt=""></button>${stale?`<button class="b nv" data-cupd="${id}" title="Adds the new edition. Your current copy and its notes stay on your shelf.">${ic('download')}New version</button>`:got?`<button class="b got" data-copen="${id}">${ic('check')}Open</button>`:(canDl||slug)?`<button class="b" data-cadd="${id}">${ic('plus')}Add</button>`:`<a class="b" href="https://drive.google.com/file/d/${id}/view" target="_blank" rel="noopener">${ic('download')}Get</a>`}</div>`};
+ const row=([id,t,slug,ver])=>{const got=have[id]&&lib.has(have[id]),stale=got&&ver&&(vers[id]||'')!==ver;return`<div class="ci cb"><span class="cbt" dir="auto" title="${esc(t)}">${esc(t)}</span><button class="cbc" data-ccov tabindex="-1" aria-hidden="true"><span class="cbph" dir="auto">${esc(t)}</span><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="${esc((got&&(LIB.find(b=>b.fp===have[id])||{}).cover)||(slug?`${BOOKS}covers/${slug}.jpg`:`https://drive.google.com/thumbnail?id=${id}&sz=w320`))}" alt=""></button>${stale?`<button class="b nv" data-cupd="${id}" title="Adds the new edition. Your current copy and its notes stay on your shelf.">${ic('download')}New version</button>`:got?`<button class="b got" data-copen="${id}">${ic('check')}Open</button>`:(canDl||slug)?`<button class="b" data-cadd="${id}">${ic('plus')}Add</button>`:`<a class="b" href="https://drive.google.com/file/d/${id}/view" target="_blank" rel="noopener">${ic('download')}Get</a>`}</div>`};
  $('#cat').innerHTML=`<div class="cath"><div><p class="mute small"><span>${esc(q?'Free books from teachers and publishers who share their work.':c.credit)}</span> <span>Click Add and the book lands on your shelf.</span></p></div><div class="catc"><div class="seg"${q?' hidden':''}>${Object.entries(CAT).map(([k,v])=>`<button class="b${k===catTab?' on':''}" data-ct="${k}">${esc(v.name)}</button>`).join('')}</div></div></div>${src.length?src.map(g=>`<div class="catg"><h4>${esc(g.t)}</h4><div class="catl">${g.items.map(row).join('')}</div></div>`).join(''):`<p class="catx">No books match “${esc(catQ)}”.</p>`}<p class="catn">${canDl||hostedAll?'':'<span>Download a book, then drop it here to add it.</span> '}${!q&&c.url?`<span>From</span> <a href="${c.url}" target="_blank" rel="noopener">${esc(c.name)}</a>.`:''}</p>`;
 }
 async function catAdd(id,btn,upd){
@@ -2060,8 +2082,8 @@ $('#books').addEventListener('click',async e=>{
 
 /* ---------- modals ---------- */
 function showHelp(){
- const K=[['Reading',[['Next / previous page','→ / ←'],['First / last page','Home / End'],['Continuous, single, book flip','1 / 2 / 3'],['Zoom in / out / fit','+ / − / 0'],['Ctrl + scroll','Zoom'],['Dark pages on / off','N'],['Full screen','F'],['Hide or show toolbar','H'],['Bookmark page','B'],['Search','Ctrl F'],['Switch book','K'],['Add books','Ctrl O']]],['Editing',[['Select text / cancel','Esc'],['Select and move','V'],['Pan','G'],['Highlight area','I'],['Highlighter pen','M'],['Pen','P'],['Text box','T'],['Rectangle / ellipse','R / O'],['Arrow / line','A / L'],['White-out','W'],['Image or signature','J'],['Comment pin','C'],['Eraser','E'],['Delete selected','Del'],['Undo / redo','Ctrl Z / Ctrl Shift Z'],['Export PDF','Ctrl S']]]];
- openModal(`<h2>Keyboard shortcuts</h2>${K.map(([t,rows])=>`<table class="kt"><caption style="text-align:start"><h3>${t}</h3></caption>${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1].split(' / ').map(k=>`<kbd>${esc(MAC&&k==='Del'?'\u232b':kb(k))}</kbd>`).join(' / ')}</td></tr>`).join('')}</table>`).join('')}<p class="mute small" style="margin-top:12px">In right to left books the arrow keys follow the book: → goes back, ← goes forward. Hold Shift while drawing for straight lines and squares.</p><div class="mact"><button class="b primary" data-close>Done</button></div>`);
+ const K=[['Reading',[['Next / previous page','→ / ←'],['First / last page','Home / End'],['Continuous, single, book flip','1 / 2 / 3'],['Zoom in / out / fit','+ / − / 0'],['Zoom','Ctrl + scroll'],['Dark pages on / off','N'],['Full screen','F'],['Hide or show toolbar','H'],['Bookmark page','B'],['Search','Ctrl F'],['Switch book','K'],['Add books','Ctrl O']]],['Editing',[['Select text / cancel','Esc'],['Select and move','V'],['Pan','G'],['Highlight area','I'],['Highlighter pen','M'],['Pen','P'],['Text box','T'],['Rectangle / ellipse','R / O'],['Arrow / line','A / L'],['White-out','W'],['Image or signature','J'],['Comment pin','C'],['Eraser','E'],['Delete selected','Del'],['Undo / redo','Ctrl Z / Ctrl Shift Z'],['Export PDF','Ctrl S']]]];
+ openModal(`<h2>Keyboard shortcuts</h2>${K.map(([t,rows])=>`<table class="kt"><caption style="text-align:start"><h3>${t}</h3></caption>${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1].split(' / ').map(k=>`<kbd>${esc(MAC&&k==='Del'?'\u232b':kb(tr0(k)))}</kbd>`).join(' / ')}</td></tr>`).join('')}</table>`).join('')}<p class="mute small" style="margin-top:12px">In right to left books the arrow keys follow the book: → goes back, ← goes forward. Hold Shift while drawing for straight lines and squares.</p><div class="mact"><button class="b primary" data-close>Done</button></div>`);
 }
 async function showSettings(){
  const segs=(name,opts,val)=>`<div class="seg" data-set="${name}">${opts.map(([v,l])=>`<button class="b${v===val?' on':''}" data-v="${v}">${l}</button>`).join('')}</div>`;
@@ -2070,7 +2092,7 @@ async function showSettings(){
  <div class="setrow"><label>Language<small>Interface language</small></label><div class="seg notr"><button class="b" data-lang="en">English</button><button class="b" data-lang="ar" style="font-family:Amiri,serif;font-size:15px">العربية</button></div></div>
  <div class="setrow"><label>Theme<small>The app around your books. Auto follows your computer.</small></label>${segs('theme',[['auto','Auto'],['dark','Dark'],['light','Light']],S.theme)}</div>
  <div class="setrow"><label>Interface size<small>Auto grows it on large screens</small></label>${segs('uiz',[['auto','Auto'],['1','Normal'],['1.2','Large'],['1.4','Larger']],String(S.uiz??'auto'))}</div>
- <div class="setrow"><label for="sAuthor">Your name<small>Shown on comments</small></label><input class="fld" id="sAuthor" type="text" value="${esc(S.author)}" maxlength="40"></div>
+ <div class="setrow"><label for="sAuthor">Your name<small>Shown on comments</small></label><input class="fld" id="sAuthor" type="text" value="${esc(S.author==='Me'?'':S.author)}" placeholder="Me" maxlength="40"></div>
  <h4 class="sgh">Reading</h4>
  <div class="setrow"><label>Page colour<small>Dark is easier on the eyes at night</small></label>${segs('tone',[['normal','White'],['sepia','Warm'],['night','Dark']],S.tone)}</div>
  <div class="setrow"><label for="sCover">Cover page on its own<small>In Book layout, page 1 sits alone like a real cover</small></label><input type="checkbox" class="tog" id="sCover"${S.cover?' checked':''}></div>
@@ -2098,7 +2120,7 @@ async function showSettings(){
  $('#sOnb').addEventListener('click',()=>{m._close();openOnb()});
  {const lb=LS.get('lastBackup',0);$('#sBkWhen').textContent=lb?'Last backup: '+fmtTime(lb):'No backup yet';$('#sBackup').addEventListener('click',async()=>{m._close();await backupLibrary()});$('#sRestore').addEventListener('click',()=>{m._close();$('#bkIn').click()})}
  if($('#sUpd')){window.folioDesktop.version().then(v=>{$('#sVer').textContent='Maktabati v'+v});$('#sUpd').addEventListener('click',async()=>{const b=$('#sUpd');b.disabled=true;b.textContent='Checking…';const u=await window.folioDesktop.checkUpdate();b.disabled=false;b.textContent='Check for updates';if(u.state==='available'||u.state==='installer'){m._close();showUpdate({...u,manual:true})}else toast(u.state==='latest'?'You have the latest version':'Could not check for updates right now')})}
- $('#sReset').addEventListener('click',async()=>{m._close();const ok=await dialog({title:'Start fresh?',body:`<p>All books in your library, with their highlights, comments and bookmarks, and all settings will be removed from this app. ${window.folioDesktop&&window.folioDesktop.booksDir?'Your Edited Books folder is kept.':'This cannot be undone.'}</p>`,buttons:[{label:'Cancel',val:null},{label:'Start fresh',val:true,danger:true}]});if(!ok)return;
+ $('#sReset').addEventListener('click',async()=>{m._close();const ok=await dialog({title:'Start fresh?',body:`<p><span>All books in your library, with their highlights, comments and bookmarks, and all settings will be removed from this app.</span> <span>${window.folioDesktop&&window.folioDesktop.booksDir?'Your Edited Books folder is kept.':'This cannot be undone.'}</span></p>`,buttons:[{label:'Cancel',val:null},{label:'Start fresh',val:true,danger:true}]});if(!ok)return;
   showLoad('Clearing…');try{if(D)closeDoc()}catch(e){}
   if(window.folioDesktop&&window.folioDesktop.resetAll){await window.folioDesktop.resetAll();return}
   try{DB.db&&DB.db.close()}catch(e){}try{await new Promise(r=>{const q=indexedDB.deleteDatabase('folio');q.onsuccess=q.onerror=q.onblocked=()=>r()})}catch(e){}
@@ -2118,7 +2140,7 @@ $('#bPrev').addEventListener('click',()=>prev());$('#bNext').addEventListener('c
 $('#navL').addEventListener('click',()=>D&&(D.dir==='rtl'?next():prev()));
 $('#navR').addEventListener('click',()=>D&&(D.dir==='rtl'?prev():next()));
 $('#pgin').addEventListener('keydown',e=>{if(e.key==='Enter'){const v=parseInt(e.target.value,10);if(v>0)go(v-1);e.target.blur()}e.stopPropagation()});
-$('#pgin').addEventListener('focus',e=>e.target.select());
+$('#pgin').addEventListener('focus',e=>e.target.select());$('#pgin').addEventListener('blur',()=>{if(D)updateUI()});
 $$('[data-mode]').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mode)));
 $$('[data-dir]').forEach(b=>b.addEventListener('click',()=>setDir(b.dataset.dir)));
 $('#bTheme').addEventListener('click',()=>{S.theme=app.classList.contains('light')?'dark':'light';saveS();applyTheme()});
@@ -2177,12 +2199,12 @@ document.addEventListener('drop',e=>{if(!isFiles(e))return;e.preventDefault();dr
 
 /* ---------- keyboard, wheel, resize ---------- */
 document.addEventListener('keydown',e=>{
- if(!onb.hidden){if(e.key==='Escape')return;if(e.target.closest&&e.target.closest('input'))return;if(e.key==='Enter'&&onbStep<2&&!e.target.closest('button')){onbShow(onbStep+1)}return}
- const m=$('#modal');if(m.classList.contains('open')){if(e.key==='Escape'&&m._close)m._close();return}
+ if(!onb.hidden){if(e.key==='Tab')return trapTab(e,onb);if(e.key==='Escape')return;if(e.target.closest&&e.target.closest('input'))return;if(e.key==='Enter'&&onbStep<2&&!e.target.closest('button')){onbShow(onbStep+1)}return}
+ const m=$('#modal');if(m.classList.contains('open')){if(e.key==='Escape'&&m._close)m._close();else if(e.key==='Tab')trapTab(e,m);return}
  if(e.key==='Escape'&&(CAPM||CAP)){closeCap();return}
- if(e.key==='Escape'){closeMenu();hideSelMenu();if(SEL)select(null);else if(tool!=='text')setTool('text');getSelection().removeAllRanges();return}
+ if(e.key==='Escape'){closeMenu();if(!aa.hidden)toggleAa(false);hideSelMenu();if(SEL)select(null);else if(tool!=='text')setTool('text');getSelection().removeAllRanges();return}
  const t=e.target;if(t.closest&&t.closest('input,textarea,select,[contenteditable]'))return;
- const mod=e.ctrlKey||e.metaKey,k=e.key;
+ const mod=e.ctrlKey||e.metaKey,k=/^Key[A-Z]$/.test(e.code)&&/[^\x00-\x7f]/.test(e.key)?e.code.slice(3).toLowerCase():e.key;
  if(mod){
   if(k==='o'){e.preventDefault();pickBooks();return}
   if(!D)return;
@@ -2220,7 +2242,7 @@ let wheelT=0,zAcc=1,zRAF=0;
 scroller.addEventListener('wheel',e=>{
  if(!D)return;
  if(e.ctrlKey||e.metaKey){e.preventDefault();zAcc*=Math.exp(-e.deltaY*.0025);if(!zRAF)zRAF=requestAnimationFrame(()=>{zRAF=0;const f=zAcc;zAcc=1;zoomBy(f)});return}
- if(D.mode!=='continuous'&&scroller.scrollHeight<=scroller.clientHeight+2&&Math.abs(e.deltaY)>Math.abs(e.deltaX)){e.preventDefault();const now=Date.now();if(now-wheelT<420||Math.abs(e.deltaY)<6)return;wheelT=now;e.deltaY>0?next():prev()}
+ if(D.mode!=='continuous'&&scroller.scrollHeight<=scroller.clientHeight+2&&Math.abs(e.deltaY)>Math.abs(e.deltaX)){e.preventDefault();const now=Date.now(),gap=now-wheelT;wheelT=now;if(gap<250||Math.abs(e.deltaY)<6)return;e.deltaY>0?next():prev()}
 },{passive:false});
 let rzT;
 new ResizeObserver(()=>{if(D&&D.fit&&!flipping){clearTimeout(rzT);rzT=setTimeout(()=>layout(),90)}}).observe(scroller);
@@ -2345,19 +2367,23 @@ Object.assign(AR,{"Ustādh ʿAbd al-ʿAzīz al-Ḥaqqān": "الأستاذ عب�
 Object.assign(AR,{"Triangle": "مثلث", "Diamond": "معيّن", "Star": "نجمة", "Heart": "قلب", "Speech bubble": "فقاعة كلام", "Check mark": "علامة صح", "Cross": "علامة خطأ", "Exclamation mark": "علامة تعجب", "Question mark": "علامة استفهام", "Curly brace": "قوس معقوف", "Bracket": "قوس مربع", "Double arrow": "سهم مزدوج", "Cover up": "تغطية", "Rectangle": "مستطيل", "Ellipse": "شكل بيضاوي", "Line": "خط", "Arrow": "سهم", "Basic": "أساسية", "Marks": "علامات", "Group and point": "تجميع وإشارة", "More": "المزيد", "All shapes: stars, hearts, ticks, question marks and more": "كل الأشكال: نجوم وقلوب وعلامات صح واستفهام وغيرها", "Book flip": "تقليب الكتاب", "Continuous, single, book flip": "تمرير، صفحة واحدة، تقليب الكتاب", "Arabic books go right to left, English books left to right.": "الكتب العربية من اليمين إلى اليسار، والإنجليزية من اليسار إلى اليمين.", "Continuous: scroll through the pages (1)": "تمرير: تنقّل بين الصفحات بالتمرير (1)", "Single: one page at a time (2)": "صفحة واحدة في كل مرة (2)", "Book flip: two pages side by side, like a real book (3)": "تقليب الكتاب: صفحتان متجاورتان كالكتاب الحقيقي (3)", "Sides: width or height. Corners: text size too.": "الأطراف: العرض أو الارتفاع. الزوايا: حجم النص أيضًا.", "Drag to draw a text box. Click a box to select it, double-click to edit.": "اسحب لرسم مربع نص. انقر مربعًا لتحديده، وانقر مرتين لتحريره."});
 Object.assign(AR,{"Search benefits":"ابحث في الفوائد","Capture part of a page to save or share (S)": "التقط جزءًا من الصفحة لحفظه أو مشاركته (S)", "Benefits": "الفوائد", "Benefit": "فائدة", "Save as a benefit to review later": "احفظها فائدةً لتراجعها لاحقًا", "Capture": "التقاط", "Book name and page": "اسم الكتاب والصفحة", "My highlights and notes": "تظليلي وملاحظاتي", "Save as benefit": "احفظ كفائدة", "Copy": "نسخ", "Close (Esc)": "إغلاق (Esc)", "Drag over part of a page, or click a page to capture all of it": "اسحب فوق جزء من الصفحة، أو انقر الصفحة لالتقاطها كاملة", "Copied. Paste it into WhatsApp or anywhere.": "نُسخت. الصقها في واتساب أو أي مكان.", "This view can't copy images. Save it as PNG instead.": "لا يمكن نسخ الصور هنا. احفظها PNG بدلًا من ذلك.", "Note": "ملاحظة", "optional": "اختياري", "A heading or a thought, to find it again later": "عنوان أو خاطرة، لتجدها لاحقًا", "Save benefit": "احفظ الفائدة", "Saved to Benefits": "حُفظت في الفوائد", "Delete this benefit?": "حذف هذه الفائدة؟", "The highlight on the page stays.": "يبقى التظليل على الصفحة.", "No benefits yet. Select text and choose Benefit, or use Capture to save part of a page.": "لا فوائد بعد. حدّد نصًا واختر «فائدة»، أو استخدم الالتقاط لحفظ جزء من الصفحة.", "Open at this page": "افتح عند هذه الصفحة", "Review": "مراجعة", "Export": "تصدير", "Save all benefits as a text file": "احفظ كل الفوائد في ملف نصي", "Shuffle": "خلط", "Previous": "السابق", "Next": "التالي", "Open in book": "افتح في الكتاب", "No benefits yet": "لا فوائد بعد", "While reading, select text and choose Benefit, or use Capture to save part of a page. They all gather here.": "أثناء القراءة حدّد نصًا واختر «فائدة»، أو استخدم الالتقاط لحفظ جزء من الصفحة. تجتمع كلها هنا.", "Capture part of a page…": "التقط جزءًا من الصفحة…", "Couldn't copy here": "تعذّر النسخ هنا", "Copied": "نُسخ", "Drag to draw a text box, or click to start typing. Click a box to edit it.": "اسحب لرسم مربع نص، أو انقر لتبدأ الكتابة. انقر على مربع لتحريره.", "Edit text": "تحرير النص", "Edit text (Enter)": "تحرير النص (Enter)", "Text box": "مربع نص"});
 Object.assign(AR,{"Books": "الكتب", "Favourites": "المفضلة", "Recent": "الأخيرة", "Folders": "المجلدات", "New folder": "مجلد جديد", "Folder options": "خيارات المجلد", "Group books by subject, like Fiqh or Tafsīr.": "رتّب كتبك حسب الفن، كالفقه أو التفسير.", "Search your books": "ابحث في كتبك", "Search free books": "ابحث في الكتب المجانية", "Sort": "ترتيب", "Grid": "شبكة", "List": "قائمة", "Name": "الاسم", "Date added": "تاريخ الإضافة", "Add a PDF from your computer, or pick a free book from Garden of Ilm and SOK Academy.": "أضف ملف PDF من جهازك، أو اختر كتابًا مجانيًا من Garden of Ilm وأكاديمية SOK.", "Browse Discover": "تصفّح اكتشف", "No favourites yet": "لا توجد مفضلة بعد", "Click the star on a book to keep it here. Pages you bookmark show up here too.": "انقر النجمة على كتاب ليظهر هنا. والصفحات التي تضع عليها علامة تظهر هنا أيضًا.", "Nothing opened yet": "لم تفتح شيئًا بعد", "Books you read show up here.": "الكتب التي تقرؤها تظهر هنا.", "This folder is empty": "هذا المجلد فارغ", "Open the menu under a book and choose Move to folder.": "افتح القائمة تحت الكتاب واختر «نقل إلى مجلد».", "Bookmarked pages": "الصفحات المعلَّمة", "Add to favourites": "أضف إلى المفضلة", "Remove from favourites": "أزل من المفضلة", "Move to folder…": "نقل إلى مجلد…", "No folder": "بلا مجلد", "New folder…": "مجلد جديد…", "Rename folder": "إعادة تسمية المجلد", "Delete folder": "حذف المجلد", "Delete this folder?": "حذف هذا المجلد؟", "The books inside stay on your shelf.": "تبقى الكتب التي فيه على رفّك.", "Folder name": "اسم المجلد", "Create": "إنشاء", "Options": "خيارات", "Moved": "نُقل", "Free books from Garden of Ilm and SOK Academy. Click Add and the book lands on your shelf.": "كتب مجانية من Garden of Ilm وأكاديمية SOK. انقر «إضافة» ليصل الكتاب إلى رفّك.", "Pages, contents and bookmarks": "الصفحات والفهرس والعلامات", "Search in this book (Ctrl+F)": "ابحث في هذا الكتاب (Ctrl+F)", "Bookmark this page (B)": "ضع علامة على هذه الصفحة (B)", "Read": "قراءة", "Edit": "تحرير", "Read only: nothing on the page changes by accident": "قراءة فقط: لا يتغير شيء في الصفحة بالخطأ", "Edit: write, highlight and draw": "تحرير: اكتب وظلّل وارسم", "Mode": "الوضع", "Select": "تحديد", "Pen": "قلم", "Highlighter": "قلم التظليل", "Eraser": "ممحاة", "Text": "نص", "Note": "ملاحظة", "Image": "صورة", "Select, move and resize (V)": "تحديد وتحريك وتغيير الحجم (V)", "Pen (P)": "قلم (P)", "Highlighter (M)": "قلم التظليل (M)", "Eraser (E)": "ممحاة (E)", "Shapes (R)": "أشكال (R)", "Text box (T)": "مربع نص (T)", "Note pin (C)": "دبوس ملاحظة (C)", "Image or signature (J)": "صورة أو توقيع (J)", "Freehand": "حر", "Box": "مربع", "Click a mark to move, resize or recolour it": "انقر على علامة لتحريكها أو تغيير حجمها أو لونها", "Click a mark to erase it": "انقر على علامة لمسحها", "Click the page to pin a note": "انقر على الصفحة لتثبيت ملاحظة", "Drag to move around the page": "اسحب للتنقل في الصفحة", "Drag over text to cover it with white": "اسحب فوق النص لتغطيته بالأبيض", "Choose image": "اختر صورة", "Click or drag on a page to place it": "انقر أو اسحب على الصفحة لوضعها", "Click again to change this colour": "انقر مرة أخرى لتغيير هذا اللون", "Colour": "اللون", "Click again to adjust": "انقر مرة أخرى للتعديل"});
-Object.assign(AR,{"Pages and contents": "الصفحات والفهرس", "Notes": "الملاحظات", "Reading options": "خيارات القراءة", "More": "المزيد", "Layout": "التخطيط", "Book": "كتاب", "Scroll": "تمرير", "White": "أبيض", "Warm": "دافئ", "Page direction": "اتجاه الصفحات", "Right to left": "من اليمين إلى اليسار", "Left to right": "من اليسار إلى اليمين", "Right to left for Arabic books.": "من اليمين إلى اليسار للكتب العربية.", "Zoom": "التكبير", "Light or dark theme": "مظهر فاتح أو داكن", "Settings": "الإعدادات", "Keyboard shortcuts (?)": "اختصارات لوحة المفاتيح (?)", "Add books (Ctrl+O)": "إضافة كتب (Ctrl+O)", "Bookmark this page": "ضع علامة على هذه الصفحة", "Remove bookmark": "أزل العلامة", "Full screen": "ملء الشاشة", "Hide toolbar": "إخفاء الشريط", "Export PDF with notes": "تصدير PDF مع الملاحظات", "Export pages only": "تصدير الصفحات فقط", "Save to Edited Books now": "احفظ في الكتب المعدّلة الآن", "Open Edited Books folder": "افتح مجلد الكتب المعدّلة", "Delete this page": "احذف هذه الصفحة", "Delete this page?": "حذف هذه الصفحة؟", "You can bring it back with Undo, or from the Pages list.": "يمكنك استرجاعها بالتراجع أو من قائمة الصفحات.", "Export notes file (.json)": "تصدير ملف الملاحظات (.json)", "Import notes file…": "استيراد ملف ملاحظات…", "Shapes": "أشكال", "Shapes, cover and image": "أشكال وتغطية وصورة", "Your shelf is empty": "رفّك فارغ", "Add a PDF from your computer, or pick a book from Garden of Ilm and SOK Academy below.": "أضف ملف PDF من جهازك، أو اختر كتابًا من Garden of Ilm وأكاديمية SOK في الأسفل.", "Continue reading": "تابع القراءة", "Also on your shelf": "أيضًا على رفّك", "Your shelf": "رفّك", "New": "جديد", "Rename or remove": "إعادة تسمية أو إزالة", "Remove from shelf": "أزل من الرف", "Discover": "اكتشف", "Free books from Garden of Ilm and SOK Academy": "كتب مجانية من Garden of Ilm وأكاديمية SOK", "Search books": "ابحث في الكتب", "Drop PDFs anywhere to add them, or": "أفلت ملفات PDF في أي مكان لإضافتها، أو", "General": "عام", "Storage and updates": "التخزين والتحديثات", "Help and reset": "المساعدة وإعادة الضبط", "Where your books live": "أين تُحفظ كتبك", "Books, notes and progress are saved inside this app on this device. Nothing is uploaded.": "تُحفظ الكتب والملاحظات والتقدّم داخل التطبيق على هذا الجهاز. لا يُرفع شيء.", "The app around your books. Auto follows your computer.": "شكل التطبيق حول كتبك. التلقائي يتبع جهازك.", "Dark is easier on the eyes at night": "الداكن أريح للعين ليلًا", "In Book layout, page 1 sits alone like a real cover": "في تخطيط الكتاب تظهر الصفحة الأولى وحدها كغلاف حقيقي", "Scroll, single, book": "تمرير، صفحة واحدة، كتاب", "Dark pages on / off": "تشغيل / إيقاف الصفحات الداكنة", "In right to left books the arrow keys follow the book: → goes back, ← goes forward. Hold Shift while drawing for straight lines and squares.": "في الكتب العربية تتبع الأسهم اتجاه الكتاب: → للخلف و← للأمام. اضغط Shift أثناء الرسم لخطوط مستقيمة ومربعات.", "Shown on your notes": "يظهر على ملاحظاتك", "Click to place": "انقر لوضعها", "Edit and annotate": "تحرير وتعليق", "Back to library": "العودة إلى المكتبة"});
+Object.assign(AR,{"Pages and contents": "الصفحات والفهرس", "Notes": "الملاحظات", "Reading options": "خيارات القراءة", "More": "المزيد", "Layout": "التخطيط", "Book": "كتاب", "Scroll": "تمرير", "White": "أبيض", "Warm": "دافئ", "Page direction": "اتجاه الصفحات", "Right to left": "من اليمين إلى اليسار", "Left to right": "من اليسار إلى اليمين", "Right to left for Arabic books.": "من اليمين إلى اليسار للكتب العربية.", "Zoom": "التكبير", "Light or dark theme": "مظهر فاتح أو داكن", "Settings": "الإعدادات", "Keyboard shortcuts (?)": "اختصارات لوحة المفاتيح (?)", "Add books (Ctrl+O)": "إضافة كتب (Ctrl+O)", "Bookmark this page": "ضع علامة على هذه الصفحة", "Remove bookmark": "أزل العلامة", "Full screen": "ملء الشاشة", "Hide toolbar": "إخفاء الشريط", "Export PDF with notes": "تصدير PDF مع الملاحظات", "Export pages only": "تصدير الصفحات فقط", "Save to Edited Books now": "احفظ في الكتب المعدّلة الآن", "Open Edited Books folder": "افتح مجلد الكتب المعدّلة", "Delete this page": "احذف هذه الصفحة", "Delete this page?": "حذف هذه الصفحة؟", "You can bring it back with Undo, or from the Pages list.": "يمكنك استرجاعها بالتراجع أو من قائمة الصفحات.", "Export notes file (.json)": "تصدير ملف الملاحظات (JSON)", "Import notes file…": "استيراد ملف ملاحظات…", "Shapes": "أشكال", "Shapes, cover and image": "أشكال وتغطية وصورة", "Your shelf is empty": "رفّك فارغ", "Add a PDF from your computer, or pick a book from Garden of Ilm and SOK Academy below.": "أضف ملف PDF من جهازك، أو اختر كتابًا من Garden of Ilm وأكاديمية SOK في الأسفل.", "Continue reading": "تابع القراءة", "Also on your shelf": "أيضًا على رفّك", "Your shelf": "رفّك", "New": "جديد", "Rename or remove": "إعادة تسمية أو إزالة", "Remove from shelf": "أزل من الرف", "Discover": "اكتشف", "Free books from Garden of Ilm and SOK Academy": "كتب مجانية من Garden of Ilm وأكاديمية SOK", "Search books": "ابحث في الكتب", "Drop PDFs anywhere to add them, or": "أفلت ملفات PDF في أي مكان لإضافتها، أو", "General": "عام", "Storage and updates": "التخزين والتحديثات", "Help and reset": "المساعدة وإعادة الضبط", "Where your books live": "أين تُحفظ كتبك", "Books, notes and progress are saved inside this app on this device. Nothing is uploaded.": "تُحفظ الكتب والملاحظات والتقدّم داخل التطبيق على هذا الجهاز. لا يُرفع شيء.", "The app around your books. Auto follows your computer.": "شكل التطبيق حول كتبك. التلقائي يتبع جهازك.", "Dark is easier on the eyes at night": "الداكن أريح للعين ليلًا", "In Book layout, page 1 sits alone like a real cover": "في تخطيط الكتاب تظهر الصفحة الأولى وحدها كغلاف حقيقي", "Scroll, single, book": "تمرير، صفحة واحدة، كتاب", "Dark pages on / off": "تشغيل / إيقاف الصفحات الداكنة", "In right to left books the arrow keys follow the book: → goes back, ← goes forward. Hold Shift while drawing for straight lines and squares.": "في الكتب العربية تتبع الأسهم اتجاه الكتاب: → للخلف و← للأمام. اضغط Shift أثناء الرسم لخطوط مستقيمة ومربعات.", "Shown on your notes": "يظهر على ملاحظاتك", "Click to place": "انقر لوضعها", "Edit and annotate": "تحرير وتعليق", "Back to library": "العودة إلى المكتبة"});
 Object.assign(AR,{'Keep in Dock?':'إبقاء في Dock؟','Control-click the Maktabati icon in the Dock, then choose':'انقر مع الضغط على Control فوق أيقونة مكتبتي في Dock، ثم اختر','Options \u203a Keep in Dock':'خيارات \u203a الإبقاء في Dock','Mac app':'تطبيق ماك','The same Maktabati as a Mac app, with one-click Add in Discover':'مكتبتي نفسه كتطبيق لماك، مع الإضافة بنقرة واحدة في «اكتشف»'});
 Object.assign(AR,{"Back up your library":"نسخة احتياطية لمكتبتك","Clearing this browser’s data removes your books. One backup file keeps every book, note and folder safe.":"مسح بيانات هذا المتصفح يحذف كتبك. ملف نسخة احتياطية واحد يحفظ كل كتاب وملاحظة ومجلد.","One file with every book, note and folder, to keep safe or move to another computer.":"ملف واحد يضم كل كتاب وملاحظة ومجلد، لتحفظه أو تنقله إلى جهاز آخر.","Back up":"نسخ احتياطي","Beta":"تجريبي","No backup yet":"لا توجد نسخة احتياطية بعد","Your library could not be read on this device":"تعذّرت قراءة مكتبتك على هذا الجهاز","Your shelf is empty. Add books first.":"رفّك فارغ. أضف كتبًا أولًا.","That is not a Maktabati backup file":"هذا ليس ملف نسخة احتياطية من مكتبتي","This backup was made by a newer Maktabati. Update the app, then try again.":"صُنعت هذه النسخة بإصدار أحدث من مكتبتي. حدّث التطبيق ثم حاول مجددًا.","This backup has no books in it":"لا تحتوي هذه النسخة على كتب","This device cannot store books here":"لا يمكن حفظ الكتب على هذا الجهاز","This backup was made on":"صُنعت هذه النسخة في","Books you already have keep whichever notes are newest. Nothing on this device is deleted.":"الكتب الموجودة لديك تحتفظ بالملاحظات الأحدث، ولا يُحذف شيء من هذا الجهاز.","Your device ran out of space. Some books were not restored.":"امتلأت مساحة جهازك، فلم تُستعد بعض الكتب.","Every book in this backup is already on your shelf. Newer notes were brought in.":"كل كتب هذه النسخة موجودة على رفّك، وأُضيفت الملاحظات الأحدث.","Tip: keep a copy of your library. Settings › Back up.":"نصيحة: احتفظ بنسخة من مكتبتك. الإعدادات › نسخ احتياطي."});
+Object.assign(AR,{'All books in your library, with their highlights, comments and bookmarks, and all settings will be removed from this app.':'ستُحذف من هذا التطبيق كل كتب مكتبتك مع تظليلاتها وتعليقاتها وعلاماتها، وكل الإعدادات.','. Ctrl+Z undoes it.':'. يمكنك التراجع بـ Ctrl+Z.','Me':'أنا','Unresolved':'غير المحلولة'});
+const ARW={book:['كتاب','كتابان','كتب'],page:['صفحة','صفحتان','صفحات'],note:['ملاحظة','ملاحظتان','ملاحظات'],benefit:['فائدة','فائدتان','فوائد'],match:['نتيجة','نتيجتان','نتائج']};
+const arN=(n,w)=>{n=+n;const[s,d,p]=ARW[w];return n===2?d:n>=3&&n<=10?n+' '+p:n+' '+s};
 const ARP=[
-[/^Page (\d+) of (\d+)$/,'صفحة $1 من $2'],[/^Pages?: (.+) of (\d+)$/,(m,a,b)=>'الصفحات: '+a+' من '+b],[/^(\d+) pages · Not started$/,'$1 صفحة · لم يبدأ'],
-[/^(\d+) notes? · (.+)$/,'$1 ملاحظة · $2'],[/^(\d+) books? on this device$/,'$1 كتاب على هذا الجهاز'],[/^(\d+) books?$/,'$1 كتاب'],[/^Moved to (.+)$/,'نُقل إلى $1'],[/^(\d+) benefits?$/,'$1 فائدة'],[/^Page (\d+)$/,'صفحة $1'],[/^No benefits match “(.+)”\.$/,'لا توجد فوائد تطابق «$1».'],[/^(\d+) of (\d+)$/,'$1 من $2'],[/^· Page (\d+)$/,'· صفحة $1'],[/^Thickness (\d+)$/,'السماكة $1'],[/^Colour (\d+)$/,'اللون $1'],[/^No books match “(.+)”\.$/,'لا توجد كتب تطابق «$1».'],[/^(\d+) pages$/,'$1 صفحة'],[/^No books match “(.+)”\.$/,'لا توجد كتب تطابق «$1».'],[/^Page (\d+) of (\d+) · (.+)$/,(m,a,b,c)=>'صفحة '+a+' من '+b+' · '+(TLA[c]||c)],[/^Page (\d+) · (.+)$/,(m,a,b)=>'صفحة '+a+' · '+(TLA[b]||b)],
-[/^p\. (\d+)\/(\d+)$/,'ص $1/$2'],[/^(\d+|500\+) match(es)?$/,'$1 نتيجة'],[/^Indexing (\d+) of (\d+)…$/,'جارٍ الفهرسة $1 من $2…'],
-[/^Page (\d+) bookmarked$/,'وُضعت علامة على الصفحة $1'],[/^(\d+) books added to your library$/,'أُضيف $1 كتب إلى مكتبتك'],[/^(.+) could not be added$/,'تعذّرت إضافة $1'],[/^Saved (.+)$/,'تم حفظ $1'],
+[/^p\. (\d+)$/,'ص $1'],[/^\(made for “(.+)”\)$/,'(مُعدّ لكتاب «$1»)'],[/^Open (.+)$/,'فتح $1'],[/^500\+ matches$/,'أكثر من 500 نتيجة'],
+[/^Page (\d+) of (\d+)$/,'صفحة $1 من $2'],[/^Pages?: (.+) of (\d+)$/,(m,a,b)=>'الصفحات: '+a+' من '+b],[/^(\d+) pages · Not started$/,(m,n)=>arN(n,'page')+' · لم يبدأ'],
+[/^(\d+) notes? · (.+)$/,(m,n,r)=>arN(n,'note')+' · '+r],[/^(\d+) books? on this device$/,(m,n)=>arN(n,'book')+' على هذا الجهاز'],[/^(\d+) books?$/,(m,n)=>arN(n,'book')],[/^Moved to (.+)$/,'نُقل إلى $1'],[/^(\d+) benefits?$/,(m,n)=>arN(n,'benefit')],[/^Page (\d+)$/,'صفحة $1'],[/^No benefits match “(.+)”\.$/,'لا توجد فوائد تطابق «$1».'],[/^(\d+) of (\d+)$/,'$1 من $2'],[/^· Page (\d+)$/,'· صفحة $1'],[/^Thickness (\d+)$/,'السماكة $1'],[/^Colour (\d+)$/,'اللون $1'],[/^No books match “(.+)”\.$/,'لا توجد كتب تطابق «$1».'],[/^(\d+) pages$/,(m,n)=>arN(n,'page')],[/^No books match “(.+)”\.$/,'لا توجد كتب تطابق «$1».'],[/^Page (\d+) of (\d+) · (.+)$/,(m,a,b,c)=>'صفحة '+a+' من '+b+' · '+(TLA[c]||c)],[/^Page (\d+) · (.+)$/,(m,a,b)=>'صفحة '+a+' · '+(TLA[b]||b)],
+[/^p\. (\d+)\/(\d+)$/,'ص $1/$2'],[/^(\d+) match(es)?$/,(m,n)=>arN(n,'match')],[/^Indexing (\d+) of (\d+)…$/,'جارٍ الفهرسة $1 من $2…'],
+[/^Page (\d+) bookmarked$/,'وُضعت علامة على الصفحة $1'],[/^(\d+) books added to your library$/,(m,n)=>'أُضيف إلى مكتبتك '+arN(n,'book')],[/^(.+) could not be added$/,'تعذّرت إضافة $1'],[/^Saved (.+)$/,'تم حفظ $1'],
 [/^Could not open this PDF: (.+)$/,'تعذّر فتح الملف: $1'],[/^Could not save: (.+)$/,'تعذّر الحفظ: $1'],[/^Export failed: (.+)$/,'فشل التصدير: $1'],[/^Opening (.+)…$/,'جارٍ فتح $1…'],[/^Loading (.+)…$/,'جارٍ تحميل $1…'],[/^Adding (.+)…$/,'جارٍ إضافة $1…'],
 [/^Reading pages (\d+) of (\d+)$/,'جارٍ قراءة الصفحات $1 من $2'],[/^Adding annotations, page (\d+) of (\d+)$/,'جارٍ إضافة التعليقات، صفحة $1 من $2'],[/^Page (\d+) ↺$/,'صفحة $1 ↺'],[/^Downloading (\d+)%$/,'جارٍ التنزيل $1%'],
 [/^(.+) \(([^()]+)\)$/,(m,a,b)=>AR[a]?AR[a]+' ('+b+')':m],[/^([^·]+) · ([^·]+)$/,(m,a,b)=>(AR[a]||a)+' · '+(AR[b]||b)]
 ];
-ARP.unshift([/^Last backup: (.+)$/,'آخر نسخة احتياطية: $1'],[/^Restore (\d+) books?\?$/,'استعادة $1 كتاب؟'],[/^Restoring (\d+) of (\d+)$/,'جارٍ الاستعادة $1 من $2'],[/^Backup of (\d+) books? made\. Keep the file somewhere safe\.$/,'صُنعت نسخة احتياطية من $1 كتاب. احفظ الملف في مكان آمن.'],[/^Restored (\d+) books?\. (\d+) could not be read\.$/,'استُعيد $1 كتاب، وتعذّرت قراءة $2.'],[/^Restored (\d+) books?, (\d+) already here$/,'استُعيد $1 كتاب، و$2 موجودة مسبقًا'],[/^Restored (\d+) books?$/,'استُعيد $1 كتاب']);
+ARP.unshift([/^Last backup: (.+)$/,'آخر نسخة احتياطية: $1'],[/^Restore (\d+) books?\?$/,(m,n)=>'استعادة '+arN(n,'book')+'؟'],[/^Restoring (\d+) of (\d+)$/,'جارٍ الاستعادة $1 من $2'],[/^Backup of (\d+) books? made\. Keep the file somewhere safe\.$/,(m,n)=>'صُنعت نسخة احتياطية تضم '+arN(n,'book')+'. احفظ الملف في مكان آمن.'],[/^Restored (\d+) books?\. (\d+) could not be read\.$/,(m,n,f)=>'استُعيد '+arN(n,'book')+'، وتعذّرت قراءة '+arN(f,'book')+'.'],[/^Restored (\d+) books?, (\d+) already here$/,(m,n,k)=>'استُعيد '+arN(n,'book')+'، و'+arN(k,'book')+' موجودة مسبقًا'],[/^Restored (\d+) books?$/,(m,n)=>'استُعيد '+arN(n,'book')]);
 function tr(s){return kb(tr0(s))}
 function tr0(s){if(S.lang!=='ar'||!s)return s;const k=s.trim();if(!k)return s;let v=AR[k];if(v===undefined){for(const[re,r]of ARP){if(re.test(k)){const o=k.replace(re,r);if(o!==k){v=o;break}}}}return v===undefined?s:s.replace(k,v)}
 const NOTR='.textLayer,.notr,#fname,.rcn,.msg p,.mh b,blockquote,.sr span[dir],.ol,.onb-poem,.onb-ar,.ci>span,.cbt,.cbph,.links,svg,kbd,textarea,option,#loadT .notr';
@@ -2387,7 +2413,7 @@ if(window.folioDesktop&&window.folioDesktop.onUpdate){
  window.folioDesktop.onUpdate(showUpdate);
  window.folioDesktop.onUpdProgress(p=>{$('#updBar').style.width=p+'%';$('#updGo').textContent=p>=100?'Updating…':'Downloading '+p+'%'});
  $('#updLater').addEventListener('click',()=>{$('#upd').classList.remove('show')});
- $('#updGo').addEventListener('click',async()=>{if($('#upd').dataset.mode==='installer'){window.folioDesktop.openInstallerPage($('#upd').dataset.url);$('#upd').classList.remove('show');return}const b=$('#updGo');b.disabled=true;$('#upd').classList.add('dl');b.textContent='Downloading…';try{if(D){await saveNow()}await window.folioDesktop.installUpdate()}catch(e){b.disabled=false;b.textContent='Update now';$('#upd').classList.remove('dl');toast('The update could not be downloaded. Try again later.')}});
+ $('#updGo').addEventListener('click',async()=>{if($('#upd').dataset.mode==='installer'){window.folioDesktop.openInstallerPage($('#upd').dataset.url);$('#upd').classList.remove('show');return}const b=$('#updGo');b.disabled=true;$('#upd').classList.add('dl');b.textContent='Downloading…';try{if(D){commitEditor();await saveNow();await flushEdited()}await window.folioDesktop.installUpdate()}catch(e){b.disabled=false;b.textContent='Update now';$('#upd').classList.remove('dl');toast('The update could not be downloaded. Try again later.')}});
 }
 /* ---------- web app (GitHub Pages build sets window.MK_WEB) ---------- */
 let instEvt=null,webW=null;
