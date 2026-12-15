@@ -849,10 +849,12 @@ const S=Object.assign({theme:'auto',tone:'normal',author:'Me',flip:true,cover:fa
 const saveS=()=>LS.set('settings',S);
 const DB={db:null,
  open(){return new Promise(res=>{try{const r=indexedDB.open('folio',1);r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('docs'))d.createObjectStore('docs',{keyPath:'fp'});if(!d.objectStoreNames.contains('files'))d.createObjectStore('files',{keyPath:'fp'})};r.onsuccess=()=>{this.db=r.result;res(true)};r.onerror=()=>res(false);r.onblocked=()=>res(false)}catch(e){res(false)}})},
- req(store,mode,fn){return new Promise((res,rej)=>{if(!this.db)return rej(new Error('no storage'));try{const t=this.db.transaction(store,mode);const r=fn(t.objectStore(store));t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)}catch(e){rej(e)}})},
+ req(store,mode,fn){return new Promise((res,rej)=>{if(!this.db)return rej(new Error('no storage'));try{const t=this.db.transaction(store,mode);const r=fn(t.objectStore(store));if(mode==='readwrite'&&t.commit)try{t.commit()}catch(_){}t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)}catch(e){rej(e)}})},
  get(s,k){return this.req(s,'readonly',o=>o.get(k))},put(s,v){return this.req(s,'readwrite',o=>o.put(v))},del(s,k){return this.req(s,'readwrite',o=>o.delete(k))},all(s){return this.req(s,'readonly',o=>o.getAll())}
 };
 const dbReady=DB.open();
+/* same pdf.js fingerprint but different bytes (a revised edition keeps its /ID): give it its own shelf entry instead of overwriting */
+async function libKey(fp,len){try{const x=await DB.get('files',fp);if(x&&x.blob&&x.blob.size!==len)return fp+'.'+len.toString(36)}catch(e){}return fp}
 
 /* ---------- small UI helpers ---------- */
 let toastT;
@@ -913,11 +915,11 @@ function dims(p){const i=D.info[p],r=rotOf(p);return r%180?[i.h,i.w]:[i.w,i.h]}
 
 /* ---------- open / close ---------- */
 async function openFile(file){if(!file)return;if(!/pdf$/i.test(file.type)&&!/\.pdf$/i.test(file.name))return toast('That file is not a PDF');openBytes(await file.arrayBuffer(),file.name)}
-async function openBytes(buf,name,src){
+async function openBytes(buf,name,src,key){
  if(!pdfjs)return toast('The PDF engine did not load. Check your connection and reload.');
  showLoad('Opening '+name+'…');
  try{
-  if(D){await saveNow();await flushEdited();closeDoc()}
+  if(D){commitEditor();await saveNow();await flushEdited();closeDoc()}
   await dbReady;
   const bytes=new Uint8Array(buf);
   const task=pdfjs.getDocument({data:bytes.slice(),isEvalSupported:false});
@@ -925,13 +927,13 @@ async function openBytes(buf,name,src){
   const pdf=await task.promise;
   const n=pdf.numPages,info=new Array(n),pages=new Array(n);
   for(let i=0;i<n;i+=24){await Promise.all(Array.from({length:Math.min(24,n-i)},(_,k)=>{const j=i+k;pages[j]=pdf.getPage(j+1);return pages[j].then(pg=>{const vp=pg.getViewport({scale:1});info[j]={w:vp.width,h:vp.height,vp}})}));showLoad(`Reading pages ${Math.min(n,i+24)} of ${n}`)}
-  const fp=(pdf.fingerprints&&pdf.fingerprints[0])||(name+':'+bytes.length);
+  const fp=key||await libKey((pdf.fingerprints&&pdf.fingerprints[0])||(name+':'+bytes.length),bytes.length);
   D={pdf,bytes,fp,name,src:src||null,size:bytes.length,info,pages,order:[...Array(n).keys()],rot:{},ann:{},marks:[],benefits:[],cur:0,mode:S.mode,dir:S.dir,fit:'page',scale:1,undo:[],redo:[],tc:[],thumbs:[],idxP:null,idx:null,q:'',sres:[],sk:-1,active:null};
   let rec=null;try{rec=await DB.get('docs',fp)}catch(e){}
-  if(rec){D.ann=sanAnn(rec.ann);if(Array.isArray(rec.order)&&rec.order.length&&rec.order.every(p=>p>=0&&p<n))D.order=rec.order;D.rot=sanRot(rec.rot);D.marks=rec.marks||[];D.cur=clamp(rec.cur|0,0,D.order.length-1);D.mode=rec.mode||D.mode;D.dir=rec.dir||D.dir;D.fit=rec.fit===undefined?'page':rec.fit;D.scale=rec.scale||1;D.title=rec.title||'';D.cover=rec.cover||'';D.benefits=rec.benefits||[]}
+  if(rec){D.ann=sanAnn(rec.ann);if(Array.isArray(rec.order)&&rec.order.length&&rec.order.every(p=>p>=0&&p<n)){D.order=rec.order;if(rec.pages&&n>rec.pages)for(let p=rec.pages;p<n;p++)D.order.push(p)}D.rot=sanRot(rec.rot);D.marks=rec.marks||[];D.cur=clamp(rec.cur|0,0,D.order.length-1);D.mode=rec.mode||D.mode;D.dir=rec.dir||D.dir;D.fit=rec.fit===undefined?'page':rec.fit;D.scale=rec.scale||1;D.title=rec.title||'';D.cover=rec.cover||'';D.benefits=rec.benefits||[]}
   else if(D.mode==='continuous')D.fit='width';
   LS.set('lastfp',fp);
-  DB.put('files',{fp,name,blob:new Blob([bytes],{type:'application/pdf'}),t:Date.now()}).catch(()=>{});
+  DB.get('files',fp).then(x=>x&&x.blob&&x.blob.size===bytes.length?0:DB.put('files',{fp,name,blob:new Blob([bytes],{type:'application/pdf'}),t:(x&&x.t)||Date.now()})).catch(e=>{if(DB.db)toast(e&&e.name==='QuotaExceededError'?'This device is out of space, so this book will not stay on your shelf. Free some space or remove a book.':'This book could not be kept on your shelf.',7000)});
   LINKS=[];
   for(let p=0;p<n;p++)makePage(p);
   app.classList.remove('nodoc');
@@ -955,9 +957,11 @@ function closeDoc(){
 let saveT;
 function setSaved(st){const e=$('#saved');e.className='saved dc '+(st==='saved'?'':st);$('#savedT').textContent=st==='saving'?'Saving…':st==='off'?'Not saved here':'Saved locally'}
 function scheduleSave(quiet){if(!D)return;if(!quiet)setSaved('saving');clearTimeout(saveT);saveT=setTimeout(saveNow,quiet?1200:450)}
-async function saveNow(){if(!D)return;clearTimeout(saveT);const rec={fp:D.fp,name:D.name,size:D.size,pages:D.info.length,ann:clean(D.ann),order:D.order,rot:D.rot,marks:D.marks,benefits:D.benefits||[],cur:D.cur,mode:D.mode,dir:D.dir,fit:D.fit,scale:D.scale,title:D.title||'',cover:D.cover||'',updated:Date.now()};try{await DB.put('docs',rec);setSaved('saved')}catch(e){setSaved('off')}}
-addEventListener('pagehide',()=>{saveNow()});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)saveNow()});
+async function saveNow(){if(!D||D.stale)return;clearTimeout(saveT);const rec={fp:D.fp,name:D.name,size:D.size,pages:D.info.length,ann:clean(D.ann),order:D.order,rot:D.rot,marks:D.marks,benefits:D.benefits||[],cur:D.cur,mode:D.mode,dir:D.dir,fit:D.fit,scale:D.scale,title:D.title||'',cover:D.cover||'',updated:Date.now()};try{await DB.put('docs',rec);setSaved('saved');BC&&BC.postMessage({saved:rec.fp})}catch(e){setSaved('off')}}
+addEventListener('pagehide',()=>{commitEditor();saveNow()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){commitEditor();saveNow()}});
+const BC=self.BroadcastChannel?new BroadcastChannel('folio'):null;
+if(BC)BC.onmessage=e=>{if(D&&!D.stale&&e.data&&e.data.saved===D.fp){D.stale=true;clearTimeout(saveT);setSaved('off');toast('This book was changed in another window. Close it here and open it again to continue.',8000)}};
 
 /* ---------- page elements & rendering ---------- */
 function makePage(p){
@@ -1802,7 +1806,7 @@ async function buildPDF(withAnn,quiet){
   return await out.save();
  }
 }
-const bookName=()=>(D.title||libName(D.name)).replace(/[\\/:*?"<>|]+/g,' ').trim()||'Book';
+const bookName=(d=D)=>(d.title||libName(d.name)).replace(/[\\/:*?"<>|]+/g,' ').trim()||'Book';
 async function exportPDF(withAnn=true){
  if(!D)return;commitEditor();if(!window.PDFLib)return toast('The PDF writer did not load. Check your connection and reload.');
  showLoad('Building your PDF…');
@@ -1813,16 +1817,17 @@ async function exportPDF(withAnn=true){
 const hasEdits=d=>Object.values(d.ann||{}).some(l=>l&&l.length)||Object.keys(d.rot||{}).length||d.order.length!==d.info.length||d.order.some((p,i)=>p!==i);
 let edBusy=null;
 async function flushEdited(){
- const FDk=window.folioDesktop;if(!FDk||!FDk.saveEdited||!D||!D.editDirty||!window.PDFLib)return;
- if(edBusy)return edBusy;const doc=D;
- edBusy=(async()=>{try{doc.editDirty=false;if(!hasEdits(doc))return;const bytes=await buildPDF(true,true);await FDk.saveEdited(bookName(),bytes)}catch(e){doc.editDirty=true;console.warn('edited save failed',e)}finally{edBusy=null}})();
+ const FDk=window.folioDesktop;if(!FDk||!FDk.saveEdited||!window.PDFLib)return;
+ while(edBusy)await edBusy;
+ if(!D||!D.editDirty)return;const doc=D;
+ edBusy=(async()=>{try{doc.editDirty=false;if(!hasEdits(doc))return;const nm=bookName(doc),dup=LIB.some(b=>b.fp!==doc.fp&&b.name===(doc.title||libName(doc.name)));const bytes=await buildPDF(true,true);await FDk.saveEdited(dup?nm+' ('+String(doc.fp).slice(0,6)+')':nm,bytes)}catch(e){doc.editDirty=true;console.warn('edited save failed',e)}finally{edBusy=null}})();
  return edBusy;
 }
 setInterval(()=>{if(D&&D.editDirty&&!drag&&!editor)flushEdited()},60000);
 if(window.folioDesktop&&window.folioDesktop.onFlush)window.folioDesktop.onFlush(async()=>{try{commitEditor();await saveNow();await flushEdited()}catch(e){}window.folioDesktop.flushed()});
 
-function exportJSON(){if(!D)return;saveFile(D.name.replace(/\.pdf$/i,'')+' annotations.json',JSON.stringify({app:'maktabati',v:1,name:D.name,fp:D.fp,ann:clean(D.ann),order:D.order,rot:D.rot,marks:D.marks}),'application/json')}
-$('#jsonIn').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f||!D)return;try{const o=JSON.parse(await f.text(),safeJ);if(!o||typeof o.ann!=='object')throw 0;const ok=await dialog({title:'Import annotations?',body:`<p>This replaces the annotations on this PDF with the ones in <b>${esc(f.name)}</b>${o.name&&o.name!==D.name?` <span>(made for “${esc(o.name)}”)</span>`:''}<span>. Ctrl+Z undoes it.</span></p>`,buttons:[{label:'Cancel',val:null},{label:'Import',val:true,primary:true}]});if(!ok)return;const s=snapshot();D.ann=sanAnn(o.ann);if(Array.isArray(o.order)&&o.order.length&&o.order.every(p=>p>=0&&p<D.info.length))D.order=o.order;if(o.rot)D.rot=sanRot(o.rot);if(Array.isArray(o.marks))D.marks=o.marks;commit(s);for(const k in PE)renderAnn(+k);afterPages();toast('Annotations imported')}catch(_){toast('That is not a Maktabati annotations file')}});
+function exportJSON(){if(!D)return;saveFile(D.name.replace(/\.pdf$/i,'')+' annotations.json',JSON.stringify({app:'maktabati',v:1,name:D.name,fp:D.fp,ann:clean(D.ann),order:D.order,rot:D.rot,marks:D.marks,benefits:D.benefits||[],title:D.title||''}),'application/json')}
+$('#jsonIn').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f||!D)return;try{const o=JSON.parse(await f.text(),safeJ);if(!o||!o.ann||typeof o.ann!=='object'||Array.isArray(o.ann))throw 0;const ok=await dialog({title:'Import annotations?',body:`<p>This replaces the annotations on this PDF with the ones in <b>${esc(f.name)}</b>${o.name&&o.name!==D.name?` <span>(made for “${esc(o.name)}”)</span>`:''}<span>. Ctrl+Z undoes it.</span></p>`,buttons:[{label:'Cancel',val:null},{label:'Import',val:true,primary:true}]});if(!ok)return;const s=snapshot();D.ann=sanAnn(o.ann);if(Array.isArray(o.order)&&o.order.length&&o.order.every(p=>p>=0&&p<D.info.length))D.order=o.order;if(o.rot)D.rot=sanRot(o.rot);if(Array.isArray(o.marks)){const have=new Set(D.marks.map(m=>m.p));D.marks=[...D.marks,...o.marks.filter(m=>m&&Number.isInteger(m.p)&&m.p>=0&&m.p<D.info.length&&!have.has(m.p))]}if(Array.isArray(o.benefits)){const have=new Set((D.benefits||[]).map(b=>b.id));D.benefits=[...(D.benefits||[]),...o.benefits.filter(b=>b&&b.id&&!have.has(b.id))]}commit(s);renderMarks();renderBens();for(const k in PE)renderAnn(+k);afterPages();toast('Annotations imported')}catch(_){toast('That is not a Maktabati annotations file')}});
 
 /* ---------- library (private to this device) ---------- */
 let LIB=[];
@@ -1835,7 +1840,7 @@ async function loadLib(){
 }
 async function openLib(fp){
  if(D&&D.fp===fp)return;let f=null;try{await dbReady;f=await DB.get('files',fp)}catch(e){}
- if(f&&f.blob)return openBytes(await f.blob.arrayBuffer(),f.name);
+ if(f&&f.blob)return openBytes(await f.blob.arrayBuffer(),f.name,null,fp);
  toast('That book is no longer stored here. Add it again.');await loadLib();renderHome();
 }
 const isPdf=f=>/pdf$/i.test(f.type)||/\.pdf$/i.test(f.name);
@@ -1847,7 +1852,7 @@ async function addFiles0(list){
  if(!pdfjs)return toast('The PDF engine did not load. Check your connection and reload.');
  for(let i=1;i<files.length;i++){
   const f=files[i];showLoad(`Adding ${f.name}…`);
-  try{const buf=new Uint8Array(await f.arrayBuffer());const pdf=await pdfjs.getDocument({data:buf.slice(),isEvalSupported:false}).promise;const fp=(pdf.fingerprints&&pdf.fingerprints[0])||(f.name+':'+buf.length);
+  try{const buf=new Uint8Array(await f.arrayBuffer());const pdf=await pdfjs.getDocument({data:buf.slice(),isEvalSupported:false}).promise;const fp=await libKey((pdf.fingerprints&&pdf.fingerprints[0])||(f.name+':'+buf.length),buf.length);
    await DB.put('files',{fp,name:f.name,blob:new Blob([buf],{type:'application/pdf'}),t:Date.now()});
    const old=await DB.get('docs',fp).catch(()=>null);if(!old){let cover='';try{const pg=await pdf.getPage(1),v0=pg.getViewport({scale:1}),vp=pg.getViewport({scale:200/v0.width}),c=document.createElement('canvas');c.width=Math.ceil(vp.width);c.height=Math.ceil(vp.height);await pg.render({canvasContext:c.getContext('2d',{alpha:false}),viewport:vp}).promise;cover=c.toDataURL('image/jpeg',.72)}catch(_){}await DB.put('docs',{fp,name:f.name,pages:pdf.numPages,cover,updated:Date.now()-i})}pdf.destroy()}
   catch(e){toast(`${f.name} could not be added`)}
@@ -1859,7 +1864,7 @@ async function libMenu(anchor){
  const items=LIB.slice(0,20).map(b=>{const cur=!!(D&&D.fp===b.fp);return{label:b.name,icon:cur?'check':'book',on:cur,kbd:tr(b.opened?`p. ${b.cur+1}/${b.pages}`:'new'),act:()=>openLib(b.fp)}});
  menu(anchor,[...items,...(items.length?['-']:[]),{label:'Add books…',icon:'upload',kbd:'Ctrl O',act:pickBooks},{label:'Library',icon:'grid',act:goHome}]);
 }
-async function goHome(){if(!D)return;await saveNow();await flushEdited();closeDoc()}
+async function goHome(){if(!D)return;commitEditor();await saveNow();await flushEdited();closeDoc()}
 async function makeCover(){
  const doc=D;try{const p=D.order[0],page=await D.pages[p],vp=page.getViewport({scale:200/D.info[p].w}),c=document.createElement('canvas');c.width=Math.ceil(vp.width);c.height=Math.ceil(vp.height);await page.render({canvasContext:c.getContext('2d',{alpha:false}),viewport:vp}).promise;if(doc!==D)return;D.cover=c.toDataURL('image/jpeg',.72);scheduleSave(true)}catch(e){}
 }
@@ -1890,6 +1895,7 @@ async function readBackup(file){
  if(!m||m.app!=='maktabati'||!Array.isArray(m.files)||!Array.isArray(m.docs))return null;
  m.base=L+n;return m;
 }
+function mergeDoc(od,nd){const nw=(nd.updated||0)>(od.updated||0),a=nw?nd:od,b=nw?od:nd,r={...a,ann:{...(a.ann||{})}};for(const p in b.ann||{}){const l=r.ann[p]||[],ids=new Set(l.map(x=>x&&x.id));r.ann[p]=[...l,...(b.ann[p]||[]).filter(x=>x&&!ids.has(x.id))]}const mp=new Set((a.marks||[]).map(m=>m.p)),bi=new Set((a.benefits||[]).map(x=>x.id));r.marks=[...(a.marks||[]),...(b.marks||[]).filter(m=>m&&!mp.has(m.p))];r.benefits=[...(a.benefits||[]),...(b.benefits||[]).filter(x=>x&&!bi.has(x.id))];return r}
 async function restoreLibrary(file){
  if(!file)return;await dbReady;if(!DB.db)return toast('This device cannot store books here');
  let m=null;try{m=await readBackup(file)}catch(e){}
@@ -1898,7 +1904,7 @@ async function restoreLibrary(file){
  const files=m.files.filter(f=>f&&typeof f.fp==='string'&&f.size>0&&f.off>=0&&m.base+f.off+f.size<=file.size);
  if(!files.length)return toast('This backup has no books in it');
  const when=m.created?new Date(m.created).toLocaleDateString(S.lang==='ar'?'ar-u-nu-latn':[],{year:'numeric',month:'long',day:'numeric'}):'';
- const ok=await dialog({title:`Restore ${files.length} book${files.length===1?'':'s'}?`,body:`<p>${when?`<span>This backup was made on</span> <b class="notr">${esc(when)}</b>. `:''}<span>Books you already have keep whichever notes are newest. Nothing on this device is deleted.</span></p>`,buttons:[{label:'Cancel',val:null},{label:'Restore',val:true,primary:true}]});
+ const ok=await dialog({title:`Restore ${files.length} book${files.length===1?'':'s'}?`,body:`<p>${when?`<span>This backup was made on</span> <b class="notr">${esc(when)}</b>. `:''}<span>Notes from the backup are added to the ones already here. Nothing on this device is deleted.</span></p>`,buttons:[{label:'Cancel',val:null},{label:'Restore',val:true,primary:true}]});
  if(!ok)return;
  if(D)await goHome();
  const docs={};m.docs.forEach(d=>{if(d&&d.fp)docs[d.fp]=d});
@@ -1911,7 +1917,7 @@ async function restoreLibrary(file){
    else{const buf=await file.slice(m.base+f.off,m.base+f.off+f.size).arrayBuffer(),h=new Uint8Array(buf,0,5);
     if(String.fromCharCode(...h)!=='%PDF-'){failed++;continue}
     await DB.put('files',{fp:f.fp,name:String(f.name||'Book.pdf'),blob:new Blob([buf],{type:'application/pdf'}),t:f.t||Date.now()});added++}
-   const nd=docs[f.fp];if(nd){const od=await DB.get('docs',f.fp).catch(()=>null);if(!od||(nd.updated||0)>(od.updated||0))await DB.put('docs',nd)}
+   const nd=docs[f.fp];if(nd){const od=await DB.get('docs',f.fp).catch(()=>null);await DB.put('docs',od?mergeDoc(od,nd):nd)}
   }catch(e){failed++;if(e&&e.name==='QuotaExceededError'){full=true;break}}
  }
  const ls=m.ls||{},o=ORG(),bo=ls.org||{};
@@ -1921,7 +1927,7 @@ async function restoreLibrary(file){
  saveOrg(o);
  for(const k of['catfp','catver']){if(ls[k]&&typeof ls[k]==='object')LS.set(k,Object.assign({},ls[k],LS.get(k,{})))}
  hideLoad();askPersist();await renderHome();
- toast(full?'Your device ran out of space. Some books were not restored.':failed?`Restored ${added} book${added===1?'':'s'}. ${failed} could not be read.`:!added?'Every book in this backup is already on your shelf. Newer notes were brought in.':`Restored ${added} book${added===1?'':'s'}`+(kept?`, ${kept} already here`:''),5000);
+ toast(full?'Your device ran out of space. Some books were not restored.':failed?`Restored ${added} book${added===1?'':'s'}. ${failed} could not be read.`:!added?'Every book in this backup is already on your shelf. Its notes were added to yours.':`Restored ${added} book${added===1?'':'s'}`+(kept?`, ${kept} already here`:''),5000);
 }
 $('#bkIn').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';restoreLibrary(f)});
 /* the web app keeps books in the browser: remind now and then to keep a copy */
@@ -1933,7 +1939,7 @@ const catFp=()=>LS.get('catfp',{});
 async function storeFile(f){
  const buf=new Uint8Array(await f.arrayBuffer());
  if(String.fromCharCode(...buf.slice(0,5))!=='%PDF-')throw new Error('not a PDF');
- const pdf=await pdfjs.getDocument({data:buf.slice(),isEvalSupported:false}).promise;const fp=(pdf.fingerprints&&pdf.fingerprints[0])||(f.name+':'+buf.length);
+ const pdf=await pdfjs.getDocument({data:buf.slice(),isEvalSupported:false}).promise;const fp=await libKey((pdf.fingerprints&&pdf.fingerprints[0])||(f.name+':'+buf.length),buf.length);
  await DB.put('files',{fp,name:f.name,blob:new Blob([buf],{type:'application/pdf'}),t:Date.now()});
  const old=await DB.get('docs',fp).catch(()=>null);
  if(!old){let cover='';try{const pg=await pdf.getPage(1),v0=pg.getViewport({scale:1}),vp=pg.getViewport({scale:200/v0.width}),c=document.createElement('canvas');c.width=Math.ceil(vp.width);c.height=Math.ceil(vp.height);await pg.render({canvasContext:c.getContext('2d',{alpha:false}),viewport:vp}).promise;cover=c.toDataURL('image/jpeg',.72)}catch(_){}await DB.put('docs',{fp,name:f.name,title:f.title||'',pages:pdf.numPages,cover,updated:Date.now()})}
@@ -1958,7 +1964,7 @@ async function catAdd(id,btn,upd){
  try{let data;if(item[2]){const r=await fetch(BOOKS+item[2]+'.pdf');if(!r.ok)throw new Error('HTTP '+r.status);data=new Uint8Array(await r.arrayBuffer())}else data=await window.folioDesktop.download(id);const u=data instanceof Uint8Array?data:new Uint8Array(data);const f=new File([u],item[1].replace(/[\\/:*?"<>|]/g,'')+'.pdf',{type:'application/pdf'});f.title=item[1];
   const m=catFp(),oldFp=m[id],fp=await storeFile(f);
   if(upd&&oldFp&&oldFp!==fp){try{const r=await DB.get('docs',oldFp);if(r){r.title=item[1]+(S.lang==='ar'?' (نسخة أقدم)':' (older version)');await DB.put('docs',r)}}catch(_){}}
-  m[id]=fp;LS.set('catfp',m);if(item[3]){const v=LS.get('catver',{});v[id]=item[3];LS.set('catver',v)}
+  m[id]=fp;LS.set('catfp',m);askPersist();if(item[3]){const v=LS.get('catver',{});v[id]=item[3];LS.set('catver',v)}
   toast(upd?'New version added. Your old copy and its notes are still on your shelf.':'Added to your library',upd?4200:undefined);await renderHome()}
  catch(e){toast('Could not download this book. Check your connection.');renderCat()}
 }
@@ -2369,7 +2375,7 @@ Object.assign(AR,{"Search benefits":"ابحث في الفوائد","Capture part
 Object.assign(AR,{"Books": "الكتب", "Favourites": "المفضلة", "Recent": "الأخيرة", "Folders": "المجلدات", "New folder": "مجلد جديد", "Folder options": "خيارات المجلد", "Group books by subject, like Fiqh or Tafsīr.": "رتّب كتبك حسب الفن، كالفقه أو التفسير.", "Search your books": "ابحث في كتبك", "Search free books": "ابحث في الكتب المجانية", "Sort": "ترتيب", "Grid": "شبكة", "List": "قائمة", "Name": "الاسم", "Date added": "تاريخ الإضافة", "Add a PDF from your computer, or pick a free book from Garden of Ilm and SOK Academy.": "أضف ملف PDF من جهازك، أو اختر كتابًا مجانيًا من Garden of Ilm وأكاديمية SOK.", "Browse Discover": "تصفّح اكتشف", "No favourites yet": "لا توجد مفضلة بعد", "Click the star on a book to keep it here. Pages you bookmark show up here too.": "انقر النجمة على كتاب ليظهر هنا. والصفحات التي تضع عليها علامة تظهر هنا أيضًا.", "Nothing opened yet": "لم تفتح شيئًا بعد", "Books you read show up here.": "الكتب التي تقرؤها تظهر هنا.", "This folder is empty": "هذا المجلد فارغ", "Open the menu under a book and choose Move to folder.": "افتح القائمة تحت الكتاب واختر «نقل إلى مجلد».", "Bookmarked pages": "الصفحات المعلَّمة", "Add to favourites": "أضف إلى المفضلة", "Remove from favourites": "أزل من المفضلة", "Move to folder…": "نقل إلى مجلد…", "No folder": "بلا مجلد", "New folder…": "مجلد جديد…", "Rename folder": "إعادة تسمية المجلد", "Delete folder": "حذف المجلد", "Delete this folder?": "حذف هذا المجلد؟", "The books inside stay on your shelf.": "تبقى الكتب التي فيه على رفّك.", "Folder name": "اسم المجلد", "Create": "إنشاء", "Options": "خيارات", "Moved": "نُقل", "Free books from Garden of Ilm and SOK Academy. Click Add and the book lands on your shelf.": "كتب مجانية من Garden of Ilm وأكاديمية SOK. انقر «إضافة» ليصل الكتاب إلى رفّك.", "Pages, contents and bookmarks": "الصفحات والفهرس والعلامات", "Search in this book (Ctrl+F)": "ابحث في هذا الكتاب (Ctrl+F)", "Bookmark this page (B)": "ضع علامة على هذه الصفحة (B)", "Read": "قراءة", "Edit": "تحرير", "Read only: nothing on the page changes by accident": "قراءة فقط: لا يتغير شيء في الصفحة بالخطأ", "Edit: write, highlight and draw": "تحرير: اكتب وظلّل وارسم", "Mode": "الوضع", "Select": "تحديد", "Pen": "قلم", "Highlighter": "قلم التظليل", "Eraser": "ممحاة", "Text": "نص", "Note": "ملاحظة", "Image": "صورة", "Select, move and resize (V)": "تحديد وتحريك وتغيير الحجم (V)", "Pen (P)": "قلم (P)", "Highlighter (M)": "قلم التظليل (M)", "Eraser (E)": "ممحاة (E)", "Shapes (R)": "أشكال (R)", "Text box (T)": "مربع نص (T)", "Note pin (C)": "دبوس ملاحظة (C)", "Image or signature (J)": "صورة أو توقيع (J)", "Freehand": "حر", "Box": "مربع", "Click a mark to move, resize or recolour it": "انقر على علامة لتحريكها أو تغيير حجمها أو لونها", "Click a mark to erase it": "انقر على علامة لمسحها", "Click the page to pin a note": "انقر على الصفحة لتثبيت ملاحظة", "Drag to move around the page": "اسحب للتنقل في الصفحة", "Drag over text to cover it with white": "اسحب فوق النص لتغطيته بالأبيض", "Choose image": "اختر صورة", "Click or drag on a page to place it": "انقر أو اسحب على الصفحة لوضعها", "Click again to change this colour": "انقر مرة أخرى لتغيير هذا اللون", "Colour": "اللون", "Click again to adjust": "انقر مرة أخرى للتعديل"});
 Object.assign(AR,{"Pages and contents": "الصفحات والفهرس", "Notes": "الملاحظات", "Reading options": "خيارات القراءة", "More": "المزيد", "Layout": "التخطيط", "Book": "كتاب", "Scroll": "تمرير", "White": "أبيض", "Warm": "دافئ", "Page direction": "اتجاه الصفحات", "Right to left": "من اليمين إلى اليسار", "Left to right": "من اليسار إلى اليمين", "Right to left for Arabic books.": "من اليمين إلى اليسار للكتب العربية.", "Zoom": "التكبير", "Light or dark theme": "مظهر فاتح أو داكن", "Settings": "الإعدادات", "Keyboard shortcuts (?)": "اختصارات لوحة المفاتيح (?)", "Add books (Ctrl+O)": "إضافة كتب (Ctrl+O)", "Bookmark this page": "ضع علامة على هذه الصفحة", "Remove bookmark": "أزل العلامة", "Full screen": "ملء الشاشة", "Hide toolbar": "إخفاء الشريط", "Export PDF with notes": "تصدير PDF مع الملاحظات", "Export pages only": "تصدير الصفحات فقط", "Save to Edited Books now": "احفظ في الكتب المعدّلة الآن", "Open Edited Books folder": "افتح مجلد الكتب المعدّلة", "Delete this page": "احذف هذه الصفحة", "Delete this page?": "حذف هذه الصفحة؟", "You can bring it back with Undo, or from the Pages list.": "يمكنك استرجاعها بالتراجع أو من قائمة الصفحات.", "Export notes file (.json)": "تصدير ملف الملاحظات (JSON)", "Import notes file…": "استيراد ملف ملاحظات…", "Shapes": "أشكال", "Shapes, cover and image": "أشكال وتغطية وصورة", "Your shelf is empty": "رفّك فارغ", "Add a PDF from your computer, or pick a book from Garden of Ilm and SOK Academy below.": "أضف ملف PDF من جهازك، أو اختر كتابًا من Garden of Ilm وأكاديمية SOK في الأسفل.", "Continue reading": "تابع القراءة", "Also on your shelf": "أيضًا على رفّك", "Your shelf": "رفّك", "New": "جديد", "Rename or remove": "إعادة تسمية أو إزالة", "Remove from shelf": "أزل من الرف", "Discover": "اكتشف", "Free books from Garden of Ilm and SOK Academy": "كتب مجانية من Garden of Ilm وأكاديمية SOK", "Search books": "ابحث في الكتب", "Drop PDFs anywhere to add them, or": "أفلت ملفات PDF في أي مكان لإضافتها، أو", "General": "عام", "Storage and updates": "التخزين والتحديثات", "Help and reset": "المساعدة وإعادة الضبط", "Where your books live": "أين تُحفظ كتبك", "Books, notes and progress are saved inside this app on this device. Nothing is uploaded.": "تُحفظ الكتب والملاحظات والتقدّم داخل التطبيق على هذا الجهاز. لا يُرفع شيء.", "The app around your books. Auto follows your computer.": "شكل التطبيق حول كتبك. التلقائي يتبع جهازك.", "Dark is easier on the eyes at night": "الداكن أريح للعين ليلًا", "In Book layout, page 1 sits alone like a real cover": "في تخطيط الكتاب تظهر الصفحة الأولى وحدها كغلاف حقيقي", "Scroll, single, book": "تمرير، صفحة واحدة، كتاب", "Dark pages on / off": "تشغيل / إيقاف الصفحات الداكنة", "In right to left books the arrow keys follow the book: → goes back, ← goes forward. Hold Shift while drawing for straight lines and squares.": "في الكتب العربية تتبع الأسهم اتجاه الكتاب: → للخلف و← للأمام. اضغط Shift أثناء الرسم لخطوط مستقيمة ومربعات.", "Shown on your notes": "يظهر على ملاحظاتك", "Click to place": "انقر لوضعها", "Edit and annotate": "تحرير وتعليق", "Back to library": "العودة إلى المكتبة"});
 Object.assign(AR,{'Keep in Dock?':'إبقاء في Dock؟','Control-click the Maktabati icon in the Dock, then choose':'انقر مع الضغط على Control فوق أيقونة مكتبتي في Dock، ثم اختر','Options \u203a Keep in Dock':'خيارات \u203a الإبقاء في Dock','Mac app':'تطبيق ماك','The same Maktabati as a Mac app, with one-click Add in Discover':'مكتبتي نفسه كتطبيق لماك، مع الإضافة بنقرة واحدة في «اكتشف»'});
-Object.assign(AR,{"Back up your library":"نسخة احتياطية لمكتبتك","Clearing this browser’s data removes your books. One backup file keeps every book, note and folder safe.":"مسح بيانات هذا المتصفح يحذف كتبك. ملف نسخة احتياطية واحد يحفظ كل كتاب وملاحظة ومجلد.","One file with every book, note and folder, to keep safe or move to another computer.":"ملف واحد يضم كل كتاب وملاحظة ومجلد، لتحفظه أو تنقله إلى جهاز آخر.","Back up":"نسخ احتياطي","Beta":"تجريبي","No backup yet":"لا توجد نسخة احتياطية بعد","Your library could not be read on this device":"تعذّرت قراءة مكتبتك على هذا الجهاز","Your shelf is empty. Add books first.":"رفّك فارغ. أضف كتبًا أولًا.","That is not a Maktabati backup file":"هذا ليس ملف نسخة احتياطية من مكتبتي","This backup was made by a newer Maktabati. Update the app, then try again.":"صُنعت هذه النسخة بإصدار أحدث من مكتبتي. حدّث التطبيق ثم حاول مجددًا.","This backup has no books in it":"لا تحتوي هذه النسخة على كتب","This device cannot store books here":"لا يمكن حفظ الكتب على هذا الجهاز","This backup was made on":"صُنعت هذه النسخة في","Books you already have keep whichever notes are newest. Nothing on this device is deleted.":"الكتب الموجودة لديك تحتفظ بالملاحظات الأحدث، ولا يُحذف شيء من هذا الجهاز.","Your device ran out of space. Some books were not restored.":"امتلأت مساحة جهازك، فلم تُستعد بعض الكتب.","Every book in this backup is already on your shelf. Newer notes were brought in.":"كل كتب هذه النسخة موجودة على رفّك، وأُضيفت الملاحظات الأحدث.","Tip: keep a copy of your library. Settings › Back up.":"نصيحة: احتفظ بنسخة من مكتبتك. الإعدادات › نسخ احتياطي."});
+Object.assign(AR,{"Back up your library":"نسخة احتياطية لمكتبتك","Clearing this browser’s data removes your books. One backup file keeps every book, note and folder safe.":"مسح بيانات هذا المتصفح يحذف كتبك. ملف نسخة احتياطية واحد يحفظ كل كتاب وملاحظة ومجلد.","One file with every book, note and folder, to keep safe or move to another computer.":"ملف واحد يضم كل كتاب وملاحظة ومجلد، لتحفظه أو تنقله إلى جهاز آخر.","Back up":"نسخ احتياطي","Beta":"تجريبي","No backup yet":"لا توجد نسخة احتياطية بعد","Your library could not be read on this device":"تعذّرت قراءة مكتبتك على هذا الجهاز","Your shelf is empty. Add books first.":"رفّك فارغ. أضف كتبًا أولًا.","That is not a Maktabati backup file":"هذا ليس ملف نسخة احتياطية من مكتبتي","This backup was made by a newer Maktabati. Update the app, then try again.":"صُنعت هذه النسخة بإصدار أحدث من مكتبتي. حدّث التطبيق ثم حاول مجددًا.","This backup has no books in it":"لا تحتوي هذه النسخة على كتب","This device cannot store books here":"لا يمكن حفظ الكتب على هذا الجهاز","This backup was made on":"صُنعت هذه النسخة في","Notes from the backup are added to the ones already here. Nothing on this device is deleted.":"تُضاف ملاحظات النسخة إلى الملاحظات الموجودة، ولا يُحذف شيء من هذا الجهاز.","Your device ran out of space. Some books were not restored.":"امتلأت مساحة جهازك، فلم تُستعد بعض الكتب.","Every book in this backup is already on your shelf. Its notes were added to yours.":"كل كتب هذه النسخة موجودة على رفّك، وأُضيفت ملاحظاتها إلى ملاحظاتك.","This book was changed in another window. Close it here and open it again to continue.":"تغيّر هذا الكتاب في نافذة أخرى. أغلقه هنا ثم افتحه من جديد للمتابعة.","This device is out of space, so this book will not stay on your shelf. Free some space or remove a book.":"امتلأت مساحة هذا الجهاز، فلن يبقى هذا الكتاب على رفّك. أفرغ بعض المساحة أو أزل كتابًا.","This book could not be kept on your shelf.":"تعذّر حفظ هذا الكتاب على رفّك.","That page was deleted":"حُذفت هذه الصفحة","Tip: keep a copy of your library. Settings › Back up.":"نصيحة: احتفظ بنسخة من مكتبتك. الإعدادات › نسخ احتياطي."});
 Object.assign(AR,{'All books in your library, with their highlights, comments and bookmarks, and all settings will be removed from this app.':'ستُحذف من هذا التطبيق كل كتب مكتبتك مع تظليلاتها وتعليقاتها وعلاماتها، وكل الإعدادات.','. Ctrl+Z undoes it.':'. يمكنك التراجع بـ Ctrl+Z.','Me':'أنا','Unresolved':'غير المحلولة'});
 const ARW={book:['كتاب','كتابان','كتب'],page:['صفحة','صفحتان','صفحات'],note:['ملاحظة','ملاحظتان','ملاحظات'],benefit:['فائدة','فائدتان','فوائد'],match:['نتيجة','نتيجتان','نتائج']};
 const arN=(n,w)=>{n=+n;const[s,d,p]=ARW[w];return n===2?d:n>=3&&n<=10?n+' '+p:n+' '+s};
