@@ -39,6 +39,7 @@ jobs:
           cp ../update/app/index.html ../update/app/intro.mp3 .
           mkdir -p lib && cp ../update/app/lib/* lib/
           mkdir -p fonts && cp ../update/app/fonts/* fonts/
+          mkdir -p classic && cp ../update/app/classic/index.html classic/
           npm pkg set version="$V"
           npm install --no-audit --no-fund 2>&1 | tail -20 | tee ../out/npm.log
 

@@ -12,8 +12,12 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Maktabati">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<script>window.MK_WEB="1.12.90-beta.3"</script>
+<script>window.MK_WEB="1.13.0"</script>
 <title>Maktabati · مكتبتي</title>
+<script>/* Settings > Previous version opens the preserved 1.12.0 in classic/ and remembers the choice.
+   The path test stops a loop if anything ever serves this page at the classic address. */
+try{if(localStorage.getItem('folio.classic')==='true'&&!/\/classic\//.test(location.pathname)){window.MK_LEAVING=1;document.documentElement.style.visibility='hidden';location.replace('classic/index.html')}}catch(e){}
+</script>
 <style>/* fonts ship with the app (fonts/, SIL OFL), so the look holds offline */
 @font-face{font-family:'Amiri';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/amiri-arabic-400-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC,U+102E0-102FB,U+10E60-10E7E,U+10EC2-10EC4,U+10EFC-10EFF,U+1EE00-1EE03,U+1EE05-1EE1F,U+1EE21-1EE22,U+1EE24,U+1EE27,U+1EE29-1EE32,U+1EE34-1EE37,U+1EE39,U+1EE3B,U+1EE42,U+1EE47,U+1EE49,U+1EE4B,U+1EE4D-1EE4F,U+1EE51-1EE52,U+1EE54,U+1EE57,U+1EE59,U+1EE5B,U+1EE5D,U+1EE5F,U+1EE61-1EE62,U+1EE64,U+1EE67-1EE6A,U+1EE6C-1EE72,U+1EE74-1EE77,U+1EE79-1EE7C,U+1EE7E,U+1EE80-1EE89,U+1EE8B-1EE9B,U+1EEA1-1EEA3,U+1EEA5-1EEA9,U+1EEAB-1EEBB,U+1EEF0-1EEF1}
 @font-face{font-family:'Amiri';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/amiri-arabic-700-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC,U+102E0-102FB,U+10E60-10E7E,U+10EC2-10EC4,U+10EFC-10EFF,U+1EE00-1EE03,U+1EE05-1EE1F,U+1EE21-1EE22,U+1EE24,U+1EE27,U+1EE29-1EE32,U+1EE34-1EE37,U+1EE39,U+1EE3B,U+1EE42,U+1EE47,U+1EE49,U+1EE4B,U+1EE4D-1EE4F,U+1EE51-1EE52,U+1EE54,U+1EE57,U+1EE59,U+1EE5B,U+1EE5D,U+1EE5F,U+1EE61-1EE62,U+1EE64,U+1EE67-1EE6A,U+1EE6C-1EE72,U+1EE74-1EE77,U+1EE79-1EE7C,U+1EE7E,U+1EE80-1EE89,U+1EE8B-1EE9B,U+1EEA1-1EEA3,U+1EEA5-1EEA9,U+1EEAB-1EEBB,U+1EEF0-1EEF1}
@@ -1046,7 +1050,8 @@ html,body{background:#100f0d}
 <script src="lib/pdf.min.js"></script>
 <script src="lib/pdf-lib.min.js"></script>
 <script>
-{
+mk:{
+if(window.MK_LEAVING)break mk; /* on the way to the previous version: start nothing here */
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const MAC=/Mac/i.test(navigator.platform||''),MACPC=MAC&&!(navigator.maxTouchPoints>1);
 const kb=s=>MAC&&s?String(s).replace(/Ctrl \+ /g,'\u2318 + ').replace(/Ctrl ?[+ ] ?Shift ?[+ ] ?/g,'\u2318\u21e7').replace(/Ctrl ?\+ ?/g,'\u2318').replace(/Ctrl /g,'\u2318'):s;
@@ -2381,6 +2386,7 @@ async function showSettings(){
  <h4 class="sgh">Storage and updates</h4>
  ${window.folioDesktop&&window.folioDesktop.booksDir?`<div class="setrow"><label>Edited books folder<small class="notr" id="sBooksDir" style="word-break:break-all"></small></label><span style="display:flex;gap:6px"><button class="b" id="sBooksOpen">Open</button><button class="b" id="sBooksChange">Change</button></span></div>`:''}
  ${window.folioDesktop&&window.folioDesktop.checkUpdate?`<div class="setrow"><label>Updates<small class="notr" id="sVer"></small></label><button class="b" id="sUpd">Check for updates</button></div>`:''}
+ <div class="setrow"><label>Previous version<small>Prefer how Maktabati was before? Switch back to version 1.12 and its earlier design. Your books and notes stay the same, and you can return to 1.13 from its Settings at any time.</small></label><button class="b" id="sClassic">Switch to 1.12</button></div>
  <div class="setrow" id="webInstRow" hidden><label>Install as an app<small id="webInstHow">Its own window and icon, works offline</small></label><button class="b primary" id="webInstBtn">${ic('desktop')}<span>Install</span></button></div>
  <div class="setrow" id="webWinRow" hidden><label>${MACPC?'Mac app':'Windows app'}<small>${MACPC?'The same Maktabati as a Mac app, with one-click Add in Discover':'The same Maktabati as a Windows program, with one-click Add in Discover'}</small></label><a class="b" href="${MACPC?'https://github.com/oheroz/maktabati/releases/latest/download/Maktabati-Mac.dmg':'https://github.com/oheroz/maktabati/raw/main/Maktabati-Setup.exe'}" target="_blank" rel="noopener">${ic('download')}<span>Download</span></a></div>
  <div class="setrow" id="deskRow" hidden><label>Desktop app<small>Its own window, outside the browser</small></label><button class="b primary" id="deskBtn">${ic('desktop')}<span id="deskT">Install</span></button></div>
@@ -2398,6 +2404,8 @@ async function showSettings(){
  $('#sFlip').addEventListener('change',e=>{S.flip=e.target.checked;saveS()});
  $('#sMk').addEventListener('change',e=>{S.marks=e.target.checked;$('#sMarks').checked=S.marks;saveS();if(D){D.idxP=null;doSearch($('#sq').value)}});
  $('#sOnb').addEventListener('click',()=>{m._close();openOnb()});
+ $('#sClassic').addEventListener('click',async()=>{const ok=await dialog({title:'Switch to Maktabati 1.12?',body:'<p>Maktabati opens in version 1.12 with its earlier design, now and every time you start it. Your books, notes and bookmarks stay the same.</p><p>Library backup and the other new features are only in 1.13. To come back, open Settings in 1.12 and choose Switch to 1.13.</p>',buttons:[{label:'Cancel',val:null},{label:'Switch',val:true,primary:true}]});if(!ok)return;
+  showLoad('Switching…');try{if(D){commitEditor();await saveNow();await flushEdited()}}catch(e){}LS.set('classic',true);location.replace('classic/index.html')});
  {const lb=LS.get('lastBackup',0);$('#sBkWhen').textContent=lb?'Last backup: '+fmtTime(lb):'No backup yet';$('#sBackup').addEventListener('click',async()=>{m._close();await backupLibrary()});$('#sRestore').addEventListener('click',()=>{m._close();$('#bkIn').click()})}
  if($('#sUpd')){window.folioDesktop.version().then(v=>{$('#sVer').textContent='Maktabati v'+v});$('#sUpd').addEventListener('click',async()=>{const b=$('#sUpd');b.disabled=true;b.textContent='Checking…';const u=await window.folioDesktop.checkUpdate();b.disabled=false;b.textContent='Check for updates';if(u.state==='available'||u.state==='installer'){m._close();showUpdate({...u,manual:true})}else toast(u.state==='latest'?'You have the latest version':'Could not check for updates right now')})}
  $('#sReset').addEventListener('click',async()=>{m._close();const ok=await dialog({title:'Start fresh?',body:`<p><span>All books in your library, with their highlights, comments and bookmarks, and all settings will be removed from this app.</span> <span>${window.folioDesktop&&window.folioDesktop.booksDir?'Your Edited Books folder is kept.':'This cannot be undone.'}</span></p>`,buttons:[{label:'Cancel',val:null},{label:'Start fresh',val:true,danger:true}]});if(!ok)return;
@@ -2654,7 +2662,7 @@ Object.assign(AR,{"Back up your library":"نسخة احتياطية لمكتبت
 Object.assign(AR,{'All books in your library, with their highlights, comments and bookmarks, and all settings will be removed from this app.':'ستُحذف من هذا التطبيق كل كتب مكتبتك مع تظليلاتها وتعليقاتها وعلاماتها، وكل الإعدادات.','. Ctrl+Z undoes it.':'. يمكنك التراجع بـ Ctrl+Z.','Me':'أنا','Unresolved':'غير المحلولة'});
 const ARW={book:['كتاب','كتابان','كتب'],page:['صفحة','صفحتان','صفحات'],note:['ملاحظة','ملاحظتان','ملاحظات'],benefit:['فائدة','فائدتان','فوائد'],match:['نتيجة','نتيجتان','نتائج']};
 const arN=(n,w)=>{n=+n;const[s,d,p]=ARW[w];return n===2?d:n>=3&&n<=10?n+' '+p:n+' '+s};
-Object.assign(AR,{'Bookmark this page':'وضع علامة على الصفحة','Continue reading':'تابع القراءة','As-salāmu ʿalaykum':'السلام عليكم ورحمة الله'});
+Object.assign(AR,{'Previous version':'الإصدار السابق','Prefer how Maktabati was before? Switch back to version 1.12 and its earlier design. Your books and notes stay the same, and you can return to 1.13 from its Settings at any time.':'تفضّل مكتبتي كما كان؟ عُد إلى الإصدار 1.12 بتصميمه السابق. كتبك وملاحظاتك تبقى كما هي، ويمكنك الرجوع إلى 1.13 من إعداداته في أي وقت.','Switch to 1.12':'التبديل إلى 1.12','Switch to Maktabati 1.12?':'التبديل إلى مكتبتي 1.12؟','Maktabati opens in version 1.12 with its earlier design, now and every time you start it. Your books, notes and bookmarks stay the same.':'سيفتح مكتبتي بالإصدار 1.12 بتصميمه السابق، الآن وفي كل مرة تشغّله. كتبك وملاحظاتك وعلاماتك تبقى كما هي.','Library backup and the other new features are only in 1.13. To come back, open Settings in 1.12 and choose Switch to 1.13.':'النسخ الاحتياطي للمكتبة وباقي الميزات الجديدة موجودة في 1.13 فقط. للرجوع، افتح الإعدادات في 1.12 واختر التبديل إلى 1.13.','Switch':'تبديل','Switching…':'جارٍ التبديل…','Bookmark this page':'وضع علامة على الصفحة','Continue reading':'تابع القراءة','As-salāmu ʿalaykum':'السلام عليكم ورحمة الله'});
 const ARP=[
 [/^p\. (\d+)$/,'ص $1'],[/^\(made for “(.+)”\)$/,'(مُعدّ لكتاب «$1»)'],[/^Open (.+)$/,'فتح $1'],[/^500\+ matches$/,'أكثر من 500 نتيجة'],
 [/^Page (\d+) of (\d+)$/,'صفحة $1 من $2'],[/^Pages?: (.+) of (\d+)$/,(m,a,b)=>'الصفحات: '+a+' من '+b],[/^(\d+) pages · Not started$/,(m,n)=>arN(n,'page')+' · لم يبدأ'],

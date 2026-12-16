@@ -150,9 +150,13 @@ function create(){
   win.webContents.on('did-start-loading',()=>{rendererReady=false});
   const rollback=()=>{clearTimeout(health);const c=readCfg();if(c.contentVersion){c.badContent=c.contentVersion;delete c.contentVersion;writeCfg(c);if(win&&!win.isDestroyed())win.loadFile(path.join(__dirname,'index.html'))}};
   win.webContents.on('did-fail-load',(_e,code,_d,_u,isMain)=>{if(isMain&&code!==-3)rollback()});
-  win.webContents.on('did-finish-load',()=>{clearTimeout(health);if(activeContent().dir!==__dirname)health=setTimeout(rollback,30000)});
+  /* downloaded content that never says it started (folio:pending) within 30 s is rolled back; a page that already said so before its load event finished is fine */
+  win.webContents.on('did-finish-load',()=>{clearTimeout(health);if(!rendererReady&&activeContent().dir!==__dirname)health=setTimeout(rollback,30000)});
   win.webContents.setWindowOpenHandler(({url})=>{if(/^https?:/i.test(url))shell.openExternal(url);return{action:'deny'}});
-  win.webContents.on('will-navigate',(e,url)=>{e.preventDefault();if(/^https?:/i.test(url))shell.openExternal(url)});
+  win.webContents.on('will-navigate',(e,url)=>{
+    /* the app may move between its own pages (index.html and classic/, the previous version); nothing else loads in the window */
+    if(url.startsWith('file:')){try{const p=require('url').fileURLToPath(url),own=d=>{const r=path.relative(d,p);return !!r&&!r.startsWith('..')&&!path.isAbsolute(r)&&/\.html$/i.test(p)};if(own(activeContent().dir)||own(__dirname))return}catch(_){}}
+    e.preventDefault();if(/^https?:/i.test(url))shell.openExternal(url)});
   win.webContents.on('before-input-event',(e,i)=>{
     if(i.type!=='keyDown')return;
     if(i.key==='F11'){win.setFullScreen(!win.isFullScreen());e.preventDefault()}
