@@ -1,0 +1,28 @@
+  • electron-builder  version=26.18.0 os=25.6.0
+  • loaded configuration  file=package.json ("build" field)
+  • executing @electron/rebuild  electronVersion=38.8.6 arch=x64 buildFromSource=false workspaceRoot=/Users/runner/work/maktabati/maktabati/desktop projectDir=./ appDir=./
+  • installing native dependencies  arch=x64
+  • completed installing native dependencies
+  • packaging       platform=darwin arch=x64 electron=38.8.6 appOutDir=dist/mac-universal-x64-temp
+  • downloaded      label=electron progress=100%
+  • downloaded electron zip extracted successfully  output=/Users/runner/work/maktabati/maktabati/desktop/dist/mac-universal-x64-temp
+  • searching for node modules  pm=npm searchDir=/Users/runner/work/maktabati/maktabati/desktop
+  • no node modules found in collection, trying next search directory  pm=npm searchDir=/Users/runner/work/maktabati/maktabati/desktop
+  • searching for node modules  pm=traversal searchDir=/Users/runner/work/maktabati/maktabati/desktop
+  • using manual traversal of node_modules to build dependency tree
+  • no node modules found in collection, trying next search directory  pm=traversal searchDir=/Users/runner/work/maktabati/maktabati/desktop
+  • no node modules returned while searching directories  searchDirectories=[""]
+  • executing @electron/rebuild  electronVersion=38.8.6 arch=arm64 buildFromSource=false workspaceRoot=/Users/runner/work/maktabati/maktabati/desktop projectDir=./ appDir=./
+  • installing native dependencies  arch=arm64
+  • completed installing native dependencies
+  • packaging       platform=darwin arch=arm64 electron=38.8.6 appOutDir=dist/mac-universal-arm64-temp
+  • downloaded      label=electron progress=100%
+  • downloaded electron zip extracted successfully  output=/Users/runner/work/maktabati/maktabati/desktop/dist/mac-universal-arm64-temp
+  • searching for node modules  pm=npm searchDir=/Users/runner/work/maktabati/maktabati/desktop
+  • no node modules found in collection, trying next search directory  pm=npm searchDir=/Users/runner/work/maktabati/maktabati/desktop
+  • searching for node modules  pm=traversal searchDir=/Users/runner/work/maktabati/maktabati/desktop
+  • using manual traversal of node_modules to build dependency tree
+  • no node modules found in collection, trying next search directory  pm=traversal searchDir=/Users/runner/work/maktabati/maktabati/desktop
+  • no node modules returned while searching directories  searchDirectories=[""]
+  • packaging       platform=darwin arch=universal electron=38.8.6 appOutDir=dist/mac-universal
+  • skipped macOS code signing  reason=identity explicitly is set to null

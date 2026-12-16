@@ -1,0 +1,5 @@
+total 8
+drwxr-xr-x  4 runner  staff  204 Dec 16 17:29 .
+drwxrwxrwt  3 root    wheel   96 Dec 16 17:29 ..
+lrwxr-xr-x  1 runner  staff   13 Dec 16 17:29 Applications -> /Applications
+drwxr-xr-x  3 runner  staff  102 Dec 16 17:26 Maktabati.app
