@@ -212,6 +212,7 @@ kbd{font:11px Inter,sans-serif;padding:1px 5px;border-radius:4px;background:rgba
   <div class="tgrp dc"><button class="b sq dc" id="bThemeR" title="Dark theme" aria-label="Dark or light theme"><i data-ic="moon"></i></button><button class="b sq dc" id="bCom" title="Notes"><i data-ic="comment"></i><span class="badge" id="cbadge"></span></button>
   <button class="b dc aabtn" id="bAa" title="View: layout, page colour, background, zoom, theme" data-menu aria-label="View options"><i data-ic="sliders"></i><span class="aal">View</span></button></div>
   <div class="seg modes dc" role="group" aria-label="Mode"><button class="b" id="bRead" title="Read only: nothing on the page changes by accident"><i data-ic="book"></i><span>Read</span></button><button class="b" id="bEdit" title="Edit: write, highlight and draw"><i data-ic="pen"></i><span>Edit</span></button></div>
+  <button class="b sq dc" id="bSetR" title="Settings" aria-label="Settings"><i data-ic="gear"></i></button>
   <button class="b sq dc" id="bMore" title="More" data-menu aria-label="More"><i data-ic="dots"></i></button>
   <button class="b lo" id="bInstall" hidden title="Install Maktabati as an app on this device"><i data-ic="desktop"></i><span>Install app</span></button>
   <button class="b primary lo" id="bOpen" title="Add books (Ctrl+O)"><i data-ic="plus"></i><span>Add books</span></button>
@@ -398,6 +399,14 @@ svg.ann{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointe
 #zbar button{display:grid;place-items:center;height:30px;min-width:30px;padding:0 6px;border-radius:999px;color:inherit;font-size:12.5px;font-variant-numeric:tabular-nums}
 #zbar button:hover{background:rgba(255,255,255,.1)}#zbar .ic{width:15px;height:15px}
 #zbP{min-width:52px!important;font-weight:600}
+/* a tab on the sidebar's edge hides and shows it */
+#sideTab{position:absolute;top:50%;inset-inline-start:0;z-index:7;width:16px;height:64px;margin-top:-32px;display:grid;place-items:center;padding:0;color:var(--mute);background:var(--panel);border:1px solid var(--gline,var(--line));border-inline-start:0;border-radius:0 10px 10px 0;box-shadow:var(--sh1,0 2px 6px rgba(0,0,0,.25));opacity:.75;transition:opacity .2s,color .2s,width .15s}
+#sideTab:hover{opacity:1;color:var(--ink);width:20px}#sideTab .ic{width:14px;height:14px}
+#app[dir=rtl] #sideTab{border-radius:10px 0 0 10px}#app[dir=rtl] #sideTab .ic{transform:scaleX(-1)}
+#app.side #sideTab .ic{transform:scaleX(-1)}#app[dir=rtl].side #sideTab .ic{transform:none}
+#navL{left:30px}#navR{right:30px}
+@media(min-width:761px){#bSide{display:none!important}}
+@media(max-width:760px){#sideTab{display:none!important}}
 #viewer.idle #zbar{opacity:.3}#viewer.idle #zbar:hover{opacity:1}
 @media(max-width:640px){#zbar{right:10px;bottom:10px}#zbar button{height:28px;min-width:28px}}
 @media(max-width:700px){.hint2{display:none}#stage{padding:16px 10px 64px}.nav{width:38px;height:38px}#navL{left:6px}#navR{right:6px}}
@@ -407,6 +416,7 @@ svg.ann{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointe
  <div id="scroller" tabindex="-1"><div id="column" hidden></div><div id="stage" hidden><div id="spread"><div class="slot" id="slotL"></div><div class="slot" id="slotR"></div></div></div></div>
  <button class="nav dc" id="navL" aria-label="Previous page"><i data-ic="chl"></i></button>
  <button class="nav dc" id="navR" aria-label="Next page"><i data-ic="chr"></i></button>
+ <button id="sideTab" class="dc" title="Show pages" aria-label="Show or hide the pages sidebar"><i data-ic="chr"></i></button>
  <div id="zbar" class="dc"><button id="zbO" title="Zoom out (-)" aria-label="Zoom out"><i data-ic="zout"></i></button><button id="zbP" class="notr" title="Zoom options">100%</button><button id="zbI" title="Zoom in (+)" aria-label="Zoom in"><i data-ic="zin"></i></button></div>
  <div id="pill" class="dc"><span id="pillPg"></span><button id="pillTb"><i data-ic="eye"></i><span id="pillTbT">Hide Toolbar</span><kbd>H</kbd></button><span class="mute hint2">Arrow keys flip pages</span></div>
 
@@ -981,7 +991,7 @@ html,body{background:#100f0d}
 #savedT{display:none}.saved.off #savedT,.saved.saving #savedT{display:inline}
 .saved{padding:0 4px!important}
 #tb .tseg:not(.tdir){padding:2px;border-radius:12px;background:color-mix(in srgb,var(--ink) 4.5%,transparent);border:1px solid var(--gline);box-shadow:none}
-@media(max-width:640px){#bMark,#bCap,#bThemeR,.aal{display:none!important}#tb .tbc{justify-content:space-between}#tb .libbtn{flex:1;max-width:none}#tb .tbr{grid-column:2}}
+@media(max-width:640px){#bMark,#bCap,#bThemeR,#bSetR,.aal{display:none!important}#tb .tbc{justify-content:space-between}#tb .libbtn{flex:1;max-width:none}#tb .tbr{grid-column:2}}
 #tb.c6 .tbr{grid-column:2}
 #tb.c6 .tbc{justify-content:space-between}#tb.c6 .libbtn{flex:1;max-width:none}
 
@@ -1149,7 +1159,7 @@ document.addEventListener('pointerdown',e=>{if(!e.target.closest('#menu')&&!e.ta
 let UIZ=1;
 function applyUIZ(){const w=innerWidth;const v=S.uiz==null||S.uiz==='auto'?(w>=2400?1.35:w>=1900?1.2:1):+S.uiz;UIZ=v;app.style.setProperty('--uiz',v);app.classList.toggle('tlabels',w/v>=760)}
 addEventListener('resize',applyUIZ);
-function applyTheme(){let t=S.theme;if(t==='auto'){const dt=document.documentElement.dataset.theme;t=dt||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}app.classList.toggle('light',t==='light');for(const id of['bTheme','bThemeR']){const tb=document.getElementById(id);if(tb){tb.innerHTML=ic(t==='light'?'moon':'sun');tb.title=t==='light'?'Dark theme':'Light theme'}}app.dataset.tone=S.tone;app.dataset.bg=S.bg||'auto';document.querySelectorAll('button[data-bg]').forEach(b=>b.classList.toggle('on',b.dataset.bg===(S.bg||'auto')));$$('[data-tone]').forEach(b=>b.classList.toggle('on',b.dataset.tone===S.tone));$$('[data-th]').forEach(b=>b.classList.toggle('on',b.dataset.th===(S.theme||'auto')));if(typeof D!=='undefined'&&D)queueRefresh(0)}
+function applyTheme(){let t=S.theme;if(t==='auto'){const dt=document.documentElement.dataset.theme;t=dt||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}app.classList.toggle('light',t==='light');try{const fd=window.folioDesktop;if(fd&&fd.setTheme)fd.setTheme(S.theme==='dark'||S.theme==='light'?S.theme:'system')}catch(_){}for(const id of['bTheme','bThemeR']){const tb=document.getElementById(id);if(tb){tb.innerHTML=ic(t==='light'?'moon':'sun');tb.title=t==='light'?'Dark theme':'Light theme'}}app.dataset.tone=S.tone;app.dataset.bg=S.bg||'auto';document.querySelectorAll('button[data-bg]').forEach(b=>b.classList.toggle('on',b.dataset.bg===(S.bg||'auto')));$$('[data-tone]').forEach(b=>b.classList.toggle('on',b.dataset.tone===S.tone));$$('[data-th]').forEach(b=>b.classList.toggle('on',b.dataset.th===(S.theme||'auto')));if(typeof D!=='undefined'&&D)queueRefresh(0)}
 new MutationObserver(applyTheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 matchMedia('(prefers-color-scheme: light)').addEventListener?.('change',applyTheme);
 
@@ -1449,7 +1459,7 @@ function setFit(f){if(!D)return;D.fit=f;layout();scheduleSave(true)}
 function toggleNight(){S.tone=S.tone==='night'?'normal':'night';saveS();applyTheme()}
 function toggleToolbar(){S.tb=!S.tb;saveS();app.classList.toggle('notb',!S.tb);updateUI();if(D&&D.fit)setTimeout(layout,0)}
 function toggleFS(){if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});else (app.requestFullscreen?app.requestFullscreen():Promise.reject()).catch(()=>toast('Full screen is not allowed in this view'))}
-function toggleSide(force){S.side=force??!S.side;saveS();app.classList.toggle('side',S.side);if(S.side)markThumbs()}
+function toggleSide(force){S.side=force??!S.side;saveS();app.classList.toggle('side',S.side);{const t=document.getElementById('sideTab');if(t)t.title=S.side?'Hide pages':'Show pages'}if(S.side)markThumbs()}
 /* the reader bar drops labels step by step until it fits, whatever the window, language or zoom */
 let fitKey='';
 const ovf=e=>{const k=[...e.children].filter(c=>c.offsetWidth);const g=parseFloat(getComputedStyle(e).columnGap)||0;return k.reduce((s,c)=>s+c.offsetWidth,0)+g*Math.max(0,k.length-1)>e.clientWidth+1};
@@ -2435,7 +2445,7 @@ async function showSettings(){
 }
 
 /* ---------- toolbar wiring ---------- */
-$('#bSide').addEventListener('click',()=>toggleSide());
+$('#bSide').addEventListener('click',()=>toggleSide());$('#sideTab').addEventListener('click',()=>toggleSide());
 $('#bClose').addEventListener('click',goHome);
 $('#bLib').addEventListener('click',e=>libMenu(e.currentTarget));
 $('#bPrev').addEventListener('click',()=>prev());$('#bNext').addEventListener('click',()=>next());
@@ -2446,6 +2456,7 @@ $('#pgin').addEventListener('focus',e=>e.target.select());$('#pgin').addEventLis
 $$('[data-mode]').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mode)));
 $$('[data-dir]').forEach(b=>b.addEventListener('click',()=>setDir(b.dataset.dir)));
 $('#bTheme').addEventListener('click',()=>{S.theme=app.classList.contains('light')?'dark':'light';saveS();applyTheme()});
+$('#bSetR').addEventListener('click',()=>showSettings());
 $('#bThemeR').addEventListener('click',()=>{S.theme=app.classList.contains('light')?'dark':'light';saveS();applyTheme()});
 document.querySelectorAll('button[data-bg]').forEach(b=>b.addEventListener('click',()=>{S.bg=b.dataset.bg;saveS();applyTheme()}));
 $('#bZo').addEventListener('click',()=>zoomStep(-1));$('#bZi').addEventListener('click',()=>zoomStep(1));
@@ -2645,7 +2656,7 @@ const AR={
 'Next / previous page':'الصفحة التالية / السابقة','First / last page':'الصفحة الأولى / الأخيرة','Continuous, single, book':'تمرير، صفحة واحدة، كتاب','Zoom in / out / fit':'تكبير / تصغير / ملاءمة','Ctrl + scroll':'Ctrl + التمرير','Zoom':'تكبير','Night mode':'الوضع الليلي','Full screen':'ملء الشاشة','Hide or show toolbar':'إخفاء أو إظهار الشريط','Bookmark page':'وضع علامة','Search':'بحث','Switch book':'تبديل الكتاب',
 'Select text / cancel':'تحديد النص / إلغاء','Select and move':'تحديد ونقل','Highlight area':'تظليل منطقة','Text box':'مربع نص','Rectangle / ellipse':'مستطيل / بيضاوي','Arrow / line':'سهم / خط','Delete selected':'حذف المحدد','Undo / redo':'تراجع / إعادة','Export PDF':'تصدير PDF',
 'In right to left books the arrow keys follow the book: → goes back, ← goes forward. Hold Shift while drawing for straight lines and squares.':'في الكتب العربية تتبع الأسهم اتجاه الكتاب: → للخلف و← للأمام. اضغط Shift أثناء الرسم لخطوط مستقيمة ومربعات.',
-'Theme':'المظهر','View':'العرض','View: layout, page colour, background, zoom, theme':'العرض: التخطيط، لون الصفحة، الخلفية، التكبير، المظهر','View options':'خيارات العرض','Background':'الخلفية','Black':'أسود','Dim':'خافت','The space around the page, whatever the page colour. Auto follows the theme.':'المساحة حول الصفحة، أيًّا كان لون الصفحة. التلقائي يتبع المظهر.','Dark or light theme':'المظهر الداكن أو الفاتح','Auto follows your computer':'التلقائي يتبع جهازك','Auto':'تلقائي','Dark':'داكن','Light':'فاتح','Page colour':'لون الصفحة','White, warm paper, or dark for night':'أبيض أو دافئ كالورق أو داكن لليل','White':'أبيض','Warm':'دافئ',
+'Theme':'المظهر','Show pages':'إظهار الصفحات','Hide pages':'إخفاء الصفحات','Show or hide the pages sidebar':'إظهار أو إخفاء شريط الصفحات','View':'العرض','View: layout, page colour, background, zoom, theme':'العرض: التخطيط، لون الصفحة، الخلفية، التكبير، المظهر','View options':'خيارات العرض','Background':'الخلفية','Black':'أسود','Dim':'خافت','The space around the page, whatever the page colour. Auto follows the theme.':'المساحة حول الصفحة، أيًّا كان لون الصفحة. التلقائي يتبع المظهر.','Dark or light theme':'المظهر الداكن أو الفاتح','Auto follows your computer':'التلقائي يتبع جهازك','Auto':'تلقائي','Dark':'داكن','Light':'فاتح','Page colour':'لون الصفحة','White, warm paper, or dark for night':'أبيض أو دافئ كالورق أو داكن لليل','White':'أبيض','Warm':'دافئ',
 'Your name':'اسمك','Shown on comments':'يظهر على تعليقاتك','Shown on your notes':'يظهر على ملاحظاتك','Cover page on its own':'صفحة الغلاف منفردة','Book flip starts with page 1 alone':'يبدأ وضع الكتاب بالصفحة الأولى وحدها','Page-turn animation':'حركة قلب الصفحة',
 'Ignore Arabic marks in search':'تجاهل الحركات عند البحث','Harakat, tatweel and alef forms':'الحركات والتطويل وأشكال الألف','Welcome and setup':'الترحيب والإعداد','Replay the intro and pick your look again':'أعد المقدمة واختر مظهرك من جديد','Replay':'إعادة',
 'Desktop app':'تطبيق سطح المكتب','Its own window, outside the browser':'نافذة مستقلة خارج المتصفح','Install':'تثبيت',"This file's saved data":'بيانات هذا الكتاب المحفوظة','Annotations, comments, bookmarks, position':'التعليقات والملاحظات والعلامات وموضع القراءة','Clear':'مسح',
@@ -2751,7 +2762,7 @@ let persistAsked=false;
 function askPersist(){if(persistAsked||!window.MK_WEB||!navigator.storage||!navigator.storage.persist)return;persistAsked=true;navigator.storage.persisted().then(p=>p||navigator.storage.persist()).catch(()=>{})}
 /* ---------- start ---------- */
 applyTheme();
-app.classList.toggle('side',S.side);app.classList.toggle('notb',!S.tb);app.classList.toggle('edit',S.edit);$('#bEdit').classList.toggle('on',S.edit);
+app.classList.toggle('side',S.side);$('#sideTab').title=S.side?'Hide pages':'Show pages';app.classList.toggle('notb',!S.tb);app.classList.toggle('edit',S.edit);$('#bEdit').classList.toggle('on',S.edit);
 updateEditBar();updateUndo();
 const FD=window.folioDesktop;
 const openPassed=f=>{try{const u=f.data instanceof Uint8Array?f.data:new Uint8Array(f.data);openBytes(u.buffer.slice(u.byteOffset,u.byteOffset+u.byteLength),f.name)}catch(e){toast('Could not open that file')}};

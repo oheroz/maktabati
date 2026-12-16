@@ -1,1 +1,1 @@
-{"version": "1.13.5", "notes": "The reading options button is now called View, with a clear icon: layout, page colour, background, zoom and theme are all in there."}
+{"version": "1.13.6", "notes": "Settings cog in the reader toolbar, one click away. A small tab on the edge of the pages sidebar hides and shows it. The window's title bar now follows the app's dark or light theme in the newest desktop download."}

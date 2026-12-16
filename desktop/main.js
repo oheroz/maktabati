@@ -1,4 +1,4 @@
-const {app,BrowserWindow,shell,Menu,ipcMain,net,dialog,session}=require('electron');
+const {app,BrowserWindow,shell,Menu,ipcMain,net,dialog,session,nativeTheme}=require('electron');
 const path=require('path'),fs=require('fs'),os=require('os'),{execFile,execFileSync,spawn}=require('child_process');
 app.setName('Maktabati');
 process.on('uncaughtException',e=>{try{fs.appendFileSync(path.join(app.getPath('userData'),'errors.log'),new Date().toISOString()+' '+(e&&e.stack||e)+'\n')}catch(_){}});
@@ -52,6 +52,8 @@ function setRegBooksDir(p){if(process.platform!=='win32')return;execFile('reg',[
 function booksDir(){const c=readCfg();return c.booksDir||regBooksDir()||path.join(app.getPath('desktop'),DIRNAME)}
 const safeName=n=>String(n||'Book').replace(/[\\/:*?"<>|\x00-\x1f]+/g,' ').replace(/\s+/g,' ').trim().slice(0,150)||'Book';
 ipcMain.handle('folio:booksDir',()=>booksDir());
+/* the window's own title bar follows the app's theme, not only the computer's */
+ipcMain.on('folio:theme',(_e,t)=>{nativeTheme.themeSource=t==='dark'||t==='light'?t:'system'});
 ipcMain.handle('folio:saveEdited',async(_e,name,bytes)=>{
   const dir=booksDir();fs.mkdirSync(dir,{recursive:true});
   const file=path.join(dir,safeName(name)+'.pdf'),tmp=file+'.tmp';

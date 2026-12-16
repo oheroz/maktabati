@@ -1,6 +1,7 @@
 const {contextBridge,ipcRenderer}=require('electron');
 contextBridge.exposeInMainWorld('folioDesktop',{
   pending:()=>ipcRenderer.invoke('folio:pending'),
+  setTheme:t=>ipcRenderer.send('folio:theme',t),
   onOpenFile:cb=>ipcRenderer.on('folio:open',(_e,f)=>cb(f)),
   download:id=>ipcRenderer.invoke('folio:download',id),
   saveEdited:(name,bytes)=>ipcRenderer.invoke('folio:saveEdited',name,bytes),
