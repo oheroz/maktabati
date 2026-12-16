@@ -209,7 +209,7 @@ kbd{font:11px Inter,sans-serif;padding:1px 5px;border-radius:4px;background:rgba
  <div class="tbr">
   <button class="b sq dc ed" id="bUndo" title="Undo (Ctrl+Z)"><i data-ic="undo"></i></button>
   <button class="b sq dc ed" id="bRedo" title="Redo (Ctrl+Shift+Z)"><i data-ic="redo"></i></button>
-  <div class="tgrp dc"><button class="b sq dc" id="bCom" title="Notes"><i data-ic="comment"></i><span class="badge" id="cbadge"></span></button>
+  <div class="tgrp dc"><button class="b sq dc" id="bThemeR" title="Dark theme" aria-label="Dark or light theme"><i data-ic="moon"></i></button><button class="b sq dc" id="bCom" title="Notes"><i data-ic="comment"></i><span class="badge" id="cbadge"></span></button>
   <button class="b dc aabtn" id="bAa" title="Reading options" data-menu aria-label="Reading options">Aa</button></div>
   <div class="seg modes dc" role="group" aria-label="Mode"><button class="b" id="bRead" title="Read only: nothing on the page changes by accident"><i data-ic="book"></i><span>Read</span></button><button class="b" id="bEdit" title="Edit: write, highlight and draw"><i data-ic="pen"></i><span>Edit</span></button></div>
   <button class="b sq dc" id="bMore" title="More" data-menu aria-label="More"><i data-ic="dots"></i></button>
@@ -225,6 +225,7 @@ kbd{font:11px Inter,sans-serif;padding:1px 5px;border-radius:4px;background:rgba
 <div id="aa" class="pop" hidden>
  <div class="pr"><label>Layout</label><div class="seg"><button class="b" data-mode="continuous"><i data-ic="rows"></i>Continuous</button><button class="b" data-mode="single"><i data-ic="page"></i>Single</button><button class="b" data-mode="book"><i data-ic="book"></i>Book flip</button></div></div>
  <div class="pr"><label>Page colour</label><div class="seg"><button class="b" data-tone="normal"><span class="tdot" style="background:#fff"></span>White</button><button class="b" data-tone="sepia"><span class="tdot" style="background:#f3ead6"></span>Warm</button><button class="b" data-tone="night"><span class="tdot" style="background:#121212"></span>Dark</button></div></div>
+ <div class="pr"><label>Background</label><div class="seg"><button class="b" data-bg="auto">Auto</button><button class="b" data-bg="black"><span class="tdot" style="background:#000"></span>Black</button><button class="b" data-bg="dim"><span class="tdot" style="background:#1b1814"></span>Dim</button><button class="b" data-bg="light"><span class="tdot" style="background:#e4dccb"></span>Light</button></div><small>The space around the page, whatever the page colour. Auto follows the theme.</small></div>
  <div class="pr"><label>Page direction</label><div class="seg notr"><button class="b" data-dir="ltr">EN<i data-ic="chr"></i></button><button class="b" data-dir="rtl"><i data-ic="chl"></i><span class="arl">عربي</span></button></div><small>Arabic books go right to left, English books left to right.</small></div>
  <div class="pr"><label>Zoom</label><div class="zrow"><div class="zoom"><button class="b sq" id="bZo" title="Zoom out (-)"><i data-ic="zout"></i></button><span id="zpct">100%</span><button class="b sq" id="bZi" title="Zoom in (+)"><i data-ic="zin"></i></button></div><div class="seg"><button class="b" data-fit="page">Fit page</button><button class="b" data-fit="width">Fit width</button></div></div></div>
  <div class="pr"><label>Theme</label><div class="seg"><button class="b" data-th="dark">Dark</button><button class="b" data-th="light">Light</button><button class="b" data-th="auto">Auto</button></div></div>
@@ -936,6 +937,10 @@ html,body{background:#100f0d}
 #viewer{background:radial-gradient(70% 60% at 50% 34%,rgba(212,175,99,.085),transparent 70%),radial-gradient(130% 90% at 50% 120%,rgba(0,0,0,.5),transparent 60%),linear-gradient(180deg,#14120f,#090807)}
 #app.light #viewer{background:radial-gradient(70% 60% at 50% 34%,rgba(255,240,205,.8),transparent 70%),linear-gradient(180deg,#ebe3d3,#d9cfbb)}
 #app[data-tone=night] #viewer{background:radial-gradient(60% 50% at 50% 40%,rgba(212,175,99,.045),transparent 70%),#050505}
+/* Background choice in Reading options: the space around the page, set apart from the page colour */
+#app[data-bg=black] #viewer{background:#000}
+#app[data-bg=dim] #viewer{background:radial-gradient(70% 60% at 50% 34%,rgba(212,175,99,.085),transparent 70%),radial-gradient(130% 90% at 50% 120%,rgba(0,0,0,.5),transparent 60%),linear-gradient(180deg,#14120f,#090807)}
+#app[data-bg=light] #viewer{background:radial-gradient(70% 60% at 50% 34%,rgba(255,240,205,.8),transparent 70%),linear-gradient(180deg,#ebe3d3,#d9cfbb)}
 .pg{box-shadow:0 1px 2px rgba(0,0,0,.22),0 8px 20px rgba(0,0,0,.22),0 28px 60px -10px rgba(0,0,0,.35)}
 #spread.two .pg{box-shadow:none}
 #spread{perspective-origin:50% 35%}
@@ -976,7 +981,7 @@ html,body{background:#100f0d}
 #savedT{display:none}.saved.off #savedT,.saved.saving #savedT{display:inline}
 .saved{padding:0 4px!important}
 #tb .tseg:not(.tdir){padding:2px;border-radius:12px;background:color-mix(in srgb,var(--ink) 4.5%,transparent);border:1px solid var(--gline);box-shadow:none}
-@media(max-width:640px){#bMark,#bCap{display:none!important}#tb .tbc{justify-content:space-between}#tb .libbtn{flex:1;max-width:none}#tb .tbr{grid-column:2}}
+@media(max-width:640px){#bMark,#bCap,#bThemeR{display:none!important}#tb .tbc{justify-content:space-between}#tb .libbtn{flex:1;max-width:none}#tb .tbr{grid-column:2}}
 #tb.c6 .tbr{grid-column:2}
 #tb.c6 .tbc{justify-content:space-between}#tb.c6 .libbtn{flex:1;max-width:none}
 
@@ -1143,7 +1148,7 @@ document.addEventListener('pointerdown',e=>{if(!e.target.closest('#menu')&&!e.ta
 let UIZ=1;
 function applyUIZ(){const w=innerWidth;const v=S.uiz==null||S.uiz==='auto'?(w>=2400?1.35:w>=1900?1.2:1):+S.uiz;UIZ=v;app.style.setProperty('--uiz',v);app.classList.toggle('tlabels',w/v>=760)}
 addEventListener('resize',applyUIZ);
-function applyTheme(){let t=S.theme;if(t==='auto'){const dt=document.documentElement.dataset.theme;t=dt||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}app.classList.toggle('light',t==='light');{const tb=document.getElementById('bTheme');if(tb){tb.innerHTML=ic(t==='light'?'moon':'sun');tb.title=t==='light'?'Dark theme':'Light theme'}}app.dataset.tone=S.tone;$$('[data-tone]').forEach(b=>b.classList.toggle('on',b.dataset.tone===S.tone));$$('[data-th]').forEach(b=>b.classList.toggle('on',b.dataset.th===(S.theme||'auto')));if(typeof D!=='undefined'&&D)queueRefresh(0)}
+function applyTheme(){let t=S.theme;if(t==='auto'){const dt=document.documentElement.dataset.theme;t=dt||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}app.classList.toggle('light',t==='light');for(const id of['bTheme','bThemeR']){const tb=document.getElementById(id);if(tb){tb.innerHTML=ic(t==='light'?'moon':'sun');tb.title=t==='light'?'Dark theme':'Light theme'}}app.dataset.tone=S.tone;app.dataset.bg=S.bg||'auto';document.querySelectorAll('button[data-bg]').forEach(b=>b.classList.toggle('on',b.dataset.bg===(S.bg||'auto')));$$('[data-tone]').forEach(b=>b.classList.toggle('on',b.dataset.tone===S.tone));$$('[data-th]').forEach(b=>b.classList.toggle('on',b.dataset.th===(S.theme||'auto')));if(typeof D!=='undefined'&&D)queueRefresh(0)}
 new MutationObserver(applyTheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 matchMedia('(prefers-color-scheme: light)').addEventListener?.('change',applyTheme);
 
@@ -2440,6 +2445,8 @@ $('#pgin').addEventListener('focus',e=>e.target.select());$('#pgin').addEventLis
 $$('[data-mode]').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mode)));
 $$('[data-dir]').forEach(b=>b.addEventListener('click',()=>setDir(b.dataset.dir)));
 $('#bTheme').addEventListener('click',()=>{S.theme=app.classList.contains('light')?'dark':'light';saveS();applyTheme()});
+$('#bThemeR').addEventListener('click',()=>{S.theme=app.classList.contains('light')?'dark':'light';saveS();applyTheme()});
+document.querySelectorAll('button[data-bg]').forEach(b=>b.addEventListener('click',()=>{S.bg=b.dataset.bg;saveS();applyTheme()}));
 $('#bZo').addEventListener('click',()=>zoomStep(-1));$('#bZi').addEventListener('click',()=>zoomStep(1));
 $('#zbO').addEventListener('click',()=>zoomStep(-1));$('#zbI').addEventListener('click',()=>zoomStep(1));$('#zbP').addEventListener('click',e=>zoomMenu(e.currentTarget));
 $('#bEdit').addEventListener('click',()=>toggleEdit(true));$('#bRead').addEventListener('click',()=>toggleEdit(false));$('#bMark').addEventListener('click',toggleMark);$('#bCap').addEventListener('click',()=>{if(CAPM||CAP)closeCap();else setCap(true)});
@@ -2637,7 +2644,7 @@ const AR={
 'Next / previous page':'الصفحة التالية / السابقة','First / last page':'الصفحة الأولى / الأخيرة','Continuous, single, book':'تمرير، صفحة واحدة، كتاب','Zoom in / out / fit':'تكبير / تصغير / ملاءمة','Ctrl + scroll':'Ctrl + التمرير','Zoom':'تكبير','Night mode':'الوضع الليلي','Full screen':'ملء الشاشة','Hide or show toolbar':'إخفاء أو إظهار الشريط','Bookmark page':'وضع علامة','Search':'بحث','Switch book':'تبديل الكتاب',
 'Select text / cancel':'تحديد النص / إلغاء','Select and move':'تحديد ونقل','Highlight area':'تظليل منطقة','Text box':'مربع نص','Rectangle / ellipse':'مستطيل / بيضاوي','Arrow / line':'سهم / خط','Delete selected':'حذف المحدد','Undo / redo':'تراجع / إعادة','Export PDF':'تصدير PDF',
 'In right to left books the arrow keys follow the book: → goes back, ← goes forward. Hold Shift while drawing for straight lines and squares.':'في الكتب العربية تتبع الأسهم اتجاه الكتاب: → للخلف و← للأمام. اضغط Shift أثناء الرسم لخطوط مستقيمة ومربعات.',
-'Theme':'المظهر','Auto follows your computer':'التلقائي يتبع جهازك','Auto':'تلقائي','Dark':'داكن','Light':'فاتح','Page colour':'لون الصفحة','White, warm paper, or dark for night':'أبيض أو دافئ كالورق أو داكن لليل','White':'أبيض','Warm':'دافئ',
+'Theme':'المظهر','Background':'الخلفية','Black':'أسود','Dim':'خافت','The space around the page, whatever the page colour. Auto follows the theme.':'المساحة حول الصفحة، أيًّا كان لون الصفحة. التلقائي يتبع المظهر.','Dark or light theme':'المظهر الداكن أو الفاتح','Auto follows your computer':'التلقائي يتبع جهازك','Auto':'تلقائي','Dark':'داكن','Light':'فاتح','Page colour':'لون الصفحة','White, warm paper, or dark for night':'أبيض أو دافئ كالورق أو داكن لليل','White':'أبيض','Warm':'دافئ',
 'Your name':'اسمك','Shown on comments':'يظهر على تعليقاتك','Shown on your notes':'يظهر على ملاحظاتك','Cover page on its own':'صفحة الغلاف منفردة','Book flip starts with page 1 alone':'يبدأ وضع الكتاب بالصفحة الأولى وحدها','Page-turn animation':'حركة قلب الصفحة',
 'Ignore Arabic marks in search':'تجاهل الحركات عند البحث','Harakat, tatweel and alef forms':'الحركات والتطويل وأشكال الألف','Welcome and setup':'الترحيب والإعداد','Replay the intro and pick your look again':'أعد المقدمة واختر مظهرك من جديد','Replay':'إعادة',
 'Desktop app':'تطبيق سطح المكتب','Its own window, outside the browser':'نافذة مستقلة خارج المتصفح','Install':'تثبيت',"This file's saved data":'بيانات هذا الكتاب المحفوظة','Annotations, comments, bookmarks, position':'التعليقات والملاحظات والعلامات وموضع القراءة','Clear':'مسح',

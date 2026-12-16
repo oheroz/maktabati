@@ -1,11 +1,11 @@
 {
- "version": "1.13.3",
- "notes": "Zoom control with a percentage in the bottom corner of the reader: click it for 50% to 400%, Fit page or Fit width. Zooming with the mouse wheel is now much smoother, about 8% per notch, and the + and − buttons step 10% at a time.",
+ "version": "1.13.4",
+ "notes": "Night mode right in the reader: the moon button next to Notes switches between dark and light without leaving your book. New Background option in Reading options (Aa): Black, Dim or Light around the page, whatever the page colour, so you can read a white page on a black background.",
  "minShell": "1.7.1",
  "installer": "https://github.com/oheroz/maktabati/raw/main/Maktabati-Setup.exe",
  "installerMac": "https://github.com/oheroz/maktabati/releases/latest/download/Maktabati-Mac.dmg",
  "files": {
-  "index.html": "ba4c8106cd78d4580c0ad6f60906fc5f2678e7491c8d9593b17563dc6f2e763f",
+  "index.html": "ce1c2d2a988be2228e574ebf3a05fe30045743752b234bac38d85f3d555c4e38",
   "classic/index.html": "fb65c5990aacf675cac2775a04398f09018588f06362297735005b82265d2127",
   "intro.mp3": "1b5636b9316850f328a3a7af1ac0908697bed6fe68be12e69cd90a60c9dfe93d",
   "lib/pdf.min.js": "5b5799e6f8c680663207ac5b42ee14eed2a406fa7af48f50c154f0c0b1566946",

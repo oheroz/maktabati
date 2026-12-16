@@ -1,1 +1,1 @@
-{"version": "1.13.3", "notes": "Zoom control with a percentage in the bottom corner of the reader: click it for 50% to 400%, Fit page or Fit width. Zooming with the mouse wheel is now much smoother, about 8% per notch, and the + and − buttons step 10% at a time."}
+{"version": "1.13.4", "notes": "Night mode right in the reader: the moon button next to Notes switches between dark and light without leaving your book. New Background option in Reading options (Aa): Black, Dim or Light around the page, whatever the page colour, so you can read a white page on a black background."}
