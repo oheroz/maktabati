@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Assemble every Maktabati build from one source, so nothing is edited by hand twice.
 
-Source of truth:   update/app/  (index.html, intro.mp3, lib/)  and  update/manifest.json (version, notes)
+Source of truth:   update/app/  (index.html, intro.mp3, lib/, fonts/)  and  update/manifest.json (version, notes)
 Generated from it: docs/index.html  (web head inserted, window.MK_WEB set to the version)
-                   docs/lib/*, docs/intro.mp3 (copied)
+                   docs/lib/*, docs/fonts/*, docs/intro.mp3 (copied)
                    docs/sw.js       (cache name changes whenever any cached file changes)
                    docs/version.json
                    update/manifest.json "files" (sha256 of each file the desktop app downloads)
@@ -19,7 +19,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 APP = os.path.join(ROOT, 'update', 'app')
 DOCS = os.path.join(ROOT, 'docs')
 MANIFEST = os.path.join(ROOT, 'update', 'manifest.json')
-APP_FILES = ['index.html', 'intro.mp3', 'lib/pdf.min.js', 'lib/pdf.worker.min.js', 'lib/pdf-lib.min.js']
+APP_FILES = ['index.html', 'intro.mp3', 'lib/pdf.min.js', 'lib/pdf.worker.min.js', 'lib/pdf-lib.min.js'] + \
+    sorted('fonts/' + f for f in os.listdir(os.path.join(APP, 'fonts')) if f.endswith('.woff2'))
 VERSION_RE = re.compile(r'^\d+\.\d+\.\d+(-beta\.\d+)?$')
 
 WEB_HEAD = '''<meta name="description" content="Maktabati, a PDF reader for students of knowledge. Read, highlight, write notes and save benefits. Your books stay on your device.">

@@ -4,8 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Maktabati · مكتبتي</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Amiri:wght@400;700&family=Cormorant+Garamond:ital,wght@1,500&display=swap" rel="stylesheet">
+<style>/* fonts ship with the app (fonts/, SIL OFL), so the look holds offline */
+@font-face{font-family:'Amiri';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/amiri-arabic-400-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC,U+102E0-102FB,U+10E60-10E7E,U+10EC2-10EC4,U+10EFC-10EFF,U+1EE00-1EE03,U+1EE05-1EE1F,U+1EE21-1EE22,U+1EE24,U+1EE27,U+1EE29-1EE32,U+1EE34-1EE37,U+1EE39,U+1EE3B,U+1EE42,U+1EE47,U+1EE49,U+1EE4B,U+1EE4D-1EE4F,U+1EE51-1EE52,U+1EE54,U+1EE57,U+1EE59,U+1EE5B,U+1EE5D,U+1EE5F,U+1EE61-1EE62,U+1EE64,U+1EE67-1EE6A,U+1EE6C-1EE72,U+1EE74-1EE77,U+1EE79-1EE7C,U+1EE7E,U+1EE80-1EE89,U+1EE8B-1EE9B,U+1EEA1-1EEA3,U+1EEA5-1EEA9,U+1EEAB-1EEBB,U+1EEF0-1EEF1}
+@font-face{font-family:'Amiri';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/amiri-arabic-700-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC,U+102E0-102FB,U+10E60-10E7E,U+10EC2-10EC4,U+10EFC-10EFF,U+1EE00-1EE03,U+1EE05-1EE1F,U+1EE21-1EE22,U+1EE24,U+1EE27,U+1EE29-1EE32,U+1EE34-1EE37,U+1EE39,U+1EE3B,U+1EE42,U+1EE47,U+1EE49,U+1EE4B,U+1EE4D-1EE4F,U+1EE51-1EE52,U+1EE54,U+1EE57,U+1EE59,U+1EE5B,U+1EE5D,U+1EE5F,U+1EE61-1EE62,U+1EE64,U+1EE67-1EE6A,U+1EE6C-1EE72,U+1EE74-1EE77,U+1EE79-1EE7C,U+1EE7E,U+1EE80-1EE89,U+1EE8B-1EE9B,U+1EEA1-1EEA3,U+1EEA5-1EEA9,U+1EEAB-1EEBB,U+1EEF0-1EEF1}
+@font-face{font-family:'Amiri';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/amiri-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Amiri';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/amiri-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Amiri';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/amiri-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Amiri';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/amiri-latin-ext-700-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Cormorant Garamond';font-style:italic;font-weight:500;font-display:swap;src:url(fonts/cormorant-garamond-latin-500-italic.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Cormorant Garamond';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/cormorant-garamond-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Cormorant Garamond';font-style:italic;font-weight:500;font-display:swap;src:url(fonts/cormorant-garamond-latin-ext-500-italic.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Cormorant Garamond';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/cormorant-garamond-latin-ext-600-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'IBM Plex Sans Arabic';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC,U+102E0-102FB,U+10E60-10E7E,U+10EC2-10EC4,U+10EFC-10EFF,U+1EE00-1EE03,U+1EE05-1EE1F,U+1EE21-1EE22,U+1EE24,U+1EE27,U+1EE29-1EE32,U+1EE34-1EE37,U+1EE39,U+1EE3B,U+1EE42,U+1EE47,U+1EE49,U+1EE4B,U+1EE4D-1EE4F,U+1EE51-1EE52,U+1EE54,U+1EE57,U+1EE59,U+1EE5B,U+1EE5D,U+1EE5F,U+1EE61-1EE62,U+1EE64,U+1EE67-1EE6A,U+1EE6C-1EE72,U+1EE74-1EE77,U+1EE79-1EE7C,U+1EE7E,U+1EE80-1EE89,U+1EE8B-1EE9B,U+1EEA1-1EEA3,U+1EEA5-1EEA9,U+1EEAB-1EEBB,U+1EEF0-1EEF1}
+@font-face{font-family:'IBM Plex Sans Arabic';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/ibm-plex-sans-arabic-arabic-500-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC,U+102E0-102FB,U+10E60-10E7E,U+10EC2-10EC4,U+10EFC-10EFF,U+1EE00-1EE03,U+1EE05-1EE1F,U+1EE21-1EE22,U+1EE24,U+1EE27,U+1EE29-1EE32,U+1EE34-1EE37,U+1EE39,U+1EE3B,U+1EE42,U+1EE47,U+1EE49,U+1EE4B,U+1EE4D-1EE4F,U+1EE51-1EE52,U+1EE54,U+1EE57,U+1EE59,U+1EE5B,U+1EE5D,U+1EE5F,U+1EE61-1EE62,U+1EE64,U+1EE67-1EE6A,U+1EE6C-1EE72,U+1EE74-1EE77,U+1EE79-1EE7C,U+1EE7E,U+1EE80-1EE89,U+1EE8B-1EE9B,U+1EEA1-1EEA3,U+1EEA5-1EEA9,U+1EEAB-1EEBB,U+1EEF0-1EEF1}
+@font-face{font-family:'IBM Plex Sans Arabic';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC,U+102E0-102FB,U+10E60-10E7E,U+10EC2-10EC4,U+10EFC-10EFF,U+1EE00-1EE03,U+1EE05-1EE1F,U+1EE21-1EE22,U+1EE24,U+1EE27,U+1EE29-1EE32,U+1EE34-1EE37,U+1EE39,U+1EE3B,U+1EE42,U+1EE47,U+1EE49,U+1EE4B,U+1EE4D-1EE4F,U+1EE51-1EE52,U+1EE54,U+1EE57,U+1EE59,U+1EE5B,U+1EE5D,U+1EE5F,U+1EE61-1EE62,U+1EE64,U+1EE67-1EE6A,U+1EE6C-1EE72,U+1EE74-1EE77,U+1EE79-1EE7C,U+1EE7E,U+1EE80-1EE89,U+1EE8B-1EE9B,U+1EEA1-1EEA3,U+1EEA5-1EEA9,U+1EEAB-1EEBB,U+1EEF0-1EEF1}
+@font-face{font-family:'IBM Plex Sans Arabic';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/ibm-plex-sans-arabic-arabic-700-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC,U+102E0-102FB,U+10E60-10E7E,U+10EC2-10EC4,U+10EFC-10EFF,U+1EE00-1EE03,U+1EE05-1EE1F,U+1EE21-1EE22,U+1EE24,U+1EE27,U+1EE29-1EE32,U+1EE34-1EE37,U+1EE39,U+1EE3B,U+1EE42,U+1EE47,U+1EE49,U+1EE4B,U+1EE4D-1EE4F,U+1EE51-1EE52,U+1EE54,U+1EE57,U+1EE59,U+1EE5B,U+1EE5D,U+1EE5F,U+1EE61-1EE62,U+1EE64,U+1EE67-1EE6A,U+1EE6C-1EE72,U+1EE74-1EE77,U+1EE79-1EE7C,U+1EE7E,U+1EE80-1EE89,U+1EE8B-1EE9B,U+1EEA1-1EEA3,U+1EEA5-1EEA9,U+1EEAB-1EEBB,U+1EEF0-1EEF1}
+@font-face{font-family:'Inter';font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter-latin-ext-wght-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Inter';font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter-latin-wght-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+</style>
 <style>
 /* VOICE: a quiet reading room; the page is the star, chrome stays dark and low.
    IDEA: a bound book on a desk lamp-lit stage, with a reader's pencil kit beside it.
@@ -176,7 +192,7 @@ kbd{font:11px Inter,sans-serif;padding:1px 5px;border-radius:4px;background:rgba
 </style>
 <header id="tb">
  <div class="tbl">
-  <div class="brand lo"><svg class="mlogo" viewBox="0 0 80 80" aria-hidden="true"><rect x="2" y="2" width="76" height="76" rx="18" fill="#c9a45c"/><path d="M40 22c-8-5-17-6-25-4v40c8-2 17-1 25 4z" fill="#fff"/><path d="M40 22c8-5 17-6 25-4v40c-8-2-17-1-25 4z" fill="#f3ead6"/><path d="M46 44h15" stroke="#1c1608" stroke-width="5" stroke-linecap="round" opacity=".35"/></svg><b>Maktabati</b><span class="ar" lang="ar">مكتبتي</span><span class="betapill" id="betaPill" hidden>Beta</span></div>
+  <div class="brand lo"><svg class="mlogo" viewBox="0 0 80 80" aria-hidden="true"><defs><linearGradient id="mkGild" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2dc9e"/><stop offset=".5" stop-color="#d4af63"/><stop offset="1" stop-color="#a6802f"/></linearGradient></defs><rect x="2" y="2" width="76" height="76" rx="18" fill="url(#mkGild)"/><path d="M40 22c-8-5-17-6-25-4v40c8-2 17-1 25 4z" fill="#fff"/><path d="M40 22c8-5 17-6 25-4v40c-8-2-17-1-25 4z" fill="#f3ead6"/><path d="M46 44h15" stroke="#1c1608" stroke-width="5" stroke-linecap="round" opacity=".35"/></svg><b>Maktabati</b><span class="ar" lang="ar">مكتبتي</span><span class="betapill" id="betaPill" hidden>Beta</span></div>
   <button class="b sq dc" id="bClose" title="Library"><i data-ic="books"></i></button>
   <button class="b sq dc" id="bSide" title="Pages, contents and bookmarks"><i data-ic="sidebar"></i></button>
   <button class="b sq dc" id="bSearch" title="Search in this book (Ctrl+F)"><i data-ic="search"></i></button>
@@ -602,7 +618,7 @@ svg.ann{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointe
  </aside>
  <div class="hw">
   <div class="lhead">
-   <div class="lht"><h1 id="lTitle">Books</h1><span id="lCount" class="mute"></span></div>
+   <div class="lht"><p class="lgreet" id="lGreet" hidden></p><h1 id="lTitle">Books</h1><span id="lCount" class="mute"></span></div>
    <div class="lhc"><input class="fld" id="lSearch" type="search" placeholder="Search" autocomplete="off" aria-label="Search"><button class="b" id="lReview" hidden><i data-ic="shuffle"></i><span>Review</span></button><button class="b" id="lExport" hidden title="Save all benefits as a text file"><i data-ic="download"></i><span>Export</span></button><button class="b" id="lSort" data-menu title="Sort"><i data-ic="sortic"></i><span id="lSortT">Recent</span></button><div class="seg" id="lView"><button class="b sq" data-lv="grid" title="Grid" aria-label="Grid"><i data-ic="grid"></i></button><button class="b sq" data-lv="list" title="List" aria-label="List"><i data-ic="list"></i></button></div></div>
   </div>
   <div id="books"></div>
@@ -708,6 +724,240 @@ svg.ann{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointe
 @media(max-width:900px){#onb{grid-template-columns:1fr;align-content:start}.onb-poem{min-height:150px;order:-1;padding-top:64px}.ar-l{font-size:clamp(24px,6vw,34px)}.en-l{font-size:16px}}
 @media(max-width:600px){.onb-card{padding:24px 20px 20px}.onb-audio span{display:none}.onb-audio input{width:80px}}
 @media (prefers-reduced-motion:reduce){.ar-l,.en-l{-webkit-mask-image:none;mask-image:none}.onb-bg{animation:none}}
+</style>
+<style>
+/* ===== 1.13 redesign: "lamplit library" =====
+   Warm graphite and parchment surfaces, gilt gold, the onboarding's geometric pattern carried through the app,
+   books drawn as real 3D volumes on lit shelves, and Book Flip set as an open book on a desk under a lamp.
+   Rule for the reader: depth goes into the paper, the book block and the light, never into transforms on
+   #spread, .slot, .pg, .inner or .flipper (the flip and pointer maths rely on them being flat). */
+#app{--bg:#100f0d;--panel:#171511;--panel2:#1f1c17;--hov:#2a261f;--line:#2f2a22;--line2:rgba(212,175,99,.16);
+ --ink:#eee8dc;--mute:#9c9689;--acc:#d4af63;--acc2:#e8cc8e;--accink:#1a1306;--stage:#0b0a09;--ok:#4fc999;--danger:#ef5f74;
+ --gild:linear-gradient(180deg,#f2dc9e 0%,#d4af63 48%,#a6802f 100%);
+ --gildline:linear-gradient(90deg,transparent,#d4af63 22%,#f2dc9e 50%,#d4af63 78%,transparent);
+ --hi:inset 0 1px 0 rgba(255,240,210,.055);
+ --sh1:0 1px 2px rgba(0,0,0,.35),var(--hi);
+ --sh2:0 6px 16px -4px rgba(0,0,0,.5),0 1px 3px rgba(0,0,0,.3),var(--hi);
+ --sh3:0 18px 40px -10px rgba(0,0,0,.65),0 4px 12px rgba(0,0,0,.3),var(--hi);
+ --sh4:0 34px 90px -18px rgba(0,0,0,.75),0 10px 26px rgba(0,0,0,.35),0 0 0 1px var(--line2);
+ --glass:color-mix(in srgb,var(--panel) 80%,transparent);--gline:rgba(255,236,200,.08);
+ --r1:7px;--r2:10px;--r3:14px;--r4:20px;--ease:cubic-bezier(.2,.8,.2,1);
+ --glow:rgba(212,175,99,.13);--emer:rgba(32,98,72,.20);
+ --shelf1:#4a3521;--shelf2:#2a1d11;--shelfLip:rgba(255,222,165,.22);--bookSh:rgba(0,0,0,.6);
+ --edge1:#f3eee2;--edge2:#cdc4ae;--leather1:#21170f;--leather2:#34261a;
+ --display:"Cormorant Garamond",Amiri,"Iowan Old Style","Palatino Linotype",Georgia,serif;
+ --naskh:Amiri,"Traditional Arabic","Geeza Pro",serif;
+ --geo:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23d4af63' stroke-width='1.1'%3E%3Cpath d='M60 8l15 37 37 15-37 15-15 37-15-37L8 60l37-15z'/%3E%3Crect x='32' y='32' width='56' height='56' transform='rotate(45 60 60)'/%3E%3Crect x='32' y='32' width='56' height='56'/%3E%3C/g%3E%3C/svg%3E")}
+#app.light{--bg:#f6f1e6;--panel:#fffcf5;--panel2:#efe8d9;--hov:#e8dfcc;--line:#e1d6c0;--line2:rgba(138,106,31,.2);
+ --ink:#211c15;--mute:#6b6252;--acc:#c9a24f;--acc2:#7f6119;--accink:#1a1306;--stage:#e8e0cf;
+ --gild:linear-gradient(180deg,#ecd290 0%,#c9a24f 50%,#9c7a2e 100%);--hi:inset 0 1px 0 rgba(255,255,255,.75);
+ --sh1:0 1px 2px rgba(70,50,20,.10),var(--hi);--sh2:0 6px 16px -4px rgba(70,50,20,.16),0 1px 3px rgba(70,50,20,.08),var(--hi);
+ --sh3:0 18px 40px -10px rgba(70,50,20,.24),0 4px 12px rgba(70,50,20,.08);--sh4:0 34px 90px -18px rgba(70,50,20,.32),0 0 0 1px var(--line2);
+ --glass:color-mix(in srgb,var(--panel) 78%,transparent);--gline:rgba(90,60,20,.10);
+ --glow:rgba(201,162,79,.20);--emer:rgba(40,120,90,.10);
+ --shelf1:#c9a77a;--shelf2:#9c784c;--shelfLip:rgba(255,255,255,.65);--bookSh:rgba(70,45,15,.32)}
+#app[data-tone=night]{--edge1:#2c2b28;--edge2:#181715}
+html,body{background:#100f0d}
+
+/* --- global craft --- */
+::selection{background:color-mix(in srgb,var(--acc) 38%,transparent)}
+.textLayer ::selection{background:rgba(70,110,255,.33)}
+#app *{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--mute) 38%,transparent) transparent}
+#app ::-webkit-scrollbar{width:10px;height:10px}
+#app ::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--mute) 32%,transparent);border:3px solid transparent;border-radius:9px;background-clip:padding-box}
+#app ::-webkit-scrollbar-thumb:hover{background-color:color-mix(in srgb,var(--mute) 55%,transparent)}
+#app ::-webkit-scrollbar-track{background:transparent}
+:is(.ln,.tile .rco,#menu button,.tdn,.tstar,.cbk,.stab):focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.b{border-radius:var(--r2);transition:background .14s,color .14s,box-shadow .14s,transform .1s}
+.b:not(:disabled):active{transform:translateY(1px)}
+.primary,#app.edit .modes #bEdit.on{background:var(--gild);color:var(--accink);text-shadow:0 1px 0 rgba(255,240,200,.35);box-shadow:inset 0 1px 0 rgba(255,246,220,.6),inset 0 -1px 0 rgba(90,60,10,.35),0 3px 10px -3px rgba(168,128,47,.6)}
+.primary:hover{filter:brightness(1.06) saturate(1.05);box-shadow:inset 0 1px 0 rgba(255,246,220,.65),inset 0 -1px 0 rgba(90,60,10,.35),0 8px 22px -6px rgba(212,175,99,.6)}
+.b.on{background:color-mix(in srgb,var(--acc) 15%,transparent);color:var(--acc2);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--acc) 26%,transparent)}
+.seg{border-radius:calc(var(--r2) + 2px);box-shadow:inset 0 1px 2px rgba(0,0,0,.22)}
+.seg .b.on,#app.light .seg .b.on{background:var(--panel);color:var(--ink);box-shadow:var(--sh1),0 0 0 1px var(--line)}
+#app.light .seg .b.on{background:#fff}
+.fld{border-radius:var(--r2);box-shadow:inset 0 1px 2px rgba(0,0,0,.16);transition:border-color .14s,box-shadow .14s}
+.fld:focus{outline:0;border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 22%,transparent)}
+.tog{background:var(--hov);box-shadow:inset 0 0 0 1px var(--line)}.tog:checked{background:var(--gild);box-shadow:none}
+.tog::after{box-shadow:0 1px 3px rgba(0,0,0,.35)}
+.betapill{border-color:color-mix(in srgb,var(--acc) 60%,transparent);background:color-mix(in srgb,var(--acc) 10%,transparent)}
+#app.light .betapill{color:var(--acc2)}
+
+/* --- top bar --- */
+#tb{background:linear-gradient(180deg,color-mix(in srgb,var(--panel) 94%,#fff 2%),var(--panel));border-bottom:1px solid var(--gline);box-shadow:var(--hi),0 10px 24px -16px rgba(0,0,0,.7);position:relative;z-index:5}
+.nodoc #tb{background:linear-gradient(180deg,color-mix(in srgb,var(--panel) 85%,transparent),color-mix(in srgb,var(--panel) 70%,transparent));backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2)}
+.brand b{font-family:var(--display);font-size:21px;font-weight:600;letter-spacing:.005em}
+.brand .ar{font-size:21px;background:var(--gild);-webkit-background-clip:text;background-clip:text;color:transparent;padding:4px 0}
+.mlogo{width:28px;height:28px;filter:drop-shadow(0 3px 6px rgba(0,0,0,.35))}
+.pgnav,.seg.modes{border:1px solid var(--gline);box-shadow:var(--hi),var(--sh1)}
+.libbtn{border-radius:var(--r2)}
+.sep{background:linear-gradient(transparent,var(--line),transparent)}
+#eb{background:linear-gradient(180deg,var(--panel),color-mix(in srgb,var(--panel) 96%,#000));border-bottom:1px solid var(--gline);box-shadow:0 10px 24px -18px rgba(0,0,0,.7);position:relative;z-index:4}
+#app.tlabels .tool.on,#eb .tool.on{background:color-mix(in srgb,var(--acc) 15%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--acc) 40%,transparent)}
+#app.tlabels .tool .tl{color:color-mix(in srgb,var(--ink) 62%,transparent)}
+
+/* --- menus, popovers, modals, toast --- */
+#menu,.pop,#selmenu{border-radius:var(--r3);border:1px solid var(--gline);box-shadow:var(--sh3);background:color-mix(in srgb,var(--panel) 90%,transparent);backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3)}
+#selmenu{color:var(--ink)}#selmenu .b:hover{background:var(--hov)}#selmenu .sw{border-color:var(--panel)}
+#menu button{border-radius:var(--r1)}
+#menu.open,.pop:not([hidden]),#selmenu.open{animation:mkPop .18s var(--ease)}
+@keyframes mkPop{from{opacity:0;translate:0 -5px}}
+#modal{background:rgba(8,6,3,.5);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+#modal.open{animation:mkFade .2s ease}#modal.open .mbox{animation:mkIn .3s var(--ease)}
+@keyframes mkFade{from{opacity:0}}@keyframes mkIn{from{opacity:0;transform:translateY(14px) scale(.975)}}
+.mbox{border-radius:var(--r4);border:1px solid var(--gline);box-shadow:var(--sh4);padding:24px 26px;background:linear-gradient(180deg,color-mix(in srgb,var(--panel) 96%,var(--acc) 4%),var(--panel) 120px)}
+.mbox h2{font-family:var(--display);font-size:28px;font-weight:600;letter-spacing:.005em;margin-bottom:14px}
+.mbox h2::after{content:"";display:block;width:56px;height:2px;margin-top:8px;border-radius:2px;background:var(--gild)}
+#app[dir=rtl] .mbox h2,#app[dir=rtl] .lht h1,#app[dir=rtl] .empty-hero h2{font-family:var(--naskh);font-weight:700}
+.setrow{border-bottom-color:var(--gline)}
+#toast{top:auto;bottom:30px;transform:translate(-50%,12px);z-index:90;border-radius:999px;padding:11px 20px;background:color-mix(in srgb,#17140f 88%,transparent);color:#f4efe4;border:1px solid rgba(212,175,99,.22);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 18px 40px -10px rgba(0,0,0,.6)}
+#toast.show{transform:translate(-50%,0)}
+.dropcover{background:color-mix(in srgb,var(--acc) 12%,rgba(8,6,3,.55));backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:2px dashed var(--acc);border-radius:22px;inset:14px;font-family:var(--display);font-size:30px}
+#load{background:color-mix(in srgb,var(--bg) 72%,transparent);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+
+/* --- library: room --- */
+#home{isolation:isolate;background:radial-gradient(1100px 600px at 12% -10%,var(--glow),transparent 60%),radial-gradient(900px 600px at 105% -5%,var(--emer),transparent 60%),var(--bg)}
+#home::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:var(--geo) 0 0/120px;opacity:.05;-webkit-mask-image:linear-gradient(180deg,#000,transparent 70%);mask-image:linear-gradient(180deg,#000,transparent 70%)}
+#app.light #home::after{opacity:.09}
+.nodoc #home{animation:mkFade .35s ease}
+#lnav{background:linear-gradient(180deg,color-mix(in srgb,var(--panel) 88%,var(--acc) 5%),color-mix(in srgb,var(--panel) 86%,transparent) 45%);border-inline-end:1px solid var(--gline);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.ln{height:40px;border-radius:11px;transition:background .15s,color .15s}
+.ln.on{background:linear-gradient(90deg,color-mix(in srgb,var(--acc) 24%,transparent),color-mix(in srgb,var(--acc) 5%,transparent));box-shadow:inset 3px 0 0 var(--acc),0 8px 20px -12px var(--glow);color:var(--ink)}
+#app[dir=rtl] .ln.on{background:linear-gradient(-90deg,color-mix(in srgb,var(--acc) 24%,transparent),color-mix(in srgb,var(--acc) 5%,transparent));box-shadow:inset -3px 0 0 var(--acc),0 8px 20px -12px var(--glow)}
+.ln.on .ic{color:var(--acc2)}
+.ln em{padding:1px 7px;border-radius:999px;background:color-mix(in srgb,var(--ink) 7%,transparent)}.ln em:empty{display:none}
+.lnh{text-transform:uppercase;letter-spacing:.09em;font-size:10.5px}
+#lnav .priv{margin:auto 0 0;padding:11px 12px;border-radius:12px;background:color-mix(in srgb,var(--ok) 7%,transparent);border:1px solid color-mix(in srgb,var(--ok) 18%,transparent)}
+.lht{flex-wrap:wrap;row-gap:0}
+.lgreet{flex-basis:100%;margin:0 0 2px;font-family:var(--naskh);font-size:18px;line-height:1.5;color:var(--acc2)}
+.lgreet b{font-weight:700;color:var(--ink)}
+.lht h1{font-family:var(--display);font-size:clamp(30px,3.2vw,40px);font-weight:600;letter-spacing:.003em;line-height:1.1}
+.lht h1::after{content:"";display:block;width:48px;height:2px;margin-top:6px;border-radius:2px;background:var(--gild)}
+#lCount{font-size:13px}
+#app:not(.emptylib) .drop{display:none}
+
+/* --- continue-reading band --- */
+.cont{position:relative;overflow:hidden;isolation:isolate;max-width:1240px;gap:clamp(22px,4vw,46px);padding:28px clamp(22px,3vw,40px);margin:0 0 40px;border-radius:24px;border:1px solid color-mix(in srgb,var(--acc) 22%,var(--line));
+ background:radial-gradient(120% 140% at 0% 0%,rgba(36,104,78,.38),transparent 55%),radial-gradient(90% 120% at 100% 100%,var(--glow),transparent 60%),linear-gradient(135deg,color-mix(in srgb,var(--panel) 92%,var(--acc) 8%),var(--panel));box-shadow:var(--sh3)}
+#app.light .cont{background:radial-gradient(120% 140% at 0% 0%,rgba(40,120,90,.14),transparent 55%),radial-gradient(90% 120% at 100% 100%,var(--glow),transparent 60%),linear-gradient(135deg,#fffaf0,var(--panel))}
+.cont::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--geo) 0 0/96px;opacity:.07;-webkit-mask-image:linear-gradient(90deg,#000,transparent 65%);mask-image:linear-gradient(90deg,#000,transparent 65%)}
+#app[dir=rtl] .cont::before{-webkit-mask-image:linear-gradient(-90deg,#000,transparent 65%);mask-image:linear-gradient(-90deg,#000,transparent 65%)}
+.cbk{flex:none;width:clamp(104px,12vw,150px);padding:0 0 10px;perspective:1200px}
+.cbk .bk{transform:rotateY(-16deg) rotateX(4deg)}
+.cbk:hover .bk{transform:rotateY(-24deg) rotateX(5deg) translateY(-6px)}
+#app[dir=rtl] .cbk .bk{transform:rotateY(16deg) rotateX(4deg)}#app[dir=rtl] .cbk:hover .bk{transform:rotateY(24deg) rotateX(5deg) translateY(-6px)}
+.cbody h2{font-family:var(--display);font-size:clamp(26px,3.2vw,40px);font-weight:600;line-height:1.1}
+.eyebrow{text-transform:uppercase;letter-spacing:.14em;font-size:11px}
+.cbody .bar{height:5px;border-radius:3px;background:color-mix(in srgb,var(--ink) 10%,transparent)}.cbody .bar i{background:var(--gild);border-radius:3px;box-shadow:0 0 12px var(--acc)}
+.cbody .b{height:44px;padding:0 22px;border-radius:12px}
+@media(max-width:640px){.cont{flex-direction:row;align-items:center;padding:18px}.cbk{width:86px}.cbody h2{font-size:22px}}
+
+/* --- 3D books --- */
+.bk{position:relative;display:block;transform-style:preserve-3d;transition:transform .5s var(--ease)}
+.bk .cov{display:grid;width:100%;height:auto;aspect-ratio:2/3;margin:0;border-radius:2px 5px 5px 2px;overflow:hidden;background:var(--panel2);box-shadow:inset 0 0 0 1px rgba(255,255,255,.05),7px 14px 24px -8px var(--bookSh),1px 2px 4px rgba(0,0,0,.28);transition:box-shadow .5s var(--ease)}
+.bk .cov img{object-position:right center}
+.bk .cov:not(:has(img)){background:radial-gradient(120% 90% at 30% 20%,#245b48,#10261e 70%);color:#e6cf9a;box-shadow:inset 0 0 0 6px #10261e,inset 0 0 0 7px rgba(212,175,99,.55),7px 14px 24px -8px var(--bookSh)}
+.bk .cov::before{content:"";position:absolute;inset:0 auto 0 0;width:9%;min-width:8px;z-index:2;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,.42),rgba(255,255,255,.2) 32%,rgba(0,0,0,.18) 62%,transparent)}
+.bk .cov::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.18) 47%,transparent 60%) 130% 0/260% 100% no-repeat;transition:background-position .8s var(--ease)}
+.bk::before{content:"";position:absolute;top:1.5%;bottom:1.5%;right:0;width:11px;transform-origin:right center;transform:rotateY(-90deg);background:repeating-linear-gradient(90deg,var(--edge1) 0 1px,var(--edge2) 1px 2px);box-shadow:inset 0 0 5px rgba(0,0,0,.3)}
+.bk::after{content:"";position:absolute;left:4%;right:-6%;bottom:-7px;height:14px;border-radius:50%;background:radial-gradient(closest-side,var(--bookSh),transparent);filter:blur(3px);transform:translateZ(-14px);pointer-events:none}
+.tile .bk{transform:perspective(1100px) rotateY(-10deg);transform-origin:35% 50%}
+.tile .rco:hover .cov,.tile .rco:hover .bk .cov{transform:none}
+@media(hover:hover){.tile .rco:hover .bk{transform:perspective(1100px) rotateY(-22deg) translateY(-9px)}.tile .rco:hover .cov::after,.cbk:hover .cov::after{background-position:-30% 0}.tile .rco:hover .bk .cov{box-shadow:inset 0 0 0 1px rgba(255,255,255,.05),14px 22px 30px -10px var(--bookSh),1px 2px 4px rgba(0,0,0,.28)}}
+#app[dir=rtl] .tile .bk{transform:perspective(1100px) rotateY(10deg);transform-origin:65% 50%}
+@media(hover:hover){#app[dir=rtl] .tile .rco:hover .bk{transform:perspective(1100px) rotateY(22deg) translateY(-9px)}}
+#app[dir=rtl] .bk::before{right:auto;left:0;transform-origin:left center;transform:rotateY(90deg)}
+#app[dir=rtl] .bk .cov{border-radius:5px 2px 2px 5px}
+#app[dir=rtl] .bk .cov::before{inset:0 0 0 auto;transform:scaleX(-1)}
+.cbar{z-index:3;height:5px;background:rgba(0,0,0,.5)}.cbar i{background:var(--gild);box-shadow:0 0 8px var(--acc)}
+
+/* --- shelves --- */
+.shelf{gap:34px 22px}
+.tile{isolation:isolate;animation:mkRise .5s var(--ease) both;animation-delay:calc(min(var(--i,0),14) * 40ms)}
+@keyframes mkRise{from{opacity:0;transform:translateY(14px)}}
+.tile .rco{position:relative;padding:0 6px 15px}
+.tile .rco::after{content:"";position:absolute;left:-11px;right:-11px;bottom:0;height:15px;z-index:-1;border-radius:2px;
+ background:linear-gradient(180deg,var(--shelfLip) 0 1px,var(--shelf1) 1px,var(--shelf2) 72%,rgba(0,0,0,.55));box-shadow:0 16px 26px -10px rgba(0,0,0,.65),0 -40px 50px -36px var(--glow)}
+.tt{margin-top:12px}
+.tile .tstar{top:7px;inset-inline-start:13px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.tstar.on{color:var(--acc2)}.lrow .tstar.on{color:var(--acc)}
+@media(max-width:640px){.tile .rco::after{left:-7px;right:-7px;height:12px}.shelf{gap:26px 14px}}
+.lrows{border:0;gap:7px;background:none;overflow:visible}
+.lrow{border:1px solid var(--gline);border-radius:var(--r3);background:color-mix(in srgb,var(--panel) 82%,transparent);transition:background .14s,transform .14s,box-shadow .14s}
+.lrow:last-child{border-bottom:1px solid var(--gline)}
+.lrow:hover{background:var(--panel);box-shadow:var(--sh2);transform:translateY(-1px)}
+.lrow .mini,.bm .mini{position:relative;width:42px;height:58px;border-radius:2px 4px 4px 2px;box-shadow:3px 5px 10px -3px var(--bookSh)}
+.lrow .mini::before,.bm .mini::before{content:"";position:absolute;inset:0 auto 0 0;width:5px;background:linear-gradient(90deg,rgba(0,0,0,.4),rgba(255,255,255,.18) 50%,transparent);z-index:1}
+.bm{border-color:var(--gline);background:color-mix(in srgb,var(--panel) 80%,transparent)}
+.lsec{font-family:var(--display);font-size:22px;font-weight:600}
+
+/* --- empty states --- */
+.empty-hero{padding:56px 20px 46px}
+.empty-hero h2{font-family:var(--display);font-size:clamp(32px,4vw,44px);font-weight:600}
+.eh-books{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:6px;width:240px;height:150px;margin:0 0 18px;perspective:900px}
+.eh-books::after{content:"";position:absolute;left:-14px;right:-14px;bottom:-14px;height:14px;border-radius:2px;background:linear-gradient(180deg,var(--shelfLip) 0 1px,var(--shelf1) 1px,var(--shelf2) 72%,rgba(0,0,0,.55));box-shadow:0 18px 30px -10px rgba(0,0,0,.6),0 -60px 70px -40px var(--glow)}
+.eh-books i{display:block;width:44px;border-radius:3px 3px 1px 1px;box-shadow:inset 3px 0 0 rgba(255,255,255,.12),inset -6px 0 10px rgba(0,0,0,.3),6px 8px 16px -6px var(--bookSh);transform-origin:bottom center}
+.eh-books i::before{content:"";display:block;margin:22px 8px 0;height:3px;border-top:1px solid rgba(240,210,150,.7);border-bottom:1px solid rgba(240,210,150,.7)}
+.eh-books i:nth-child(1){height:128px;background:linear-gradient(90deg,#1f4b3c,#2c6a54 45%,#1a3f33)}
+.eh-books i:nth-child(2){height:146px;width:50px;background:linear-gradient(90deg,#6a4b22,#a07a3a 45%,#5e421e)}
+.eh-books i:nth-child(3){height:116px;background:linear-gradient(90deg,#4b2328,#7a3a40 45%,#41201f);transform:rotate(9deg) translate(6px,-3px)}
+.empty-hero .eh-books+h2{margin-top:6px}
+.lempty .ic{width:40px;height:40px;padding:10px;box-sizing:content-box;border-radius:16px;background:color-mix(in srgb,var(--acc) 12%,transparent)}
+.lempty b{font-family:var(--display);font-size:24px;font-weight:600}
+
+/* --- discover --- */
+.ci.cb .cbt{order:2;min-height:0;font-size:13px}
+.ci.cb>.b{order:3}
+.cbc{border-radius:2px 5px 5px 2px;box-shadow:7px 14px 24px -8px var(--bookSh),1px 2px 4px rgba(0,0,0,.28);transform:perspective(1000px) rotateY(-8deg);transition:transform .5s var(--ease),box-shadow .5s var(--ease)}
+.cbc:hover{transform:perspective(1000px) rotateY(-18deg) translateY(-6px);box-shadow:14px 22px 30px -10px var(--bookSh)}
+#app[dir=rtl] .cbc{transform:perspective(1000px) rotateY(8deg)}#app[dir=rtl] .cbc:hover{transform:perspective(1000px) rotateY(18deg) translateY(-6px)}
+.cbc::after{content:"";position:absolute;inset:0 auto 0 0;width:9%;z-index:2;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,.42),rgba(255,255,255,.18) 32%,rgba(0,0,0,.16) 62%,transparent)}
+.cbph{inset:0;border:0;border-radius:inherit;padding:18px 16px;background:radial-gradient(120% 90% at 30% 15%,hsl(var(--h,158) 42% 27%),hsl(var(--h,158) 48% 9%) 72%);box-shadow:inset 0 0 0 7px rgba(0,0,0,.18),inset 0 0 0 8px rgba(212,175,99,.55),inset 0 0 0 12px transparent,inset 0 0 0 13px rgba(212,175,99,.28);text-shadow:0 1px 0 rgba(0,0,0,.4)}
+.ci.cb>.b{height:32px;border-radius:999px;background:transparent;border:1px solid var(--line)}
+.ci.cb>.b:hover{background:var(--hov);border-color:color-mix(in srgb,var(--acc) 40%,var(--line))}
+.ci.cb>.b.got{border-color:color-mix(in srgb,var(--ok) 35%,transparent)}
+.cbc:has(.cbph){background:#0d0c0a}
+@media(max-width:640px){.lhead .lht{flex-basis:100%}.lhead .lhc{flex-basis:100%}.brand .ar{display:none}}
+.catg h4{text-transform:uppercase;letter-spacing:.09em;font-size:10.5px;margin-bottom:14px}
+.catl{gap:30px 22px}
+
+/* --- reader: the room and the book --- */
+#viewer{background:radial-gradient(70% 60% at 50% 34%,rgba(212,175,99,.085),transparent 70%),radial-gradient(130% 90% at 50% 120%,rgba(0,0,0,.5),transparent 60%),linear-gradient(180deg,#14120f,#090807)}
+#app.light #viewer{background:radial-gradient(70% 60% at 50% 34%,rgba(255,240,205,.8),transparent 70%),linear-gradient(180deg,#ebe3d3,#d9cfbb)}
+#app[data-tone=night] #viewer{background:radial-gradient(60% 50% at 50% 40%,rgba(212,175,99,.045),transparent 70%),#050505}
+.pg{box-shadow:0 1px 2px rgba(0,0,0,.22),0 8px 20px rgba(0,0,0,.22),0 28px 60px -10px rgba(0,0,0,.35)}
+#spread.two .pg{box-shadow:none}
+#spread{perspective-origin:50% 35%}
+#spread.two::before{content:"";position:absolute;inset:-7px -15px -13px;z-index:-1;border-radius:5px 5px 9px 9px;pointer-events:none;
+ background:linear-gradient(90deg,var(--leather1),var(--leather2) 49.5%,#1e140b 50%,var(--leather2) 50.5%,var(--leather1));
+ box-shadow:inset 0 1px 0 rgba(255,220,170,.15),0 3px 0 #1a120a,0 30px 50px -12px rgba(0,0,0,.7),0 70px 120px -30px rgba(0,0,0,.55)}
+#spread.two:has(#slotL.blank)::before{left:calc(50% - 4px)}
+#spread.two:has(#slotR.blank)::before{right:calc(50% - 4px)}
+#spread.two .slot:not(.blank)::before{content:"";position:absolute;top:1px;bottom:-4px;z-index:-1;pointer-events:none;border-radius:1px;background:repeating-linear-gradient(90deg,var(--edge1) 0 1px,var(--edge2) 1px 2px)}
+#spread.two #slotL::before{right:100%;width:calc(2px + var(--pl,.5) * 10px);box-shadow:-2px 3px 5px rgba(0,0,0,.35)}
+#spread.two #slotR::before{left:100%;width:calc(2px + var(--pr,.5) * 10px);box-shadow:2px 3px 5px rgba(0,0,0,.35)}
+#spread.two #slotL:not(.blank)::after{width:64px;background:linear-gradient(to left,rgba(0,0,0,.26),rgba(0,0,0,.09) 14%,rgba(0,0,0,.03) 42%,transparent 75%)}
+#spread.two #slotR:not(.blank)::after{width:64px;background:linear-gradient(to right,rgba(0,0,0,.26),rgba(0,0,0,.09) 14%,rgba(255,255,255,.05) 32%,transparent 75%)}
+#spread.one .slot:not(.blank)>.pg{box-shadow:0 1px 2px rgba(0,0,0,.22),0 10px 24px rgba(0,0,0,.25),0 36px 70px -14px rgba(0,0,0,.45)}
+@media(max-width:700px){#spread.two::before{inset:-3px -6px -6px}#spread.two .slot::before{display:none}}
+.nav{width:48px;height:48px;margin-top:-24px;background:var(--glass);color:var(--ink);border:1px solid var(--gline);box-shadow:var(--sh2);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.nav:hover{background:color-mix(in srgb,var(--acc) 22%,var(--panel))}
+#viewer:hover .nav{opacity:.92}
+#pill{border-radius:999px;background:color-mix(in srgb,#17140f 85%,transparent);border:1px solid rgba(212,175,99,.16);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+#pill button{border-radius:999px}
+#side,#cpanel{border-color:var(--gline);background:linear-gradient(180deg,var(--panel),color-mix(in srgb,var(--panel) 96%,#000))}
+.stab.on{background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc2)}
+.th.cur{background:none}.th.cur .thc{box-shadow:0 0 0 2px var(--acc),0 8px 18px rgba(0,0,0,.4)}
+.thc{box-shadow:0 1px 2px rgba(0,0,0,.3),0 6px 14px rgba(0,0,0,.25)}
+.cc{border-radius:var(--r3);border-color:var(--gline);box-shadow:var(--sh1)}
+.bc{border-color:var(--gline);border-radius:var(--r3);box-shadow:var(--sh2);background:linear-gradient(180deg,color-mix(in srgb,var(--panel) 96%,var(--acc) 4%),var(--panel))}
+
+/* --- onboarding --- */
+#onb .onb-card .seg .b.on,#onb .onb-dots i.on{background:var(--gild);color:#1a1306;font-weight:600;box-shadow:inset 0 1px 0 rgba(255,246,220,.55)}
+#onb .onb-act .go{background:linear-gradient(180deg,#f2dc9e,#d4af63 48%,#a6802f);box-shadow:inset 0 1px 0 rgba(255,246,220,.6),0 6px 18px -6px rgba(212,175,99,.6)}
+.onb-card h2{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;font-size:clamp(32px,3.6vw,40px)}
+#app[dir=rtl] #onb .onb-card h2{font-family:Amiri,serif}
+.onb-card .onb-ar{background:linear-gradient(180deg,#f2dc9e,#d4af63 55%,#a6802f);-webkit-background-clip:text;background-clip:text;color:transparent}
 </style>
 <div id="onb" hidden>
  <div class="onb-bg"></div><canvas id="onbDust"></canvas>
@@ -1142,6 +1392,7 @@ function updateUI(){
  $$('[data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===D.mode));fitBar();
  $$('[data-dir]').forEach(b=>b.classList.toggle('on',b.dataset.dir===D.dir));
  $('#zpct').textContent=Math.round(D.scale*100)+'%';
+ {const pr=n>1?D.cur/(n-1):0,l=D.dir==='rtl'?1-pr:pr;spread.style.setProperty('--pl',l.toFixed(3));spread.style.setProperty('--pr',(1-l).toFixed(3))}
  $$('[data-fit]').forEach(b=>b.classList.toggle('on',b.dataset.fit===D.fit));
  {const on=hasMark(D.order[D.cur]);$('#bMark').classList.toggle('on',on);$('#bMark').innerHTML=ic(on?'bookmarkf':'bookmark')}
  const atStart=cp[0]===0,atEnd=cp[cp.length-1]>=n-1;
@@ -1945,7 +2196,7 @@ function renderCat(){
  const src=q?Object.values(CAT).flatMap(cc=>cc.groups.map(g=>({t:cc.name+' · '+g.t,items:normQ(g.t).includes(q)?g.items:g.items.filter(([,t])=>normQ(t).includes(q))}))).filter(g=>g.items.length):c.groups;
  const hostedAll=src.every(g=>g.items.every(x=>x[2]));
  const vers=LS.get('catver',{});
- const row=([id,t,slug,ver])=>{const got=have[id]&&lib.has(have[id]),stale=got&&ver&&(vers[id]||'')!==ver;return`<div class="ci cb"><span class="cbt" dir="auto" title="${esc(t)}">${esc(t)}</span><button class="cbc" data-ccov tabindex="-1" aria-hidden="true"><span class="cbph" dir="auto">${esc(t)}</span><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="${esc((got&&(LIB.find(b=>b.fp===have[id])||{}).cover)||(slug?`${BOOKS}covers/${slug}.jpg`:`https://drive.google.com/thumbnail?id=${id}&sz=w320`))}" alt=""></button>${stale?`<button class="b nv" data-cupd="${id}" title="Adds the new edition. Your current copy and its notes stay on your shelf.">${ic('download')}New version</button>`:got?`<button class="b got" data-copen="${id}">${ic('check')}Open</button>`:(canDl||slug)?`<button class="b" data-cadd="${id}">${ic('plus')}Add</button>`:`<a class="b" href="https://drive.google.com/file/d/${id}/view" target="_blank" rel="noopener">${ic('download')}Get</a>`}</div>`};
+ const row=([id,t,slug,ver])=>{const got=have[id]&&lib.has(have[id]),stale=got&&ver&&(vers[id]||'')!==ver;return`<div class="ci cb"><span class="cbt" dir="auto" title="${esc(t)}">${esc(t)}</span><button class="cbc" data-ccov tabindex="-1" aria-hidden="true"><span class="cbph" dir="auto" style="--h:${[158,214,352,30,186,268][[...t].reduce((a,c)=>(a*31+c.charCodeAt(0))%9973,7)%6]}">${esc(t)}</span><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="${esc((got&&(LIB.find(b=>b.fp===have[id])||{}).cover)||(slug?`${BOOKS}covers/${slug}.jpg`:`https://drive.google.com/thumbnail?id=${id}&sz=w320`))}" alt=""></button>${stale?`<button class="b nv" data-cupd="${id}" title="Adds the new edition. Your current copy and its notes stay on your shelf.">${ic('download')}New version</button>`:got?`<button class="b got" data-copen="${id}">${ic('check')}Open</button>`:(canDl||slug)?`<button class="b" data-cadd="${id}">${ic('plus')}Add</button>`:`<a class="b" href="https://drive.google.com/file/d/${id}/view" target="_blank" rel="noopener">${ic('download')}Get</a>`}</div>`};
  $('#cat').innerHTML=`<div class="cath"><div><p class="mute small"><span>${esc(q?'Free books from teachers and publishers who share their work.':c.credit)}</span> <span>Click Add and the book lands on your shelf.</span></p></div><div class="catc"><div class="seg"${q?' hidden':''}>${Object.entries(CAT).map(([k,v])=>`<button class="b${k===catTab?' on':''}" data-ct="${k}">${esc(v.name)}</button>`).join('')}</div></div></div>${src.length?src.map(g=>`<div class="catg"><h4>${esc(g.t)}</h4><div class="catl">${g.items.map(row).join('')}</div></div>`).join(''):`<p class="catx">No books match “${esc(catQ)}”.</p>`}<p class="catn">${canDl||hostedAll?'':'<span>Download a book, then drop it here to add it.</span> '}${!q&&c.url?`<span>From</span> <a href="${c.url}" target="_blank" rel="noopener">${esc(c.name)}</a>.`:''}</p>`;
 }
 async function catAdd(id,btn,upd){
@@ -1983,6 +2234,7 @@ async function renderHome(){
  const fold=HV.startsWith('f:')?o.folders.find(f=>'f:'+f.id===HV):null;
  $('#lTitle').textContent=fold?fold.name:{books:'Books',fav:'Favourites',recent:'Recent',discover:'Discover',bens:'Benefits'}[HV];
  $('#lTitle').classList.toggle('notr',!!fold);
+ {const g=$('#lGreet'),nm=S.author&&S.author!=='Me'?S.author:'';g.hidden=!(HV==='books'&&!fold&&LIB.length);g.innerHTML=`<span>As-salāmu ʿalaykum</span>${nm?` <b class="notr">${esc(nm)}</b>`:''}`}
  ['books','fav','recent','discover','bens'].forEach(v=>$('#home').classList.toggle('v'+v,HV===v));
  $('#lSearch').placeholder=HV==='discover'?'Search free books':HV==='bens'?'Search benefits':'Search your books';
  $('#lSort').hidden=$('#lView').hidden=HV==='discover'||HV==='recent'||HV==='bens';$('#lReview').hidden=$('#lExport').hidden=HV!=='bens';
@@ -1999,18 +2251,23 @@ async function renderHome(){
  if(q)list=list.filter(b=>normQ(b.name).includes(q));
  $('#lCount').textContent=list.length?`${list.length} book${list.length===1?'':'s'}`:'';
  setTimeout(fillCovers,300);
- if(!LIB.length){box.innerHTML=`<div class="empty-hero"><div class="eh-ic">${ic('book')}</div><h2>Your shelf is empty</h2><p>Add a PDF from your computer, or pick a free book from Discover.</p><div class="row2"><button class="b primary" id="ehAdd">${ic('plus')}Add books</button><button class="b" id="ehDisc">${ic('compass')}Browse Discover</button></div></div>`;$('#ehAdd').onclick=pickBooks;$('#ehDisc').onclick=()=>setView('discover');return}
+ if(!LIB.length){box.innerHTML=`<div class="empty-hero"><div class="eh-books" aria-hidden="true"><i></i><i></i><i></i></div><h2>Your shelf is empty</h2><p>Add a PDF from your computer, or pick a free book from Discover.</p><div class="row2"><button class="b primary" id="ehAdd">${ic('plus')}Add books</button><button class="b" id="ehDisc">${ic('compass')}Browse Discover</button></div></div>`;$('#ehAdd').onclick=pickBooks;$('#ehDisc').onclick=()=>setView('discover');return}
  let h='';backupNudge();
- if(!list.length&&!(HV==='fav'&&bmAll().length))h=q?`<div class="lempty">No books match “${esc(HQ)}”.</div>`:HV==='fav'?`<div class="lempty">${ic('star')}<b>No favourites yet</b>Click the star on a book to keep it here. Pages you bookmark show up here too.</div>`:HV==='recent'?`<div class="lempty">${ic('clock')}<b>Nothing opened yet</b>Books you read show up here.</div>`:fold?`<div class="lempty">${ic('folder')}<b>This folder is empty</b>Open the menu under a book and choose Move to folder.</div>`:'';
- else if(list.length)h=(S.lview==='list'&&HV!=='recent')?bookRows(list):bookGrid(list);
+ const top=HV==='books'&&!q&&!fold;
+ if(top){const last=LIB.filter(b=>b.opened&&b.pages).sort((a,b)=>(b.updated||0)-(a.updated||0))[0];
+  if(last)h+=`<section class="cont"><button class="cbk" data-fp="${esc(last.fp)}" aria-label="Open ${esc(last.name)}"><span class="bk"><span class="cov">${covHTML(last)}</span></span></button><div class="cbody"><span class="eyebrow">Continue reading</span><h2 class="notr" dir="auto">${esc(niceName(last.name))}</h2><span class="mute">${bookLine(last)}</span><span class="bar"><i style="width:${pctOf(last)}%"></i></span><button class="b primary" data-fp="${esc(last.fp)}">${ic('book')}<span>Continue</span></button></div></section>`}
+ if(!list.length&&!(HV==='fav'&&bmAll().length))h+=q?`<div class="lempty">No books match “${esc(HQ)}”.</div>`:HV==='fav'?`<div class="lempty">${ic('star')}<b>No favourites yet</b>Click the star on a book to keep it here. Pages you bookmark show up here too.</div>`:HV==='recent'?`<div class="lempty">${ic('clock')}<b>Nothing opened yet</b>Books you read show up here.</div>`:fold?`<div class="lempty">${ic('folder')}<b>This folder is empty</b>Open the menu under a book and choose Move to folder.</div>`:'';
+ else if(list.length)h+=(S.lview==='list'&&HV!=='recent')?bookRows(list):bookGrid(list);
  if(HV==='fav'&&!q){const bms=bmAll();if(bms.length)h+=`<h3 class="lsec">Bookmarked pages</h3><div class="bml">${bms.map(m=>`<button class="bm" data-bmfp="${esc(m.fp)}" data-bmpos="${m.pos}"><span class="mini">${m.cover?`<img src="${esc(m.cover)}" alt="">`:''}</span><span class="bmt"><b dir="auto">${esc(m.label||m.name)}</b><small dir="auto">${esc(m.label?m.name:'')}</small></span><span class="bmp">Page ${m.pos+1}</span></button>`).join('')}</div>`}
  box.innerHTML=h;
 }
 function bmAll(){return LIB.flatMap(b=>(b.marks||[]).map(m=>({...m,fp:b.fp,name:b.name,cover:b.cover}))).sort((a,b)=>a.name.localeCompare(b.name)||a.pos-b.pos)}
+/* file names like tazim-as-salah read as titles; names the user typed (with spaces) are left alone */
+const niceName=n=>/\s/.test(n||'')||!/[-_]/.test(n||'')?n:n.replace(/[-_]+/g,' ').replace(/(^|\s)([a-z])/g,(m,a,c)=>a+c.toUpperCase());
 const covHTML=b=>b.cover?`<img src="${esc(b.cover)}" alt="">`:ic('book');
 const pctOf=b=>b.pages?Math.round((b.cur+1)/b.pages*100):0;
-function bookGrid(list){return`<div class="shelf">${list.map(b=>`<div class="tile" draggable="true"><button class="rco" data-fp="${esc(b.fp)}" aria-label="Open ${esc(b.name)}"><span class="cov">${covHTML(b)}${b.opened?`<span class="cbar"><i style="width:${pctOf(b)}%"></i></span>`:''}</span></button><button class="tstar${b.fav?' on':''}" data-star="${esc(b.fp)}" title="${b.fav?'Remove from favourites':'Add to favourites'}">${ic(b.fav?'starf':'star')}</button><div class="tt"><span class="rcn" dir="auto" data-fp="${esc(b.fp)}" title="${esc(b.name)}">${esc(b.name)}</span><button class="tdn" data-tm="${esc(b.fp)}" title="Options" aria-label="Options">${ic('chd')}</button></div><span class="rcm">${bookLine(b)}</span></div>`).join('')}</div>`}
-function bookRows(list){const o=ORG();return`<div class="lrows">${list.map(b=>{const f=o.folders.find(x=>x.id===b.folder);return`<div class="lrow" draggable="true" data-fp="${esc(b.fp)}"><span class="mini">${covHTML(b)}</span><span class="ltl"><b class="rcn" dir="auto">${esc(b.name)}</b><small class="notr">${f?esc(f.name):''}</small></span><span class="lpg"><span>${bookLine(b)}</span>${b.opened?`<span class="bar"><i style="width:${pctOf(b)}%"></i></span>`:''}</span><span class="ldt">${b.opened?fmtTime(b.updated):''}</span><button class="tstar${b.fav?' on':''}" data-star="${esc(b.fp)}" title="${b.fav?'Remove from favourites':'Add to favourites'}">${ic(b.fav?'starf':'star')}</button><button class="tdn" data-tm="${esc(b.fp)}" title="Options" aria-label="Options">${ic('chd')}</button></div>`}).join('')}</div>`}
+function bookGrid(list){return`<div class="shelf">${list.map((b,i)=>`<div class="tile" draggable="true" style="--i:${i}"><button class="rco" data-fp="${esc(b.fp)}" aria-label="Open ${esc(b.name)}"><span class="bk"><span class="cov">${covHTML(b)}${b.opened?`<span class="cbar"><i style="width:${pctOf(b)}%"></i></span>`:''}</span></span></button><button class="tstar${b.fav?' on':''}" data-star="${esc(b.fp)}" title="${b.fav?'Remove from favourites':'Add to favourites'}">${ic(b.fav?'starf':'star')}</button><div class="tt"><span class="rcn" dir="auto" data-fp="${esc(b.fp)}" title="${esc(b.name)}">${esc(niceName(b.name))}</span><button class="tdn" data-tm="${esc(b.fp)}" title="Options" aria-label="Options">${ic('chd')}</button></div><span class="rcm">${bookLine(b)}</span></div>`).join('')}</div>`}
+function bookRows(list){const o=ORG();return`<div class="lrows">${list.map(b=>{const f=o.folders.find(x=>x.id===b.folder);return`<div class="lrow" draggable="true" data-fp="${esc(b.fp)}"><span class="mini">${covHTML(b)}</span><span class="ltl"><b class="rcn" dir="auto">${esc(niceName(b.name))}</b><small class="notr">${f?esc(f.name):''}</small></span><span class="lpg"><span>${bookLine(b)}</span>${b.opened?`<span class="bar"><i style="width:${pctOf(b)}%"></i></span>`:''}</span><span class="ldt">${b.opened?fmtTime(b.updated):''}</span><button class="tstar${b.fav?' on':''}" data-star="${esc(b.fp)}" title="${b.fav?'Remove from favourites':'Add to favourites'}">${ic(b.fav?'starf':'star')}</button><button class="tdn" data-tm="${esc(b.fp)}" title="Options" aria-label="Options">${ic('chd')}</button></div>`}).join('')}</div>`}
 function renderNav(o){
  $$('#lnav [data-view]').forEach(b=>b.classList.toggle('on',b.dataset.view===HV));
  $('#cBooks').textContent=LIB.length||'';$('#cBens').textContent=allBens().length||'';$('#cFav').textContent=LIB.filter(b=>o.fav[b.fp]).length||'';
@@ -2041,7 +2298,7 @@ async function fillCovers(){
   if(D)break;let f=null;try{f=await DB.get('files',b.fp)}catch(e){}if(!f||!f.blob)continue;
   try{const pdf=await pdfjs.getDocument({data:new Uint8Array(await f.blob.arrayBuffer()),isEvalSupported:false}).promise;const pg=await pdf.getPage(1),v0=pg.getViewport({scale:1}),vp=pg.getViewport({scale:200/v0.width}),c=document.createElement('canvas');c.width=Math.ceil(vp.width);c.height=Math.ceil(vp.height);await pg.render({canvasContext:c.getContext('2d',{alpha:false}),viewport:vp}).promise;const cover=c.toDataURL('image/jpeg',.72);pdf.destroy();
    const d=await DB.get('docs',b.fp)||{fp:b.fp,name:f.name,updated:b.updated};d.cover=cover;await DB.put('docs',d);
-   document.querySelectorAll(`.rco[data-fp="${CSS.escape(b.fp)}"] .cov,.lrow[data-fp="${CSS.escape(b.fp)}"] .mini`).forEach(el=>{const bar=el.querySelector('.cbar');el.innerHTML=`<img src="${cover}" alt="">`;if(bar)el.appendChild(bar)});b.cover=cover}catch(e){}
+   document.querySelectorAll(`.rco[data-fp="${CSS.escape(b.fp)}"] .cov,.cbk[data-fp="${CSS.escape(b.fp)}"] .cov,.lrow[data-fp="${CSS.escape(b.fp)}"] .mini`).forEach(el=>{const bar=el.querySelector('.cbar');el.innerHTML=`<img src="${cover}" alt="">`;if(bar)el.appendChild(bar)});b.cover=cover}catch(e){}
  }}finally{coverBusy=false}
 }
 $('#home').addEventListener('click',e=>{
@@ -2369,6 +2626,7 @@ Object.assign(AR,{"Back up your library":"نسخة احتياطية لمكتبت
 Object.assign(AR,{'All books in your library, with their highlights, comments and bookmarks, and all settings will be removed from this app.':'ستُحذف من هذا التطبيق كل كتب مكتبتك مع تظليلاتها وتعليقاتها وعلاماتها، وكل الإعدادات.','. Ctrl+Z undoes it.':'. يمكنك التراجع بـ Ctrl+Z.','Me':'أنا','Unresolved':'غير المحلولة'});
 const ARW={book:['كتاب','كتابان','كتب'],page:['صفحة','صفحتان','صفحات'],note:['ملاحظة','ملاحظتان','ملاحظات'],benefit:['فائدة','فائدتان','فوائد'],match:['نتيجة','نتيجتان','نتائج']};
 const arN=(n,w)=>{n=+n;const[s,d,p]=ARW[w];return n===2?d:n>=3&&n<=10?n+' '+p:n+' '+s};
+Object.assign(AR,{'Continue reading':'تابع القراءة','As-salāmu ʿalaykum':'السلام عليكم ورحمة الله'});
 const ARP=[
 [/^p\. (\d+)$/,'ص $1'],[/^\(made for “(.+)”\)$/,'(مُعدّ لكتاب «$1»)'],[/^Open (.+)$/,'فتح $1'],[/^500\+ matches$/,'أكثر من 500 نتيجة'],
 [/^Page (\d+) of (\d+)$/,'صفحة $1 من $2'],[/^Pages?: (.+) of (\d+)$/,(m,a,b)=>'الصفحات: '+a+' من '+b],[/^(\d+) pages · Not started$/,(m,n)=>arN(n,'page')+' · لم يبدأ'],

@@ -1,7 +1,7 @@
 name: Mac app
 
 # Builds Maktabati for Mac on a real Mac, checks it opens, and puts the DMG on the Releases page.
-# The app content (index.html, intro.mp3, lib/) comes from update/app, the same files the Windows app updates from.
+# The app content (index.html, intro.mp3, lib/, fonts/) comes from update/app, the same files the Windows app updates from.
 on:
   push:
     branches: [main]
@@ -38,6 +38,7 @@ jobs:
           cd desktop
           cp ../update/app/index.html ../update/app/intro.mp3 .
           mkdir -p lib && cp ../update/app/lib/* lib/
+          mkdir -p fonts && cp ../update/app/fonts/* fonts/
           npm pkg set version="$V"
           npm install --no-audit --no-fund 2>&1 | tail -20 | tee ../out/npm.log
 
