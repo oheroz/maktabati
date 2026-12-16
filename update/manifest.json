@@ -1,12 +1,12 @@
 {
- "version": "1.13.0",
- "notes": "A redesigned Maktabati: books stand in 3D on lit shelves, Continue reading picks up where you left off, Book Flip opens like a real bound book, warmer light and dark themes, a calmer reader toolbar, and fonts that work offline. New: back up and restore your whole library in one file. Plus safer notes import, smoother page turns and many fixes. Prefer the old look? Settings > Previous version switches back to 1.12 at any time.",
+ "version": "1.13.1",
+ "notes": "New in Fountain of Ilm: Matters That Aid Patience with the Harm of People, by Shaykh al-Islām Ibn Taymiyyah, with commentary by Shaykh ʿAbd al-Razzāq ibn ʿAbd al-Muḥsin al-Badr.",
  "minShell": "1.7.1",
  "installer": "https://github.com/oheroz/maktabati/raw/main/Maktabati-Setup.exe",
  "installerMac": "https://github.com/oheroz/maktabati/releases/latest/download/Maktabati-Mac.dmg",
  "files": {
-  "index.html": "36809475394e04c6b9980d8442878474e51b784833c9e4a18509c0e66b441412",
-  "classic/index.html": "a3bd67eab3202bb03b3e73b8da8cd1c9e12660549df312733a8da212a3def9f1",
+  "index.html": "692b89c666742e165ca839c933eaaa5106f5768518e87a9e4974d59ca43f371a",
+  "classic/index.html": "fb65c5990aacf675cac2775a04398f09018588f06362297735005b82265d2127",
   "intro.mp3": "1b5636b9316850f328a3a7af1ac0908697bed6fe68be12e69cd90a60c9dfe93d",
   "lib/pdf.min.js": "5b5799e6f8c680663207ac5b42ee14eed2a406fa7af48f50c154f0c0b1566946",
   "lib/pdf.worker.min.js": "feabdf309770ed24bba31a5467836cdc8cf639c705af27d52b585b041bb8527b",
