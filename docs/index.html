@@ -12,7 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Maktabati">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<script>window.MK_WEB="1.12.90-beta.2"</script>
+<script>window.MK_WEB="1.12.90-beta.3"</script>
 <title>Maktabati · مكتبتي</title>
 <style>/* fonts ship with the app (fonts/, SIL OFL), so the look holds offline */
 @font-face{font-family:'Amiri';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/amiri-arabic-400-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC,U+102E0-102FB,U+10E60-10E7E,U+10EC2-10EC4,U+10EFC-10EFF,U+1EE00-1EE03,U+1EE05-1EE1F,U+1EE21-1EE22,U+1EE24,U+1EE27,U+1EE29-1EE32,U+1EE34-1EE37,U+1EE39,U+1EE3B,U+1EE42,U+1EE47,U+1EE49,U+1EE4B,U+1EE4D-1EE4F,U+1EE51-1EE52,U+1EE54,U+1EE57,U+1EE59,U+1EE5B,U+1EE5D,U+1EE5F,U+1EE61-1EE62,U+1EE64,U+1EE67-1EE6A,U+1EE6C-1EE72,U+1EE74-1EE77,U+1EE79-1EE7C,U+1EE7E,U+1EE80-1EE89,U+1EE8B-1EE9B,U+1EEA1-1EEA3,U+1EEA5-1EEA9,U+1EEAB-1EEBB,U+1EEF0-1EEF1}
@@ -203,11 +203,11 @@ kbd{font:11px Inter,sans-serif;padding:1px 5px;border-radius:4px;background:rgba
 <header id="tb">
  <div class="tbl">
   <div class="brand lo"><svg class="mlogo" viewBox="0 0 80 80" aria-hidden="true"><defs><linearGradient id="mkGild" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2dc9e"/><stop offset=".5" stop-color="#d4af63"/><stop offset="1" stop-color="#a6802f"/></linearGradient></defs><rect x="2" y="2" width="76" height="76" rx="18" fill="url(#mkGild)"/><path d="M40 22c-8-5-17-6-25-4v40c8-2 17-1 25 4z" fill="#fff"/><path d="M40 22c8-5 17-6 25-4v40c-8-2-17-1-25 4z" fill="#f3ead6"/><path d="M46 44h15" stroke="#1c1608" stroke-width="5" stroke-linecap="round" opacity=".35"/></svg><b>Maktabati</b><span class="ar" lang="ar">مكتبتي</span><span class="betapill" id="betaPill" hidden>Beta</span></div>
-  <button class="b sq dc" id="bClose" title="Library"><i data-ic="books"></i></button>
-  <button class="b sq dc" id="bSide" title="Pages, contents and bookmarks"><i data-ic="sidebar"></i></button>
+  <button class="b dc" id="bClose" title="Library"><i data-ic="books"></i><span class="bcl">Library</span></button>
+  <div class="tgrp dc"><button class="b sq dc" id="bSide" title="Pages, contents and bookmarks"><i data-ic="sidebar"></i></button>
   <button class="b sq dc" id="bSearch" title="Search in this book (Ctrl+F)"><i data-ic="search"></i></button>
   <button class="b sq dc" id="bMark" title="Bookmark this page (B)"><i data-ic="bookmark"></i></button>
-  <button class="b sq dc" id="bCap" title="Capture part of a page to save or share (S)"><i data-ic="crop"></i></button>
+  <button class="b sq dc" id="bCap" title="Capture part of a page to save or share (S)"><i data-ic="crop"></i></button></div>
   <span class="sep dc tsep"></span><div class="seg tseg dc" role="group" aria-label="Layout"><button class="b" data-mode="continuous" title="Continuous: scroll through the pages (1)"><i data-ic="rows"></i><span>Continuous</span></button><button class="b" data-mode="single" title="Single: one page at a time (2)"><i data-ic="page"></i><span>Single</span></button><button class="b" data-mode="book" title="Book flip: two pages side by side, like a real book (3)"><i data-ic="book"></i><span>Book flip</span></button></div><div class="seg tseg tdir dc notr" role="group" aria-label="Page direction"><button class="b" data-dir="ltr" title="English: pages go left to right">EN<i data-ic="chr"></i></button><button class="b" data-dir="rtl" title="Arabic: pages go right to left"><i data-ic="chl"></i><span class="arl">عربي</span></button></div>
   <span class="saved dc" id="saved"><i data-ic="check"></i><span id="savedT">Saved locally</span></span>
  </div>
@@ -215,8 +215,8 @@ kbd{font:11px Inter,sans-serif;padding:1px 5px;border-radius:4px;background:rgba
  <div class="tbr">
   <button class="b sq dc ed" id="bUndo" title="Undo (Ctrl+Z)"><i data-ic="undo"></i></button>
   <button class="b sq dc ed" id="bRedo" title="Redo (Ctrl+Shift+Z)"><i data-ic="redo"></i></button>
-  <button class="b sq dc" id="bCom" title="Notes"><i data-ic="comment"></i><span class="badge" id="cbadge"></span></button>
-  <button class="b dc aabtn" id="bAa" title="Reading options" data-menu aria-label="Reading options">Aa</button>
+  <div class="tgrp dc"><button class="b sq dc" id="bCom" title="Notes"><i data-ic="comment"></i><span class="badge" id="cbadge"></span></button>
+  <button class="b dc aabtn" id="bAa" title="Reading options" data-menu aria-label="Reading options">Aa</button></div>
   <div class="seg modes dc" role="group" aria-label="Mode"><button class="b" id="bRead" title="Read only: nothing on the page changes by accident"><i data-ic="book"></i><span>Read</span></button><button class="b" id="bEdit" title="Edit: write, highlight and draw"><i data-ic="pen"></i><span>Edit</span></button></div>
   <button class="b sq dc" id="bMore" title="More" data-menu aria-label="More"><i data-ic="dots"></i></button>
   <button class="b lo" id="bInstall" hidden title="Install Maktabati as an app on this device"><i data-ic="desktop"></i><span>Install app</span></button>
@@ -961,6 +961,23 @@ html,body{background:#100f0d}
 .thc{box-shadow:0 1px 2px rgba(0,0,0,.3),0 6px 14px rgba(0,0,0,.25)}
 .cc{border-radius:var(--r3);border-color:var(--gline);box-shadow:var(--sh1)}
 .bc{border-color:var(--gline);border-radius:var(--r3);box-shadow:var(--sh2);background:linear-gradient(180deg,color-mix(in srgb,var(--panel) 96%,var(--acc) 4%),var(--panel))}
+
+/* --- reader toolbar, tidied: tools in pills, layout as icons, page direction lives in Aa --- */
+.tgrp{display:flex;align-items:center;gap:1px;padding:2px;border-radius:12px;background:color-mix(in srgb,var(--ink) 4.5%,transparent);border:1px solid var(--gline);flex:none}
+.tgrp .b{height:30px}.tgrp .b.sq{width:32px}
+#tb .tdir{display:none!important}
+#tb .tseg:not(.tdir) span{display:none}
+#tb .tseg:not(.tdir) .b{width:34px;padding:0}
+.tbl{gap:6px}.tbr{gap:6px}
+#bClose{width:auto;padding:0 10px 0 8px;gap:6px;color:var(--mute);border-radius:var(--r2)}
+#bClose .bcl{font-size:12.5px;font-weight:500}
+#tb.c3 #bClose .bcl{display:none}#tb.c3 #bClose{padding:0;width:34px}
+#savedT{display:none}.saved.off #savedT,.saved.saving #savedT{display:inline}
+.saved{padding:0 4px!important}
+#tb .tseg:not(.tdir){padding:2px;border-radius:12px;background:color-mix(in srgb,var(--ink) 4.5%,transparent);border:1px solid var(--gline);box-shadow:none}
+@media(max-width:640px){#bMark,#bCap{display:none!important}#tb .tbc{justify-content:space-between}#tb .libbtn{flex:1;max-width:none}#tb .tbr{grid-column:2}}
+#tb.c6 .tbr{grid-column:2}
+#tb.c6 .tbc{justify-content:space-between}#tb.c6 .libbtn{flex:1;max-width:none}
 
 /* --- onboarding --- */
 #onb .onb-card .seg .b.on,#onb .onb-dots i.on{background:var(--gild);color:#1a1306;font-weight:600;box-shadow:inset 0 1px 0 rgba(255,246,220,.55)}
@@ -2434,6 +2451,7 @@ function moreMenu(anchor){
   '-',
   {label:'Export PDF with notes',icon:'download',kbd:'Ctrl S',act:()=>exportPDF(true)},
   {label:'Export pages only',icon:'file',act:()=>exportPDF(false)},
+  {label:'Bookmark this page',icon:'bookmark',kbd:'B',act:()=>$('#bMark').click()},
   {label:'Capture part of a page…',icon:'crop',kbd:'S',act:()=>setCap(true)},
   ...(dk?[{label:'Save to Edited Books now',icon:'folder',act:async()=>{D.editDirty=true;showLoad('Saving…');await flushEdited();hideLoad();toast(hasEdits(D)?'Saved to your Edited Books folder':'Nothing edited in this book yet')}},{label:'Open Edited Books folder',icon:'folder',act:()=>window.folioDesktop.openBooksDir()}]:[]),
   '-',
@@ -2636,7 +2654,7 @@ Object.assign(AR,{"Back up your library":"نسخة احتياطية لمكتبت
 Object.assign(AR,{'All books in your library, with their highlights, comments and bookmarks, and all settings will be removed from this app.':'ستُحذف من هذا التطبيق كل كتب مكتبتك مع تظليلاتها وتعليقاتها وعلاماتها، وكل الإعدادات.','. Ctrl+Z undoes it.':'. يمكنك التراجع بـ Ctrl+Z.','Me':'أنا','Unresolved':'غير المحلولة'});
 const ARW={book:['كتاب','كتابان','كتب'],page:['صفحة','صفحتان','صفحات'],note:['ملاحظة','ملاحظتان','ملاحظات'],benefit:['فائدة','فائدتان','فوائد'],match:['نتيجة','نتيجتان','نتائج']};
 const arN=(n,w)=>{n=+n;const[s,d,p]=ARW[w];return n===2?d:n>=3&&n<=10?n+' '+p:n+' '+s};
-Object.assign(AR,{'Continue reading':'تابع القراءة','As-salāmu ʿalaykum':'السلام عليكم ورحمة الله'});
+Object.assign(AR,{'Bookmark this page':'وضع علامة على الصفحة','Continue reading':'تابع القراءة','As-salāmu ʿalaykum':'السلام عليكم ورحمة الله'});
 const ARP=[
 [/^p\. (\d+)$/,'ص $1'],[/^\(made for “(.+)”\)$/,'(مُعدّ لكتاب «$1»)'],[/^Open (.+)$/,'فتح $1'],[/^500\+ matches$/,'أكثر من 500 نتيجة'],
 [/^Page (\d+) of (\d+)$/,'صفحة $1 من $2'],[/^Pages?: (.+) of (\d+)$/,(m,a,b)=>'الصفحات: '+a+' من '+b],[/^(\d+) pages · Not started$/,(m,n)=>arN(n,'page')+' · لم يبدأ'],
