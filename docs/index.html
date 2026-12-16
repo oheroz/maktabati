@@ -12,7 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Maktabati">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<script>window.MK_WEB="1.13.1"</script>
+<script>window.MK_WEB="1.13.2"</script>
 <title>Maktabati · مكتبتي</title>
 <script>/* Settings > Previous version opens the preserved 1.12.0 in classic/ and remembers the choice.
    The path test stops a loop if anything ever serves this page at the classic address. */
@@ -1531,6 +1531,11 @@ function hitAt(p,x,y){const tol=5/D.scale,l=annsOf(p);for(let i=l.length-1;i>=0;
 function moveA(a,dx,dy){
  switch(a.type){case'ink':a.pts=a.pts.map(([x,y])=>[r2(x+dx),r2(y+dy)]);break;case'hl':a.rects=a.rects.map(r=>[r2(r[0]+dx),r2(r[1]+dy),r[2],r[3]]);break;case'line':case'arrow':case'darrow':a.x1=r2(a.x1+dx);a.y1=r2(a.y1+dy);a.x2=r2(a.x2+dx);a.y2=r2(a.y2+dy);break;default:a.x=r2(a.x+dx);a.y=r2(a.y+dy)}
 }
+/* every mark stays on its own page: nothing can be dragged off the paper, into the gap between two pages, or saved there */
+const pbox=a=>a.type==='note'?[a.x,a.y,a.x,a.y]:bboxOf(a);
+function keepIn(a,p){const i=D&&D.info[p];if(!i||!a)return false;const b=pbox(a);if(!b.every(Number.isFinite))return false;
+ const fx=(lo,hi,W)=>hi-lo>=W||lo<0?-lo:hi>W?W-hi:0,dx=fx(b[0],b[2],i.w),dy=fx(b[1],b[3],i.h);
+ if(Math.abs(dx)<.01&&Math.abs(dy)<.01)return false;moveA(a,dx,dy);return true}
 const resizable=a=>['rect','ellipse','whiteout','image','ink','text','shp'].includes(a.type);
 const HORDER=['se','nw','ne','sw','e','w','s','n'];
 /* Select, Text and Note tools: a click on a mark selects it, drags move it, handles resize it, double-click edits text */
@@ -1559,6 +1564,7 @@ function resizeA(a,o,b0,x,y,keep,h='se'){
 }
 function renderAnn(p){
  const pe=PE[p];if(!pe||!D)return;if(editor&&editor.p===p&&editor.fit){if(!editor.wr.isConnected)pe.inner.appendChild(editor.wr);editor.fit()}const list=annsOf(p),i=D.info[p],r=rotOf(p);
+ if(!drag||drag.p!==p){let moved=false;for(const a of list)if(keepIn(a,p))moved=true;if(moved)scheduleSave()}
  let h='';for(const a of list)if(a.type!=='note')h+=`<g data-id="${a.id}">${svgOf(a)}</g>`;
  const sel=SEL&&SEL.p===p?list.find(a=>a.id===SEL.id):null;
  if(sel&&sel.type!=='note'){const b=bboxOf(sel),pd=3/D.scale,sw=1.4/D.scale;h+=`<rect x="${b[0]-pd}" y="${b[1]-pd}" width="${b[2]-b[0]+pd*2}" height="${b[3]-b[1]+pd*2}" fill="none" stroke="#6366f1" stroke-width="${sw}" stroke-dasharray="${4/D.scale} ${3/D.scale}"/>`;if(resizable(sel)){const hs=9/D.scale;for(const[k,[hx,hy]]of Object.entries(handlesOf(b))){if(k.length===2)h+=`<circle cx="${hx}" cy="${hy}" r="${hs*.6}" fill="#fff" stroke="#6366f1" stroke-width="${sw}"/>`;else{const v=k==='e'||k==='w',bw=v?hs*.62:hs*1.8,bh=v?hs*1.8:hs*.62;h+=`<rect x="${hx-bw/2}" y="${hy-bh/2}" width="${bw}" height="${bh}" fill="#fff" stroke="#6366f1" stroke-width="${sw}" rx="${bh<bw?bh/2:bw/2}"/>`}}}}
@@ -1724,13 +1730,14 @@ addEventListener('pointermove',e=>{
  if(drag.pid!=null&&e.pointerId!==drag.pid)return;
  if(drag.kind==='pan'){scroller.scrollTop=drag.t-(e.clientY-drag.y);scroller.scrollLeft=drag.l-(e.clientX-drag.x);return}
  if(!drag.el.isConnected||!drag.el.offsetWidth)return;
- const[x,y]=toPt(drag.el,drag.p,e.clientX,e.clientY),a=drag.a;
+ let[x,y]=toPt(drag.el,drag.p,e.clientX,e.clientY);const a=drag.a,pi=D.info[drag.p];
+ if(pi&&drag.kind!=='move'){x=clamp(x,0,pi.w);y=clamp(y,0,pi.h)}
  switch(drag.kind){
   case'draw':{const l=a.pts[a.pts.length-1];if(Math.hypot(x-l[0],y-l[1])>1.2/D.scale){a.pts.push([r2(x),r2(y)]);paintTemp()}break}
   case'cap':{a.w=x-drag.sx;a.h=y-drag.sy;const b=boxToAnn(a);placeCapBox(drag.box,drag.p,[b.x,b.y,b.w,b.h]);break}
   case'box':a.w=x-drag.sx;a.h=y-drag.sy;if(a.type==='image'&&pendingImg&&!e.altKey){const ar=pendingImg.h/pendingImg.w;a.h=Math.sign(a.h||1)*Math.abs(a.w)*ar}else if(e.shiftKey){const m=Math.max(Math.abs(a.w),Math.abs(a.h));a.w=Math.sign(a.w||1)*m;a.h=Math.sign(a.h||1)*m}paintTemp();break;
   case'line':{let x2=x,y2=y;if(e.shiftKey){const an=Math.round(Math.atan2(y-a.y1,x-a.x1)/(Math.PI/4))*Math.PI/4,d=Math.hypot(x-a.x1,y-a.y1);x2=a.x1+d*Math.cos(an);y2=a.y1+d*Math.sin(an)}a.x2=r2(x2);a.y2=r2(y2);paintTemp();break}
-  case'move':{if(!drag.moved&&Math.hypot(x-drag.sx,y-drag.sy)<2/D.scale)break;drag.moved=true;moveA(a,x-drag.lx,y-drag.ly);drag.lx=x;drag.ly=y;renderAnn(drag.p);break}
+  case'move':{if(!drag.moved&&Math.hypot(x-drag.sx,y-drag.sy)<2/D.scale)break;drag.moved=true;let dx=x-drag.lx,dy=y-drag.ly;if(pi){const b=pbox(a);dx=clamp(dx,Math.min(0,-b[0]),Math.max(0,pi.w-b[2]));dy=clamp(dy,Math.min(0,-b[1]),Math.max(0,pi.h-b[3]))}moveA(a,dx,dy);drag.lx+=dx;drag.ly+=dy;renderAnn(drag.p);break}
   case'resize':resizeA(a,drag.o,drag.b0,x,y,e.shiftKey||a.type==='image',drag.h);renderAnn(drag.p);break;
   case'erase':eraseAt(drag.p,x,y);break;
  }

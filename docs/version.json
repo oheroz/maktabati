@@ -1,1 +1,1 @@
-{"version": "1.13.1", "notes": "New in Fountain of Ilm: Matters That Aid Patience with the Harm of People, by Shaykh al-Islām Ibn Taymiyyah, with commentary by Shaykh ʿAbd al-Razzāq ibn ʿAbd al-Muḥsin al-Badr."}
+{"version": "1.13.2", "notes": "Major bug fixes. Text, shapes, images and drawings now stay inside the page: they can no longer be dragged off the paper or into the gap between two pages, which could freeze the app or misplace them when switching views. Anything already saved off the page is brought back onto it."}

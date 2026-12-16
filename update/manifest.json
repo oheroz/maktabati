@@ -1,11 +1,11 @@
 {
- "version": "1.13.1",
- "notes": "New in Fountain of Ilm: Matters That Aid Patience with the Harm of People, by Shaykh al-Islām Ibn Taymiyyah, with commentary by Shaykh ʿAbd al-Razzāq ibn ʿAbd al-Muḥsin al-Badr.",
+ "version": "1.13.2",
+ "notes": "Major bug fixes. Text, shapes, images and drawings now stay inside the page: they can no longer be dragged off the paper or into the gap between two pages, which could freeze the app or misplace them when switching views. Anything already saved off the page is brought back onto it.",
  "minShell": "1.7.1",
  "installer": "https://github.com/oheroz/maktabati/raw/main/Maktabati-Setup.exe",
  "installerMac": "https://github.com/oheroz/maktabati/releases/latest/download/Maktabati-Mac.dmg",
  "files": {
-  "index.html": "692b89c666742e165ca839c933eaaa5106f5768518e87a9e4974d59ca43f371a",
+  "index.html": "e4323cd18201d927316e532179eb94d964f460ce55ec498c5db69bd660e2ffe7",
   "classic/index.html": "fb65c5990aacf675cac2775a04398f09018588f06362297735005b82265d2127",
   "intro.mp3": "1b5636b9316850f328a3a7af1ac0908697bed6fe68be12e69cd90a60c9dfe93d",
   "lib/pdf.min.js": "5b5799e6f8c680663207ac5b42ee14eed2a406fa7af48f50c154f0c0b1566946",
