@@ -393,6 +393,12 @@ svg.ann{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointe
 #pill .mute{color:#8b90a0}
 #app #pill kbd{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.14);color:#ddd}
 #viewer.idle #pill{opacity:.25}
+#zbar{position:absolute;right:16px;bottom:14px;z-index:6;display:flex;align-items:center;gap:2px;padding:3px;border-radius:999px;background:color-mix(in srgb,#17140f 85%,transparent);border:1px solid rgba(212,175,99,.16);color:#e6dfcf;box-shadow:0 6px 20px rgba(0,0,0,.3);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:opacity .3s}
+#zbar button{display:grid;place-items:center;height:30px;min-width:30px;padding:0 6px;border-radius:999px;color:inherit;font-size:12.5px;font-variant-numeric:tabular-nums}
+#zbar button:hover{background:rgba(255,255,255,.1)}#zbar .ic{width:15px;height:15px}
+#zbP{min-width:52px!important;font-weight:600}
+#viewer.idle #zbar{opacity:.3}#viewer.idle #zbar:hover{opacity:1}
+@media(max-width:640px){#zbar{right:10px;bottom:10px}#zbar button{height:28px;min-width:28px}}
 @media(max-width:700px){.hint2{display:none}#stage{padding:16px 10px 64px}.nav{width:38px;height:38px}#navL{left:6px}#navR{right:6px}}
 @keyframes spin{to{transform:rotate(360deg)}}
 </style>
@@ -400,6 +406,7 @@ svg.ann{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointe
  <div id="scroller" tabindex="-1"><div id="column" hidden></div><div id="stage" hidden><div id="spread"><div class="slot" id="slotL"></div><div class="slot" id="slotR"></div></div></div></div>
  <button class="nav dc" id="navL" aria-label="Previous page"><i data-ic="chl"></i></button>
  <button class="nav dc" id="navR" aria-label="Next page"><i data-ic="chr"></i></button>
+ <div id="zbar" class="dc"><button id="zbO" title="Zoom out (-)" aria-label="Zoom out"><i data-ic="zout"></i></button><button id="zbP" class="notr" title="Zoom options">100%</button><button id="zbI" title="Zoom in (+)" aria-label="Zoom in"><i data-ic="zin"></i></button></div>
  <div id="pill" class="dc"><span id="pillPg"></span><button id="pillTb"><i data-ic="eye"></i><span id="pillTbT">Hide Toolbar</span><kbd>H</kbd></button><span class="mute hint2">Arrow keys flip pages</span></div>
 
 <style>
@@ -651,7 +658,7 @@ svg.ann{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointe
 #menu button{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:7px;text-align:start;white-space:nowrap}
 #menu button:hover{background:var(--hov)}
 #menu button.on{color:var(--acc2);font-weight:600}
-#menu button span{flex:1}
+#menu button span{flex:1}#menu button span.ic{flex:none}
 #menu hr{border:0;border-top:1px solid var(--line);margin:4px 2px;width:auto}
 #modal{position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.5);padding:16px}
 #modal.open{display:flex}
@@ -1413,7 +1420,7 @@ function updateUI(){
  $('#pillPg').textContent=`${cp.length>1?'Pages':'Page'}: ${lbl} of ${n}`;
  $$('[data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===D.mode));fitBar();
  $$('[data-dir]').forEach(b=>b.classList.toggle('on',b.dataset.dir===D.dir));
- $('#zpct').textContent=Math.round(D.scale*100)+'%';
+ $('#zpct').textContent=$('#zbP').textContent=Math.round(D.scale*100)+'%';
  {const pr=n>1?D.cur/(n-1):0,l=D.dir==='rtl'?1-pr:pr;spread.style.setProperty('--pl',l.toFixed(3));spread.style.setProperty('--pr',(1-l).toFixed(3))}
  $$('[data-fit]').forEach(b=>b.classList.toggle('on',b.dataset.fit===D.fit));
  {const on=hasMark(D.order[D.cur]);$('#bMark').classList.toggle('on',on);$('#bMark').innerHTML=ic(on?'bookmarkf':'bookmark')}
@@ -1427,6 +1434,10 @@ function updateUndo(){$('#bUndo').disabled=!D||!D.undo.length;$('#bRedo').disabl
 function setMode(m){if(!D||D.mode===m)return;commitEditor();D.mode=m;S.mode=m;saveS();D.fit=m==='continuous'?'width':'page';layout(true);scheduleSave(true)}
 function setDir(d){if(!D)return;D.dir=d;S.dir=d;saveS();layout();scheduleSave(true)}
 function zoomBy(f){if(!D)return;commitEditor();D.fit=null;D.scale=clamp(+(D.scale*f).toFixed(3),.15,6);layout(false,true);scheduleSave(true)}
+/* buttons and keys step through even percentages: 10% at a time up to 200%, then 25%, then 50% */
+const ZSTEPS=[15,20,25,30,40,50,60,70,80,90,100,110,120,130,140,150,160,170,180,190,200,225,250,275,300,350,400,450,500,600];
+function zoomStep(dir){if(!D)return;const c=Math.round(D.scale*100),t=dir>0?ZSTEPS.find(v=>v>c+.5):[...ZSTEPS].reverse().find(v=>v<c-.5);if(t){commitEditor();setZoom(t/100)}}
+function zoomMenu(btn){if(!D)return;const c=Math.round(D.scale*100);menu(btn,[...[50,75,100,125,150,200,300,400].map(v=>({label:v+'%',on:!D.fit&&c===v,act:()=>{commitEditor();setZoom(v/100)}})),'-',{label:'Fit page',icon:'expand',on:D.fit==='page',act:()=>setFit('page')},{label:'Fit width',icon:'fitw',on:D.fit==='width',act:()=>setFit('width')}])}
 function setZoom(s){D.fit=null;D.scale=s;layout(false,true);scheduleSave(true)}
 function setFit(f){if(!D)return;D.fit=f;layout();scheduleSave(true)}
 function toggleNight(){S.tone=S.tone==='night'?'normal':'night';saveS();applyTheme()}
@@ -2429,7 +2440,8 @@ $('#pgin').addEventListener('focus',e=>e.target.select());$('#pgin').addEventLis
 $$('[data-mode]').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mode)));
 $$('[data-dir]').forEach(b=>b.addEventListener('click',()=>setDir(b.dataset.dir)));
 $('#bTheme').addEventListener('click',()=>{S.theme=app.classList.contains('light')?'dark':'light';saveS();applyTheme()});
-$('#bZo').addEventListener('click',()=>zoomBy(1/1.15));$('#bZi').addEventListener('click',()=>zoomBy(1.15));
+$('#bZo').addEventListener('click',()=>zoomStep(-1));$('#bZi').addEventListener('click',()=>zoomStep(1));
+$('#zbO').addEventListener('click',()=>zoomStep(-1));$('#zbI').addEventListener('click',()=>zoomStep(1));$('#zbP').addEventListener('click',e=>zoomMenu(e.currentTarget));
 $('#bEdit').addEventListener('click',()=>toggleEdit(true));$('#bRead').addEventListener('click',()=>toggleEdit(false));$('#bMark').addEventListener('click',toggleMark);$('#bCap').addEventListener('click',()=>{if(CAPM||CAP)closeCap();else setCap(true)});
 $('#bCom').addEventListener('click',()=>toggleComments());
 $('#bOpen').addEventListener('click',pickBooks);
@@ -2496,7 +2508,7 @@ document.addEventListener('keydown',e=>{
   if(!D)return;
   if(k==='z'&&!e.shiftKey){e.preventDefault();undo()}else if(k==='y'||(k.toLowerCase()==='z'&&e.shiftKey)){e.preventDefault();redo()}
   else if(k==='f'){e.preventDefault();openSearch()}else if(k==='s'){e.preventDefault();exportPDF(true)}
-  else if(k==='='||k==='+'){e.preventDefault();zoomBy(1.15)}else if(k==='-'){e.preventDefault();zoomBy(1/1.15)}else if(k==='0'){e.preventDefault();setFit('page')}
+  else if(k==='='||k==='+'){e.preventDefault();zoomStep(1)}else if(k==='-'){e.preventDefault();zoomStep(-1)}else if(k==='0'){e.preventDefault();setFit('page')}
   return}
  if(e.altKey)return;
  if(k==='?'){showHelp();return}
@@ -2517,7 +2529,7 @@ document.addEventListener('keydown',e=>{
   case'b':case'B':toggleMark();return;
   case's':case'S':if(CAPM||CAP)closeCap();else setCap(true);return;
   case'1':setMode('continuous');return;case'2':setMode('single');return;case'3':setMode('book');return;
-  case'+':case'=':zoomBy(1.15);return;case'-':zoomBy(1/1.15);return;case'0':setFit('page');return;
+  case'+':case'=':zoomStep(1);return;case'-':zoomStep(-1);return;case'0':setFit('page');return;
   case'Delete':case'Backspace':if(SEL){e.preventDefault();delSel()}return;
   case'Enter':case'F2':{const a=SEL&&getSel();if(a&&a.type==='text'){e.preventDefault();editText(SEL.p,a)}return}
  }
@@ -2527,7 +2539,7 @@ document.addEventListener('keydown',e=>{
 let wheelT=0,zAcc=1,zRAF=0;
 scroller.addEventListener('wheel',e=>{
  if(!D)return;
- if(e.ctrlKey||e.metaKey){e.preventDefault();zAcc*=Math.exp(-e.deltaY*.0025);if(!zRAF)zRAF=requestAnimationFrame(()=>{zRAF=0;const f=zAcc;zAcc=1;zoomBy(f)});return}
+ if(e.ctrlKey||e.metaKey){e.preventDefault();zAcc*=Math.exp(-clamp(e.deltaY*(e.deltaMode===1?33:e.deltaMode===2?400:1),-40,40)*.002);if(!zRAF)zRAF=requestAnimationFrame(()=>{zRAF=0;const f=zAcc;zAcc=1;zoomBy(f)});return}
  if(D.mode!=='continuous'&&scroller.scrollHeight<=scroller.clientHeight+2&&Math.abs(e.deltaY)>Math.abs(e.deltaX)){e.preventDefault();const now=Date.now(),gap=now-wheelT;wheelT=now;if(gap<250||Math.abs(e.deltaY)<6)return;e.deltaY>0?next():prev()}
 },{passive:false});
 let rzT;
