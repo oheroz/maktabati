@@ -1,11 +1,11 @@
 {
- "version": "1.13.6",
- "notes": "Settings cog in the reader toolbar, one click away. A small tab on the edge of the pages sidebar hides and shows it. The window's title bar now follows the app's dark or light theme in the newest desktop download.",
+ "version": "1.13.7",
+ "notes": "Smoother and lighter. Scrolling through a book with highlights and notes no longer stutters: turning pages now saves only your place, and your marks are saved only when they change. Pages use less memory, and nothing floating over the page blurs it any more. New in Settings: Visual effects. Light turns off blur, 3D covers and animations; Auto does that by itself on modest computers.",
  "minShell": "1.7.1",
  "installer": "https://github.com/oheroz/maktabati/raw/main/Maktabati-Setup.exe",
  "installerMac": "https://github.com/oheroz/maktabati/releases/latest/download/Maktabati-Mac.dmg",
  "files": {
-  "index.html": "bb13da8bcb9d010319cf5edc52c20d8354af93555b04d6c31a0d61eee2e12206",
+  "index.html": "c0b68c5b0c52f30bd8d2ed334beae7d53b0f34f4256795f0e6dd4d1a3490bd73",
   "classic/index.html": "fb65c5990aacf675cac2775a04398f09018588f06362297735005b82265d2127",
   "intro.mp3": "1b5636b9316850f328a3a7af1ac0908697bed6fe68be12e69cd90a60c9dfe93d",
   "lib/pdf.min.js": "5b5799e6f8c680663207ac5b42ee14eed2a406fa7af48f50c154f0c0b1566946",

@@ -12,7 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Maktabati">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<script>window.MK_WEB="1.13.6"</script>
+<script>window.MK_WEB="1.13.7"</script>
 <title>Maktabati · مكتبتي</title>
 <script>/* Settings > Previous version opens the preserved 1.12.0 in classic/ and remembers the choice.
    The path test stops a loop if anything ever serves this page at the classic address. */
@@ -417,7 +417,16 @@ svg.ann{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointe
 #navL{left:30px}#navR{right:30px}
 @media(min-width:761px){#bSide{display:none!important}}
 @media(max-width:760px){#sideTab{display:none!important}}
-#viewer.idle #zbar{opacity:.3}#viewer.idle #zbar:hover{opacity:1}
+#viewer.idle #zbar{opacity:.3}
+/* nothing that floats over the page blurs it: a blur there is redrawn on every scrolled frame */
+#app #zbar,#app #pill,#app .nav,#app #toast{backdrop-filter:none;-webkit-backdrop-filter:none}
+#app #zbar,#app #pill{background:#17140f}#app .nav{background:var(--panel)}#app #toast{background:#17140f}
+/* Light effects: no blur, no 3D tilt, no animations, lighter shadows */
+#app.lite *,#app.lite *::before,#app.lite *::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;animation:none!important;transition:none!important}
+#app.lite .tile .bk,#app.lite .cbc,#app.lite .cbk .bk{transform:none!important}
+#app.lite .tile .bk::after,#app.lite .cbc::after{display:none}
+#app.lite #menu,#app.lite .pop,#app.lite #selmenu{background:var(--panel)}
+#app.lite svg.ann *{mix-blend-mode:normal!important}#viewer.idle #zbar:hover{opacity:1}
 @media(max-width:640px){#zbar{right:10px;bottom:10px}#zbar button{height:28px;min-width:28px}}
 @media(max-width:700px){.hint2{display:none}#stage{padding:16px 10px 64px}.nav{width:38px;height:38px}#navL{left:6px}#navR{right:6px}}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -1140,7 +1149,7 @@ $$('i[data-ic]').forEach(e=>{e.innerHTML=ic(e.dataset.ic)});
 
 /* ---------- settings & storage ---------- */
 const LS={get(k,d){try{const v=localStorage.getItem('folio.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('folio.'+k,JSON.stringify(v))}catch(e){}}};
-const S=Object.assign({theme:'auto',tone:'normal',author:'Me',flip:true,cover:false,edit:false,side:false,tb:true,color:'#e11d48',hl:'#fde047',width:2,mwidth:14,cols:['#111827','#e11d48','#2563eb','#16a34a','#7c3aed'],hcols:['#fde047','#86efac','#7dd3fc','#f9a8d4','#fdba74'],pws:[1,2,4],mws:[8,14,24],hlKind:'marker',shapeKind:'rect',size:14,fill:false,marks:true,mode:'book',dir:'ltr',lang:(navigator.language||'').toLowerCase().startsWith('ar')?'ar':'en'},LS.get('settings',{}));
+const S=Object.assign({fx:'auto',theme:'auto',tone:'normal',author:'Me',flip:true,cover:false,edit:false,side:false,tb:true,color:'#e11d48',hl:'#fde047',width:2,mwidth:14,cols:['#111827','#e11d48','#2563eb','#16a34a','#7c3aed'],hcols:['#fde047','#86efac','#7dd3fc','#f9a8d4','#fdba74'],pws:[1,2,4],mws:[8,14,24],hlKind:'marker',shapeKind:'rect',size:14,fill:false,marks:true,mode:'book',dir:'ltr',lang:(navigator.language||'').toLowerCase().startsWith('ar')?'ar':'en'},LS.get('settings',{}));
 const saveS=()=>LS.set('settings',S);
 const DB={db:null,
  open(){return new Promise(res=>{try{const r=indexedDB.open('folio',1);r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('docs'))d.createObjectStore('docs',{keyPath:'fp'});if(!d.objectStoreNames.contains('files'))d.createObjectStore('files',{keyPath:'fp'})};r.onsuccess=()=>{this.db=r.result;res(true)};r.onerror=()=>res(false);r.onblocked=()=>res(false)}catch(e){res(false)}})},
@@ -1169,7 +1178,10 @@ document.addEventListener('pointerdown',e=>{if(!e.target.closest('#menu')&&!e.ta
 let UIZ=1;
 function applyUIZ(){const w=innerWidth;const v=S.uiz==null||S.uiz==='auto'?(w>=2400?1.35:w>=1900?1.2:1):+S.uiz;UIZ=v;app.style.setProperty('--uiz',v);app.classList.toggle('tlabels',w/v>=760)}
 addEventListener('resize',applyUIZ);
-function applyTheme(){let t=S.theme;if(t==='auto'){const dt=document.documentElement.dataset.theme;t=dt||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}app.classList.toggle('light',t==='light');try{const fd=window.folioDesktop;if(fd&&fd.setTheme)fd.setTheme(S.theme==='dark'||S.theme==='light'?S.theme:'system')}catch(_){}for(const id of['bTheme','bThemeR']){const tb=document.getElementById(id);if(tb){tb.innerHTML=ic(t==='light'?'moon':'sun');tb.title=t==='light'?'Dark theme':'Light theme'}}app.dataset.tone=S.tone;app.dataset.bg=S.bg||'auto';document.querySelectorAll('button[data-bg]').forEach(b=>b.classList.toggle('on',b.dataset.bg===(S.bg||'auto')));$$('[data-tone]').forEach(b=>b.classList.toggle('on',b.dataset.tone===S.tone));$$('[data-th]').forEach(b=>b.classList.toggle('on',b.dataset.th===(S.theme||'auto')));if(typeof D!=='undefined'&&D)queueRefresh(0)}
+/* modest computer: 4 GB of memory or less, 4 cores or less, or the system asks for less motion */
+const LOWEND=(navigator.deviceMemory&&navigator.deviceMemory<=4)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4)||matchMedia('(prefers-reduced-motion: reduce)').matches;
+const liteFx=()=>S.fx==='light'||(S.fx!=='full'&&LOWEND);
+function applyTheme(){let t=S.theme;if(t==='auto'){const dt=document.documentElement.dataset.theme;t=dt||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}app.classList.toggle('light',t==='light');try{const fd=window.folioDesktop;if(fd&&fd.setTheme)fd.setTheme(S.theme==='dark'||S.theme==='light'?S.theme:'system')}catch(_){}for(const id of['bTheme','bThemeR']){const tb=document.getElementById(id);if(tb){tb.innerHTML=ic(t==='light'?'moon':'sun');tb.title=t==='light'?'Dark theme':'Light theme'}}app.dataset.tone=S.tone;app.dataset.bg=S.bg||'auto';app.classList.toggle('lite',liteFx());document.querySelectorAll('button[data-bg]').forEach(b=>b.classList.toggle('on',b.dataset.bg===(S.bg||'auto')));$$('[data-tone]').forEach(b=>b.classList.toggle('on',b.dataset.tone===S.tone));$$('[data-th]').forEach(b=>b.classList.toggle('on',b.dataset.th===(S.theme||'auto')));if(typeof D!=='undefined'&&D)queueRefresh(0)}
 new MutationObserver(applyTheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 matchMedia('(prefers-color-scheme: light)').addEventListener?.('change',applyTheme);
 
@@ -1225,7 +1237,7 @@ async function openBytes(buf,name,src,key){
   const fp=key||await libKey((pdf.fingerprints&&pdf.fingerprints[0])||(name+':'+bytes.length),bytes.length);
   D={pdf,bytes,fp,name,src:src||null,size:bytes.length,info,pages,order:[...Array(n).keys()],rot:{},ann:{},marks:[],benefits:[],cur:0,mode:S.mode,dir:S.dir,fit:'page',scale:1,undo:[],redo:[],tc:[],thumbs:[],idxP:null,idx:null,q:'',sres:[],sk:-1,active:null};
   let rec=null;try{rec=await DB.get('docs',fp)}catch(e){}
-  if(rec){D.ann=sanAnn(rec.ann);if(Array.isArray(rec.order)&&rec.order.length&&rec.order.every(p=>p>=0&&p<n)){D.order=rec.order;if(rec.pages&&n>rec.pages)for(let p=rec.pages;p<n;p++)D.order.push(p)}D.rot=sanRot(rec.rot);D.marks=rec.marks||[];D.cur=clamp(rec.cur|0,0,D.order.length-1);D.mode=rec.mode||D.mode;D.dir=rec.dir||D.dir;D.fit=rec.fit===undefined?'page':rec.fit;D.scale=rec.scale||1;D.title=rec.title||'';D.cover=rec.cover||'';D.benefits=rec.benefits||[]}
+  if(rec){const lp=LS.get(posKey(fp),null);if(lp&&lp.t>(rec.updated||0))Object.assign(rec,{cur:lp.cur,mode:lp.mode,dir:lp.dir,fit:lp.fit,scale:lp.scale});D.ann=sanAnn(rec.ann);if(Array.isArray(rec.order)&&rec.order.length&&rec.order.every(p=>p>=0&&p<n)){D.order=rec.order;if(rec.pages&&n>rec.pages)for(let p=rec.pages;p<n;p++)D.order.push(p)}D.rot=sanRot(rec.rot);D.marks=rec.marks||[];D.cur=clamp(rec.cur|0,0,D.order.length-1);D.mode=rec.mode||D.mode;D.dir=rec.dir||D.dir;D.fit=rec.fit===undefined?'page':rec.fit;D.scale=rec.scale||1;D.title=rec.title||'';D.cover=rec.cover||'';D.benefits=rec.benefits||[]}
   else if(D.mode==='continuous')D.fit='width';
   LS.set('lastfp',fp);
   DB.get('files',fp).then(x=>x&&x.blob&&x.blob.size===bytes.length?0:DB.put('files',{fp,name,blob:new Blob([bytes],{type:'application/pdf'}),t:(x&&x.t)||Date.now()})).catch(e=>{if(DB.db)toast(e&&e.name==='QuotaExceededError'?'This device is out of space, so this book will not stay on your shelf. Free some space or remove a book.':'This book could not be kept on your shelf.',7000)});
@@ -1251,8 +1263,11 @@ function closeDoc(){
 /* ---------- saving ---------- */
 let saveT;
 function setSaved(st){const e=$('#saved');e.className='saved dc '+(st==='saved'?'':st);$('#savedT').textContent=st==='saving'?'Saving…':st==='off'?'Not saved here':'Saved locally'}
-function scheduleSave(quiet){if(!D)return;if(!quiet)setSaved('saving');clearTimeout(saveT);saveT=setTimeout(saveNow,quiet?1200:450)}
-async function saveNow(){if(!D||D.stale)return;clearTimeout(saveT);const rec={fp:D.fp,name:D.name,size:D.size,pages:D.info.length,ann:clean(D.ann),order:D.order,rot:D.rot,marks:D.marks,benefits:D.benefits||[],cur:D.cur,mode:D.mode,dir:D.dir,fit:D.fit,scale:D.scale,title:D.title||'',cover:D.cover||'',updated:Date.now()};try{await DB.put('docs',rec);setSaved('saved');BC&&BC.postMessage({saved:rec.fp})}catch(e){setSaved('off')}}
+function scheduleSave(quiet){if(!D)return;if(!quiet){setSaved('saving');D.dirty=true}clearTimeout(saveT);saveT=setTimeout(()=>saveNow(true),quiet?1200:450)}
+const posKey=fp=>'pos.'+fp;
+async function saveNow(light){if(!D||D.stale)return;clearTimeout(saveT);
+ if(light===true&&D.dirty===false){try{LS.set(posKey(D.fp),{cur:D.cur,mode:D.mode,dir:D.dir,fit:D.fit,scale:D.scale,t:Date.now()})}catch(e){}return}
+ D.dirty=false;const rec={fp:D.fp,name:D.name,size:D.size,pages:D.info.length,ann:clean(D.ann),order:D.order,rot:D.rot,marks:D.marks,benefits:D.benefits||[],cur:D.cur,mode:D.mode,dir:D.dir,fit:D.fit,scale:D.scale,title:D.title||'',cover:D.cover||'',updated:Date.now()};try{await DB.put('docs',rec);setSaved('saved');try{localStorage.removeItem('folio.'+posKey(rec.fp))}catch(_){}BC&&BC.postMessage({saved:rec.fp})}catch(e){if(D&&D.fp===rec.fp)D.dirty=true;setSaved('off')}}
 addEventListener('pagehide',()=>{commitEditor();saveNow()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){commitEditor();saveNow()}});
 const BC=self.BroadcastChannel?new BroadcastChannel('folio'):null;
@@ -1283,19 +1298,19 @@ function renderPage(p){
  (async()=>{try{
   const page=await doc.pages[p];if(doc!==D||pe.busy!==key)return;
   const i=doc.info[p],W=Math.round(i.w*s),H=Math.round(i.h*s);
-  const k=Math.min(devicePixelRatio||1,3,Math.sqrt(16e6/(W*H)));
+  const k=Math.min(devicePixelRatio||1,2,Math.sqrt(8e6/(W*H)));
   const cw=Math.max(1,Math.round(W*k)),ch=Math.max(1,Math.round(H*k)),vp=page.getViewport({scale:s*k});
   const cv=document.createElement('canvas');cv.width=cw;cv.height=ch;
   const filt=TONEF[tone],tgt=filt?document.createElement('canvas'):cv;if(filt){tgt.width=cw;tgt.height=ch}
   const task=page.render({canvasContext:tgt.getContext('2d',{alpha:false}),viewport:vp,transform:[cw/vp.width,0,0,ch/vp.height,0,0]});pe.task=task;
   await task.promise;if(doc!==D||pe.busy!==key)return;
   if(filt){const x=cv.getContext('2d',{alpha:false});x.filter=filt;x.drawImage(tgt,0,0);tgt.width=tgt.height=0}
-  pe.inner.replaceChild(cv,pe.cv);pe.cv=cv;pe.scale=s;pe.tone=tone;pe.busy=0;pe.task=null;pe.el.classList.add('ready');
+  {const old=pe.cv;pe.inner.replaceChild(cv,old);old.width=old.height=0}pe.cv=cv;pe.scale=s;pe.tone=tone;pe.busy=0;pe.task=null;pe.el.classList.add('ready');
   if(!pe.tlDone){pe.tlDone=true;renderText(p,page)}
   if(!pe.lkDone){pe.lkDone=true;renderLinks(p,page)}
  }catch(e){if(pe.busy===key)pe.busy=0}})();
 }
-function freePage(p){const pe=PE[p];if(!pe||(!pe.scale&&!pe.busy))return;pe.tone=null;try{pe.task&&pe.task.cancel()}catch(e){}pe.task=null;const c=document.createElement('canvas');pe.inner.replaceChild(c,pe.cv);pe.cv=c;pe.scale=0;pe.busy=0;pe.el.classList.remove('ready');if(pe.tlDone){const d=document.createElement('div');d.className='textLayer';pe.inner.replaceChild(d,pe.tl);pe.tl=d;pe.tlDone=false}}
+function freePage(p){const pe=PE[p];if(!pe||(!pe.scale&&!pe.busy))return;pe.tone=null;try{pe.task&&pe.task.cancel()}catch(e){}pe.task=null;const c=document.createElement('canvas'),old=pe.cv;pe.inner.replaceChild(c,old);old.width=old.height=0;pe.cv=c;{const doc=D;Promise.resolve(D.pages[p]).then(pg=>{if(doc===D&&!PE[p].busy&&!PE[p].scale)try{pg.cleanup()}catch(_){}}).catch(()=>{})}pe.scale=0;pe.busy=0;pe.el.classList.remove('ready');if(pe.tlDone){const d=document.createElement('div');d.className='textLayer';pe.inner.replaceChild(d,pe.tl);pe.tl=d;pe.tlDone=false}}
 async function renderText(p,page){
  const pe=PE[p];try{
   let tc=D.tc[p];if(!tc)tc=D.tc[p]=await page.getTextContent();
@@ -1328,7 +1343,7 @@ function refreshRender(){
 }
 function setupIO(){
  IO&&IO.disconnect();VIS.clear();
- IO=new IntersectionObserver(es=>{for(const e of es){const p=+e.target.dataset.p;e.isIntersecting?VIS.add(p):VIS.delete(p)}queueRefresh(30)},{root:scroller,rootMargin:'120% 0px'});
+ IO=new IntersectionObserver(es=>{for(const e of es){const p=+e.target.dataset.p;e.isIntersecting?VIS.add(p):VIS.delete(p)}queueRefresh(30)},{root:scroller,rootMargin:'60% 0px'});
  D.order.forEach(p=>IO.observe(PE[p].el));
 }
 
@@ -1400,7 +1415,7 @@ async function bookGo(pos,anim){
  if(flipping){pendingGo=pos;return}
  const sp=spreads(),si=spreadIdx(D.cur),ti=spreadIdx(pos);
  if(si===ti){D.cur=pos;updateUI();return}
- if(!(anim&&S.flip&&!reduced)){D.cur=sp[ti][0];layout();scheduleSave(true);return}
+ if(!(anim&&S.flip&&!reduced&&!liteFx())){D.cur=sp[ti][0];layout();scheduleSave(true);return}
  flipping=true;flipTo=sp[ti][0];const doc=D;
  const oldV=visualSides(si),newV=visualSides(ti),forward=ti>si,turnRight=(D.dir==='ltr')===forward;
  const want=[newV.L,newV.R].filter(v=>v!=null);want.forEach(p=>{sizePage(p);renderPage(p)});
@@ -2142,7 +2157,7 @@ const libName=f=>String(f||'Untitled').replace(/\.pdf$/i,'').replace(/^[0-9a-f]{
 async function loadLib(){
  await dbReady;let files=[],docs=[];try{files=await DB.all('files')}catch(e){}try{docs=await DB.all('docs')}catch(e){}
  const dm={};docs.forEach(d=>dm[d.fp]=d);
- LIB=files.map(f=>{const d=dm[f.fp]||{};return{fp:f.fp,name:d.title||libName(f.name),size:f.blob?f.blob.size:0,updated:d.updated||f.t||0,opened:!!d.cur||!!d.mode,cur:d.cur|0,pages:d.order?d.order.length:(d.pages||0),cover:d.cover||'',added:f.t||0,ben:(d.benefits||[]).map(b=>({...b,pos:(d.order||[]).indexOf(b.p)})).filter(b=>b.pos>=0),marks:(d.marks||[]).map(m=>({pos:(d.order||[]).indexOf(m.p),label:m.label||''})).filter(m=>m.pos>=0),ann:Object.values(d.ann||{}).reduce((s,l)=>s+(Array.isArray(l)?l.length:0),0)}}).sort((a,b)=>b.updated-a.updated);
+ LIB=files.map(f=>{const d0=dm[f.fp]||{},lp=LS.get(posKey(f.fp),null),d=lp&&lp.t>(d0.updated||0)?{...d0,cur:lp.cur,mode:lp.mode,updated:lp.t}:d0;return{fp:f.fp,name:d.title||libName(f.name),size:f.blob?f.blob.size:0,updated:d.updated||f.t||0,opened:!!d.cur||!!d.mode,cur:d.cur|0,pages:d.order?d.order.length:(d.pages||0),cover:d.cover||'',added:f.t||0,ben:(d.benefits||[]).map(b=>({...b,pos:(d.order||[]).indexOf(b.p)})).filter(b=>b.pos>=0),marks:(d.marks||[]).map(m=>({pos:(d.order||[]).indexOf(m.p),label:m.label||''})).filter(m=>m.pos>=0),ann:Object.values(d.ann||{}).reduce((s,l)=>s+(Array.isArray(l)?l.length:0),0)}}).sort((a,b)=>b.updated-a.updated);
  return LIB;
 }
 async function openLib(fp){
@@ -2173,7 +2188,7 @@ async function libMenu(anchor){
 }
 async function goHome(){if(!D)return;commitEditor();await saveNow();await flushEdited();closeDoc()}
 async function makeCover(){
- const doc=D;try{const p=D.order[0],page=await D.pages[p],vp=page.getViewport({scale:200/D.info[p].w}),c=document.createElement('canvas');c.width=Math.ceil(vp.width);c.height=Math.ceil(vp.height);await page.render({canvasContext:c.getContext('2d',{alpha:false}),viewport:vp}).promise;if(doc!==D)return;D.cover=c.toDataURL('image/jpeg',.72);scheduleSave(true)}catch(e){}
+ const doc=D;try{const p=D.order[0],page=await D.pages[p],vp=page.getViewport({scale:200/D.info[p].w}),c=document.createElement('canvas');c.width=Math.ceil(vp.width);c.height=Math.ceil(vp.height);await page.render({canvasContext:c.getContext('2d',{alpha:false}),viewport:vp}).promise;if(doc!==D)return;D.cover=c.toDataURL('image/jpeg',.72);D.dirty=true;scheduleSave(true)}catch(e){}
 }
 
 /* ---------- backup: the whole library in one file, so clearing the browser or changing computers never loses a book ---------- */
@@ -2413,6 +2428,7 @@ async function showSettings(){
  <div class="setrow"><label>Interface size<small>Auto grows it on large screens</small></label>${segs('uiz',[['auto','Auto'],['1','Normal'],['1.2','Large'],['1.4','Larger']],String(S.uiz??'auto'))}</div>
  <div class="setrow"><label for="sAuthor">Your name<small>Shown on comments</small></label><input class="fld" id="sAuthor" type="text" value="${esc(S.author==='Me'?'':S.author)}" placeholder="Me" maxlength="40"></div>
  <h4 class="sgh">Reading</h4>
+ <div class="setrow"><label>Visual effects<small>Light turns off blur, 3D covers and animations so the app runs easily on any computer. Auto does that on modest ones.</small></label>${segs('fx',[['auto','Auto'],['full','Full'],['light','Light']],S.fx||'auto')}</div>
  <div class="setrow"><label>Page colour<small>Dark is easier on the eyes at night</small></label>${segs('tone',[['normal','White'],['sepia','Warm'],['night','Dark']],S.tone)}</div>
  <div class="setrow"><label for="sCover">Cover page on its own<small>In Book layout, page 1 sits alone like a real cover</small></label><input type="checkbox" class="tog" id="sCover"${S.cover?' checked':''}></div>
  <div class="setrow"><label for="sFlip">Page-turn animation</label><input type="checkbox" class="tog" id="sFlip"${S.flip?' checked':''}></div>
@@ -2666,7 +2682,7 @@ const AR={
 'Next / previous page':'الصفحة التالية / السابقة','First / last page':'الصفحة الأولى / الأخيرة','Continuous, single, book':'تمرير، صفحة واحدة، كتاب','Zoom in / out / fit':'تكبير / تصغير / ملاءمة','Ctrl + scroll':'Ctrl + التمرير','Zoom':'تكبير','Night mode':'الوضع الليلي','Full screen':'ملء الشاشة','Hide or show toolbar':'إخفاء أو إظهار الشريط','Bookmark page':'وضع علامة','Search':'بحث','Switch book':'تبديل الكتاب',
 'Select text / cancel':'تحديد النص / إلغاء','Select and move':'تحديد ونقل','Highlight area':'تظليل منطقة','Text box':'مربع نص','Rectangle / ellipse':'مستطيل / بيضاوي','Arrow / line':'سهم / خط','Delete selected':'حذف المحدد','Undo / redo':'تراجع / إعادة','Export PDF':'تصدير PDF',
 'In right to left books the arrow keys follow the book: → goes back, ← goes forward. Hold Shift while drawing for straight lines and squares.':'في الكتب العربية تتبع الأسهم اتجاه الكتاب: → للخلف و← للأمام. اضغط Shift أثناء الرسم لخطوط مستقيمة ومربعات.',
-'Theme':'المظهر','Show pages':'إظهار الصفحات','Hide pages':'إخفاء الصفحات','Show or hide the pages sidebar':'إظهار أو إخفاء شريط الصفحات','View':'العرض','View: layout, page colour, background, zoom, theme':'العرض: التخطيط، لون الصفحة، الخلفية، التكبير، المظهر','View options':'خيارات العرض','Background':'الخلفية','Black':'أسود','Dim':'خافت','The space around the page, whatever the page colour. Auto follows the theme.':'المساحة حول الصفحة، أيًّا كان لون الصفحة. التلقائي يتبع المظهر.','Dark or light theme':'المظهر الداكن أو الفاتح','Auto follows your computer':'التلقائي يتبع جهازك','Auto':'تلقائي','Dark':'داكن','Light':'فاتح','Page colour':'لون الصفحة','White, warm paper, or dark for night':'أبيض أو دافئ كالورق أو داكن لليل','White':'أبيض','Warm':'دافئ',
+'Theme':'المظهر','Visual effects':'المؤثرات المرئية','Light turns off blur, 3D covers and animations so the app runs easily on any computer. Auto does that on modest ones.':'الخفيف يوقف التمويه والأغلفة ثلاثية الأبعاد والحركات ليعمل التطبيق بسهولة على أي جهاز. التلقائي يفعل ذلك على الأجهزة المتواضعة.','Full':'كامل','Show pages':'إظهار الصفحات','Hide pages':'إخفاء الصفحات','Show or hide the pages sidebar':'إظهار أو إخفاء شريط الصفحات','View':'العرض','View: layout, page colour, background, zoom, theme':'العرض: التخطيط، لون الصفحة، الخلفية، التكبير، المظهر','View options':'خيارات العرض','Background':'الخلفية','Black':'أسود','Dim':'خافت','The space around the page, whatever the page colour. Auto follows the theme.':'المساحة حول الصفحة، أيًّا كان لون الصفحة. التلقائي يتبع المظهر.','Dark or light theme':'المظهر الداكن أو الفاتح','Auto follows your computer':'التلقائي يتبع جهازك','Auto':'تلقائي','Dark':'داكن','Light':'فاتح','Page colour':'لون الصفحة','White, warm paper, or dark for night':'أبيض أو دافئ كالورق أو داكن لليل','White':'أبيض','Warm':'دافئ',
 'Your name':'اسمك','Shown on comments':'يظهر على تعليقاتك','Shown on your notes':'يظهر على ملاحظاتك','Cover page on its own':'صفحة الغلاف منفردة','Book flip starts with page 1 alone':'يبدأ وضع الكتاب بالصفحة الأولى وحدها','Page-turn animation':'حركة قلب الصفحة',
 'Ignore Arabic marks in search':'تجاهل الحركات عند البحث','Harakat, tatweel and alef forms':'الحركات والتطويل وأشكال الألف','Welcome and setup':'الترحيب والإعداد','Replay the intro and pick your look again':'أعد المقدمة واختر مظهرك من جديد','Replay':'إعادة',
 'Desktop app':'تطبيق سطح المكتب','Its own window, outside the browser':'نافذة مستقلة خارج المتصفح','Install':'تثبيت',"This file's saved data":'بيانات هذا الكتاب المحفوظة','Annotations, comments, bookmarks, position':'التعليقات والملاحظات والعلامات وموضع القراءة','Clear':'مسح',
