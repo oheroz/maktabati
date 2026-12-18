@@ -369,7 +369,7 @@ svg.ann{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointe
 .tedw{position:absolute;z-index:6}
 .tedw .th{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;background:#fff;border:1.5px solid #c9a45c;border-radius:50%;z-index:7;touch-action:none}.tedw .th-n,.tedw .th-s{width:18px;height:7px;margin:-3.5px 0 0 -9px;border-radius:4px}.tedw .th-e,.tedw .th-w{width:7px;height:18px;margin:-9px 0 0 -3.5px;border-radius:4px}
 .th-nw{left:0;top:0;cursor:nwse-resize}.th-n{left:50%;top:0;cursor:ns-resize}.th-ne{left:100%;top:0;cursor:nesw-resize}.th-e{left:100%;top:50%;cursor:ew-resize}.th-se{left:100%;top:100%;cursor:nwse-resize}.th-s{left:50%;top:100%;cursor:ns-resize}.th-sw{left:0;top:100%;cursor:nesw-resize}.th-w{left:0;top:50%;cursor:ew-resize}
-.tedw .ted{position:static;display:block}.tedw.boxed .ted{white-space:pre-wrap;overflow-wrap:anywhere;outline-offset:0;min-width:0}
+.tedw .ted{position:static;display:block}.tedw.wrapx .ted{white-space:pre-wrap;overflow-wrap:anywhere;min-width:0}.tedw.boxed .ted{white-space:pre-wrap;overflow-wrap:anywhere;outline-offset:0;min-width:0}
 .ted{position:absolute;z-index:6;background:rgba(255,255,255,.7);border:0;outline:1.5px dashed #c9a45c;outline-offset:2px;padding:0;margin:0;resize:none;overflow:hidden;line-height:1.25;white-space:pre;min-width:60px}
 [data-tone=night] .pg{background:#121212;box-shadow:0 1px 3px rgba(0,0,0,.6),0 10px 30px rgba(0,0,0,.5)}
 #app[data-tone=night] #viewer{background:#050506}
@@ -1596,7 +1596,7 @@ function resizeA(a,o,b0,x,y,keep,h='se'){
 }
 function renderAnn(p){
  const pe=PE[p];if(!pe||!D)return;if(editor&&editor.p===p&&editor.fit){if(!editor.wr.isConnected)pe.inner.appendChild(editor.wr);editor.fit()}const list=annsOf(p),i=D.info[p],r=rotOf(p);
- if(!drag||drag.p!==p){let moved=false;for(const a of list)if(keepIn(a,p))moved=true;if(moved)scheduleSave()}
+ if(!drag||drag.p!==p){let moved=false;for(const a of list){if(a.type==='text'&&!a.w&&!a._editing){fitTextToPage(a,p);if(a.w)moved=true}if(keepIn(a,p))moved=true}if(moved)scheduleSave()}
  let h='';for(const a of list)if(a.type!=='note')h+=`<g data-id="${a.id}">${svgOf(a)}</g>`;
  const sel=SEL&&SEL.p===p?list.find(a=>a.id===SEL.id):null;
  if(sel&&sel.type!=='note'){const b=bboxOf(sel),pd=3/D.scale,sw=1.4/D.scale;h+=`<rect x="${b[0]-pd}" y="${b[1]-pd}" width="${b[2]-b[0]+pd*2}" height="${b[3]-b[1]+pd*2}" fill="none" stroke="#6366f1" stroke-width="${sw}" stroke-dasharray="${4/D.scale} ${3/D.scale}"/>`;if(resizable(sel)){const hs=9/D.scale;for(const[k,[hx,hy]]of Object.entries(handlesOf(b))){if(k.length===2)h+=`<circle cx="${hx}" cy="${hy}" r="${hs*.6}" fill="#fff" stroke="#6366f1" stroke-width="${sw}"/>`;else{const v=k==='e'||k==='w',bw=v?hs*.62:hs*1.8,bh=v?hs*1.8:hs*.62;h+=`<rect x="${hx-bw/2}" y="${hy-bh/2}" width="${bw}" height="${bh}" fill="#fff" stroke="#6366f1" stroke-width="${sw}" rx="${bh<bw?bh/2:bw/2}"/>`}}}}
@@ -1793,6 +1793,12 @@ scroller.addEventListener('dblclick',e=>{if(!D||!['select','textbox','note'].inc
 function eraseAt(p,x,y){const a=hitAt(p,x,y);if(a&&a.type!=='note'){const l=annsOf(p);l.splice(l.indexOf(a),1);drag.changed=true;renderAnn(p)}}
 
 /* ---------- text boxes ---------- */
+/* room to the right of a text's start before the page edge (page points); a start too close to the edge gets a fair width */
+const textRoom=(p,x,size)=>{const i=D.info[p],M=Math.max(6,i.w*.02);return Math.max(size*6,i.w-M-x)};
+function fitTextToPage(a,p){if(a.w)return;const i=D.info[p];if(!i)return;const m=textMetrics(a),M=Math.max(6,i.w*.02),pad=Math.max(2,a.size*.2);
+ if(a.x+m.w<=i.w-M)return;
+ const w=Math.min(textRoom(p,a.x,a.size)+2*pad,i.w-M),x=Math.max(M/2,Math.min(a.x-pad,i.w-M/2-w));
+ a.x=r2(x);a.y=r2(a.y-pad);a.w=r2(w);a.h=0}
 function editText(p,a,at,box){
  commitEditor();const pe=PE[p];if(!pe)return;
  const E={p,a,size:a?a.size:S.size,color:a?a.color:S.color,x:a?a.x:at[0],y:a?a.y:at[1],w:a?(a.w||0):(box?box.w:0),h:a?(a.h||0):(box?box.h:0),snap:snapshot()};
@@ -1804,7 +1810,7 @@ function editText(p,a,at,box){
   wr.style.left=E.x*s+'px';wr.style.top=E.y*s+'px';wr.classList.toggle('boxed',!!E.w);
   Object.assign(ta.style,{fontSize:E.size*s+'px',color:E.color,fontFamily:FONT,padding:pad*s+'px'});
   if(E.w){ta.style.width=E.w*s+'px';ta.style.height='0';ta.style.height=Math.max(E.h*s,ta.scrollHeight)+'px'}
-  else{ta.style.height='0';ta.style.height=ta.scrollHeight+'px';mctx.font=`${E.size*s}px ${FONT}`;const w=Math.max(60,...ta.value.split('\n').map(l=>mctx.measureText(l).width));ta.style.width=(w+E.size*s*.8)+'px'}
+  else{mctx.font=`${E.size*s}px ${FONT}`;const w=Math.max(60,...ta.value.split('\n').map(l=>mctx.measureText(l).width))+E.size*s*.8,room=textRoom(p,E.x,E.size)*s,wrap=w>room;wr.classList.toggle('wrapx',wrap);ta.style.width=(wrap?room:w)+'px';ta.style.height='0';ta.style.height=ta.scrollHeight+'px'}
  };
  E.fit=fit;
  ta.addEventListener('input',fit);
@@ -1824,8 +1830,8 @@ function editText(p,a,at,box){
 function commitEditor(){
  if(!editor)return;const E=editor;editor=null;const v=E.ta.value.replace(/\s+$/,''),cancel=E.ta.dataset.cancel;E.wr.remove();if(!D)return;const l=annsOf(E.p);
  const geo=a=>{a.x=r2(E.x);a.y=r2(E.y);a.size=r2(E.size);if(E.w){a.w=r2(E.w);a.h=r2(E.h||0)}else{delete a.w;delete a.h}};
- if(E.a){delete E.a._editing;if(!cancel){if(!v){l.splice(l.indexOf(E.a),1);if(SEL&&SEL.id===E.a.id)SEL=null;commit(E.snap)}else{const k=o=>JSON.stringify([o.text,o.x,o.y,o.w,o.h,o.size,o.color]),b=k(E.a);E.a.text=v;E.a.color=E.color;geo(E.a);if(k(E.a)!==b)commit(E.snap)}}}
- else if(v&&!cancel){const a={id:uid(),type:'text',text:v,size:E.size,color:E.color};geo(a);l.push(a);commit(E.snap);E.newId=a.id}
+ if(E.a){delete E.a._editing;if(!cancel){if(!v){l.splice(l.indexOf(E.a),1);if(SEL&&SEL.id===E.a.id)SEL=null;commit(E.snap)}else{const k=o=>JSON.stringify([o.text,o.x,o.y,o.w,o.h,o.size,o.color]),b=k(E.a);E.a.text=v;E.a.color=E.color;geo(E.a);fitTextToPage(E.a,E.p);if(k(E.a)!==b)commit(E.snap)}}}
+ else if(v&&!cancel){const a={id:uid(),type:'text',text:v,size:E.size,color:E.color};geo(a);fitTextToPage(a,E.p);l.push(a);commit(E.snap);E.newId=a.id}
  renderAnn(E.p);if(E.selAfter){const id=E.newId||(E.a&&l.includes(E.a)&&E.a.id);if(id)return select(E.p,id)}updateEditBar();
 }
 
