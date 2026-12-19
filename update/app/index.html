@@ -670,6 +670,13 @@ svg.ann{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointe
 <style>
 #selmenu{position:fixed;z-index:50;display:none;align-items:center;gap:2px;padding:4px;border-radius:10px;background:#16181d;color:#e9ebf1;box-shadow:0 8px 28px rgba(0,0,0,.4);border:1px solid #2a2e38}
 #selmenu.open{display:flex}
+/* honorifics: a small button beside whatever text field you are typing in */
+#honBtn{position:fixed;z-index:96;display:flex;align-items:center;gap:2px;height:26px;padding:0 6px 0 8px;border-radius:999px;background:#17140f;color:#e9d9ad;border:1px solid rgba(212,175,99,.35);box-shadow:0 4px 14px rgba(0,0,0,.35);font:20px/1 Amiri,"Geeza Pro",serif}
+#honBtn[hidden],#honPop[hidden]{display:none}#honBtn .ic{width:12px;height:12px;opacity:.7}#honBtn:hover{border-color:rgba(212,175,99,.7)}
+#honPop{position:fixed;z-index:97;min-width:250px;padding:5px;border-radius:12px;background:#17140f;color:#efe7d6;border:1px solid rgba(212,175,99,.25);box-shadow:0 12px 32px rgba(0,0,0,.45)}
+#honPop button{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;padding:7px 10px;border-radius:8px;text-align:start;font-size:13px}
+#honPop button:hover,#honPop button:focus-visible{background:rgba(255,255,255,.08)}
+#honPop .ar{font:19px/1.2 Amiri,"Geeza Pro",serif;color:#e9d9ad;direction:rtl}
 #selmenu .sw{border-color:#16181d;box-shadow:none;margin:0 2px}
 #selmenu .b{height:30px;padding:0 8px}#selmenu .b:hover{background:#262a34}
 #selmenu .sq{width:30px;padding:0}
@@ -1058,6 +1065,8 @@ html,body{background:#100f0d}
 </style>
 <div id="upd" role="status"><b><span>Update available</span> · <span class="notr" id="updV"></span></b><p class="notr" id="updN"></p><div class="bar"><i id="updBar" style="width:0%"></i></div><div class="row"><button class="b" id="updLater">Later</button><button class="b primary" id="updGo">Update now</button></div></div>
 <div id="selmenu"></div>
+<button id="honBtn" class="notr" hidden title="Insert ﷺ, raḥimahullāh, raḍiyallāhu ʿanhu…" aria-label="Insert an honorific">ﷺ<i data-ic="chd"></i></button>
+<div id="honPop" class="notr" hidden></div>
 <div id="menu"></div>
 <div id="modal"></div>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -1961,6 +1970,22 @@ function checkSel(){
  let top=b.top-mh-10;if(top<8)top=b.bottom+10;selmenu.style.left=clamp(b.left+b.width/2-mw/2,8,innerWidth-mw-8)/z+'px';selmenu.style.top=clamp(top,8,innerHeight-mh-8)/z+'px';
 }
 scroller.addEventListener('pointerup',()=>{if(tool==='text')setTimeout(checkSel,0)});
+/* honorifics: inserted where the cursor is, in text boxes on the page, comments and benefit notes */
+const HON=[['ﷺ','Ṣallallāhu ʿalayhi wa sallam'],['حفظه الله','Ḥafiẓahullāh'],['رحمه الله','Raḥimahullāh'],['رضي الله عنه','Raḍiyallāhu ʿanhu'],['رضي الله عنهما','Raḍiyallāhu ʿanhumā'],['رضي الله عنها','Raḍiyallāhu ʿanhā'],['رضي الله عنهن','Raḍiyallāhu ʿanhunna']];
+{const btn=$('#honBtn'),pop=$('#honPop');let fld=null;
+ pop.innerHTML=HON.map(([a,t],i)=>`<button data-hon="${i}"><span>${esc(t)}</span><span class="ar">${a}</span></button>`).join('');
+ const place=()=>{if(!fld||!fld.isConnected||!fld.offsetWidth)return hide();const r=fld.getBoundingClientRect(),bw=btn.offsetWidth||44;btn.style.left=clamp(r.right-bw,6,innerWidth-bw-6)+'px';btn.style.top=clamp(r.top-32,6,innerHeight-34)+'px';if(!pop.hidden){const pw=pop.offsetWidth,ph=pop.offsetHeight,b=btn.getBoundingClientRect();pop.style.left=clamp(b.right-pw,6,innerWidth-pw-6)+'px';pop.style.top=(b.top-ph-6>6?b.top-ph-6:b.bottom+6)+'px'}};
+ const hide=()=>{btn.hidden=true;pop.hidden=true;fld=null};
+ const ok=el=>el&&el.tagName==='TEXTAREA'&&el.closest('#app,#modal');
+ document.addEventListener('focusin',e=>{if(ok(e.target)){fld=e.target;btn.hidden=false;pop.hidden=true;place()}});
+ document.addEventListener('focusout',e=>{if(e.target===fld)setTimeout(()=>{if(document.activeElement!==fld)hide()},0)});
+ for(const el of[btn,pop])el.addEventListener('pointerdown',e=>e.preventDefault());
+ btn.addEventListener('click',()=>{pop.hidden=!pop.hidden;place()});
+ pop.addEventListener('click',e=>{const b=e.target.closest('[data-hon]');if(!b||!fld)return;const h=HON[+b.dataset.hon][0],st=fld.selectionStart??fld.value.length,en=fld.selectionEnd??st,before=fld.value.slice(0,st);
+  const ins=(before&&!/\s$/.test(before)?' ':'')+h+' ';fld.setRangeText(ins,st,en,'end');fld.dispatchEvent(new Event('input',{bubbles:true}));pop.hidden=true;place()});
+ document.addEventListener('input',e=>{if(e.target===fld)requestAnimationFrame(place)},true);
+ addEventListener('resize',place);scroller.addEventListener('scroll',()=>{if(fld)place()},{passive:true});
+}
 function capWhole(p){closeCap();const i=D.info[p],box=capBox(p),r=[0,0,i.w,i.h];placeCapBox(box,p,r);CAP={p,r,box};openCapPop()}
 scroller.addEventListener('contextmenu',e=>{
  if(!D||e.target.closest('.tedw,textarea,input'))return;const pg=e.target.closest('.pg');if(!pg)return;
@@ -2700,7 +2725,7 @@ const AR={
 'Next / previous page':'الصفحة التالية / السابقة','First / last page':'الصفحة الأولى / الأخيرة','Continuous, single, book':'تمرير، صفحة واحدة، كتاب','Zoom in / out / fit':'تكبير / تصغير / ملاءمة','Ctrl + scroll':'Ctrl + التمرير','Zoom':'تكبير','Night mode':'الوضع الليلي','Full screen':'ملء الشاشة','Hide or show toolbar':'إخفاء أو إظهار الشريط','Bookmark page':'وضع علامة','Search':'بحث','Switch book':'تبديل الكتاب',
 'Select text / cancel':'تحديد النص / إلغاء','Select and move':'تحديد ونقل','Highlight area':'تظليل منطقة','Text box':'مربع نص','Rectangle / ellipse':'مستطيل / بيضاوي','Arrow / line':'سهم / خط','Delete selected':'حذف المحدد','Undo / redo':'تراجع / إعادة','Export PDF':'تصدير PDF',
 'In right to left books the arrow keys follow the book: → goes back, ← goes forward. Hold Shift while drawing for straight lines and squares.':'في الكتب العربية تتبع الأسهم اتجاه الكتاب: → للخلف و← للأمام. اضغط Shift أثناء الرسم لخطوط مستقيمة ومربعات.',
-'Theme':'المظهر','Save part of this page as a benefit':'حفظ جزء من هذه الصفحة كفائدة','Save this whole page as a benefit':'حفظ هذه الصفحة كاملة كفائدة','Bookmark this page':'وضع إشارة على هذه الصفحة','Remove bookmark':'إزالة الإشارة','Tip: select text first to highlight it or save it as a benefit':'تلميح: حدّد نصًا أولًا لتظليله أو حفظه كفائدة','Visual effects':'المؤثرات المرئية','Light turns off blur, 3D covers and animations so the app runs easily on any computer. Auto does that on modest ones.':'الخفيف يوقف التمويه والأغلفة ثلاثية الأبعاد والحركات ليعمل التطبيق بسهولة على أي جهاز. التلقائي يفعل ذلك على الأجهزة المتواضعة.','Full':'كامل','Show pages':'إظهار الصفحات','Hide pages':'إخفاء الصفحات','Show or hide the pages sidebar':'إظهار أو إخفاء شريط الصفحات','View':'العرض','View: layout, page colour, background, zoom, theme':'العرض: التخطيط، لون الصفحة، الخلفية، التكبير، المظهر','View options':'خيارات العرض','Background':'الخلفية','Black':'أسود','Dim':'خافت','The space around the page, whatever the page colour. Auto follows the theme.':'المساحة حول الصفحة، أيًّا كان لون الصفحة. التلقائي يتبع المظهر.','Dark or light theme':'المظهر الداكن أو الفاتح','Auto follows your computer':'التلقائي يتبع جهازك','Auto':'تلقائي','Dark':'داكن','Light':'فاتح','Page colour':'لون الصفحة','White, warm paper, or dark for night':'أبيض أو دافئ كالورق أو داكن لليل','White':'أبيض','Warm':'دافئ',
+'Theme':'المظهر','Insert an honorific':'إدراج صيغة ثناء','Insert ﷺ, raḥimahullāh, raḍiyallāhu ʿanhu…':'إدراج ﷺ، رحمه الله، رضي الله عنه…','Save part of this page as a benefit':'حفظ جزء من هذه الصفحة كفائدة','Save this whole page as a benefit':'حفظ هذه الصفحة كاملة كفائدة','Bookmark this page':'وضع إشارة على هذه الصفحة','Remove bookmark':'إزالة الإشارة','Tip: select text first to highlight it or save it as a benefit':'تلميح: حدّد نصًا أولًا لتظليله أو حفظه كفائدة','Visual effects':'المؤثرات المرئية','Light turns off blur, 3D covers and animations so the app runs easily on any computer. Auto does that on modest ones.':'الخفيف يوقف التمويه والأغلفة ثلاثية الأبعاد والحركات ليعمل التطبيق بسهولة على أي جهاز. التلقائي يفعل ذلك على الأجهزة المتواضعة.','Full':'كامل','Show pages':'إظهار الصفحات','Hide pages':'إخفاء الصفحات','Show or hide the pages sidebar':'إظهار أو إخفاء شريط الصفحات','View':'العرض','View: layout, page colour, background, zoom, theme':'العرض: التخطيط، لون الصفحة، الخلفية، التكبير، المظهر','View options':'خيارات العرض','Background':'الخلفية','Black':'أسود','Dim':'خافت','The space around the page, whatever the page colour. Auto follows the theme.':'المساحة حول الصفحة، أيًّا كان لون الصفحة. التلقائي يتبع المظهر.','Dark or light theme':'المظهر الداكن أو الفاتح','Auto follows your computer':'التلقائي يتبع جهازك','Auto':'تلقائي','Dark':'داكن','Light':'فاتح','Page colour':'لون الصفحة','White, warm paper, or dark for night':'أبيض أو دافئ كالورق أو داكن لليل','White':'أبيض','Warm':'دافئ',
 'Your name':'اسمك','Shown on comments':'يظهر على تعليقاتك','Shown on your notes':'يظهر على ملاحظاتك','Cover page on its own':'صفحة الغلاف منفردة','Book flip starts with page 1 alone':'يبدأ وضع الكتاب بالصفحة الأولى وحدها','Page-turn animation':'حركة قلب الصفحة',
 'Ignore Arabic marks in search':'تجاهل الحركات عند البحث','Harakat, tatweel and alef forms':'الحركات والتطويل وأشكال الألف','Welcome and setup':'الترحيب والإعداد','Replay the intro and pick your look again':'أعد المقدمة واختر مظهرك من جديد','Replay':'إعادة',
 'Desktop app':'تطبيق سطح المكتب','Its own window, outside the browser':'نافذة مستقلة خارج المتصفح','Install':'تثبيت',"This file's saved data":'بيانات هذا الكتاب المحفوظة','Annotations, comments, bookmarks, position':'التعليقات والملاحظات والعلامات وموضع القراءة','Clear':'مسح',
