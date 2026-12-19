@@ -1,11 +1,11 @@
 {
- "version": "1.13.8",
- "notes": "Text boxes now wrap at the edge of the page: as you type a long note it moves onto new lines instead of running off the paper, and older notes that ran past the edge are tidied the same way.",
+ "version": "1.13.9",
+ "notes": "Right-click on a page. With text selected: Save as benefit, Highlight, Underline, Comment or Copy. With nothing selected: save part of the page or the whole page as a benefit, or bookmark it.",
  "minShell": "1.7.1",
  "installer": "https://github.com/oheroz/maktabati/raw/main/Maktabati-Setup.exe",
  "installerMac": "https://github.com/oheroz/maktabati/releases/latest/download/Maktabati-Mac.dmg",
  "files": {
-  "index.html": "65e9f4b9c03ff43c5eef9950ba7584b92dfd4eb624eab202c61aba36e30ed084",
+  "index.html": "79660ca21834ef630a81a44e110850072fa95b4d4d72b37507b79e9e5fb04cc9",
   "classic/index.html": "fb65c5990aacf675cac2775a04398f09018588f06362297735005b82265d2127",
   "intro.mp3": "1b5636b9316850f328a3a7af1ac0908697bed6fe68be12e69cd90a60c9dfe93d",
   "lib/pdf.min.js": "5b5799e6f8c680663207ac5b42ee14eed2a406fa7af48f50c154f0c0b1566946",

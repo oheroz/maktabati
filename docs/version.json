@@ -1,1 +1,1 @@
-{"version": "1.13.8", "notes": "Text boxes now wrap at the edge of the page: as you type a long note it moves onto new lines instead of running off the paper, and older notes that ran past the edge are tidied the same way."}
+{"version": "1.13.9", "notes": "Right-click on a page. With text selected: Save as benefit, Highlight, Underline, Comment or Copy. With nothing selected: save part of the page or the whole page as a benefit, or bookmark it."}
