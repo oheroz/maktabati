@@ -41,7 +41,7 @@ jobs:
           a=s.index('<script>\nmk:{');b=s.index('</script>',a)
           open('/tmp/app.js','w',encoding='utf-8').write(s[a+8:b])
           s=open('update/app/classic/index.html',encoding='utf-8').read()
-          a=s.index('<script>\n{');b=s.index('</script>',a)
+          a=s.index('<script>\nmk:{');b=s.index('</script>',a)
           open('/tmp/classic.js','w',encoding='utf-8').write(s[a+8:b])
           PY
           node --check /tmp/app.js

@@ -5,6 +5,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Maktabati · مكتبتي</title>
+<script>/* Added by 1.13: 1.12 is retired on 20 December 2026, 8:00 PM Kuwait time. From then on this page sends everyone to the newest version. */
+window.MK_EOL=1797786000000;try{if(Date.now()>=window.MK_EOL){localStorage.removeItem('folio.classic');window.MK_LEAVING=1;document.documentElement.style.visibility='hidden';location.replace('../index.html')}}catch(e){}
+</script>
 <style>
 @font-face{font-family:'Amiri';font-style:normal;font-weight:400;font-display:swap;src:url(../fonts/amiri-arabic-400-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC,U+102E0-102FB,U+10E60-10E7E,U+10EC2-10EC4,U+10EFC-10EFF,U+1EE00-1EE03,U+1EE05-1EE1F,U+1EE21-1EE22,U+1EE24,U+1EE27,U+1EE29-1EE32,U+1EE34-1EE37,U+1EE39,U+1EE3B,U+1EE42,U+1EE47,U+1EE49,U+1EE4B,U+1EE4D-1EE4F,U+1EE51-1EE52,U+1EE54,U+1EE57,U+1EE59,U+1EE5B,U+1EE5D,U+1EE5F,U+1EE61-1EE62,U+1EE64,U+1EE67-1EE6A,U+1EE6C-1EE72,U+1EE74-1EE77,U+1EE79-1EE7C,U+1EE7E,U+1EE80-1EE89,U+1EE8B-1EE9B,U+1EEA1-1EEA3,U+1EEA5-1EEA9,U+1EEAB-1EEBB,U+1EEF0-1EEF1}
 @font-face{font-family:'Amiri';font-style:normal;font-weight:700;font-display:swap;src:url(../fonts/amiri-arabic-700-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC,U+102E0-102FB,U+10E60-10E7E,U+10EC2-10EC4,U+10EFC-10EFF,U+1EE00-1EE03,U+1EE05-1EE1F,U+1EE21-1EE22,U+1EE24,U+1EE27,U+1EE29-1EE32,U+1EE34-1EE37,U+1EE39,U+1EE3B,U+1EE42,U+1EE47,U+1EE49,U+1EE4B,U+1EE4D-1EE4F,U+1EE51-1EE52,U+1EE54,U+1EE57,U+1EE59,U+1EE5B,U+1EE5D,U+1EE5F,U+1EE61-1EE62,U+1EE64,U+1EE67-1EE6A,U+1EE6C-1EE72,U+1EE74-1EE77,U+1EE79-1EE7C,U+1EE7E,U+1EE80-1EE89,U+1EE8B-1EE9B,U+1EEA1-1EEA3,U+1EEA5-1EEA9,U+1EEAB-1EEBB,U+1EEF0-1EEF1}
@@ -783,7 +786,7 @@ svg.ann{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointe
 <script src="../lib/pdf.min.js"></script>
 <script src="../lib/pdf-lib.min.js"></script>
 <script>
-{
+mk:{if(window.MK_LEAVING)break mk;
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const MAC=/Mac/i.test(navigator.platform||''),MACPC=MAC&&!(navigator.maxTouchPoints>1);
 const kb=s=>MAC&&s?String(s).replace(/Ctrl \+ /g,'\u2318 + ').replace(/Ctrl ?[+ ] ?Shift ?[+ ] ?/g,'\u2318\u21e7').replace(/Ctrl ?\+ ?/g,'\u2318').replace(/Ctrl /g,'\u2318'):s;
@@ -2381,6 +2384,14 @@ if(!pdfjs)toast('The PDF engine did not load. Check your connection and reload.'
    setTimeout(function(){location.replace('../index.html')},700)});
  }
  new MutationObserver(add).observe(document.documentElement,{childList:true,subtree:true});
+ /* the notice, and the move to the newest version when the time comes, even if 1.12 is left open */
+ function leave(){try{localStorage.removeItem('folio.classic')}catch(e){}try{dispatchEvent(new Event('pagehide'))}catch(e){}setTimeout(function(){location.replace('../index.html')},700)}
+ function bar(){if(document.getElementById('mkEol')||!document.body)return;var A=ar(),d=document.createElement('div');d.id='mkEol';d.className='notr';
+  d.setAttribute('style','position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:99;display:flex;align-items:center;gap:12px;max-width:calc(100vw - 24px);padding:10px 12px 10px 16px;border-radius:12px;background:#17140f;color:#f3ecdc;border:1px solid rgba(212,175,99,.45);box-shadow:0 10px 30px rgba(0,0,0,.45);font:13px/1.4 system-ui,sans-serif'+(A?';direction:rtl':''));
+  d.innerHTML='<span>'+(A?'لن يكون الإصدار 1.12 متاحًا بعد 20 ديسمبر الساعة 8:00 مساءً بتوقيت الكويت، وسينتقل مكتبتي تلقائيًا إلى أحدث إصدار مع كتبك وملاحظاتك.':'Version 1.12 will no longer be available after 20 December, 8:00 PM Kuwait time. Maktabati will then move to the newest version automatically, with your books and notes.')+'</span><button id="mkEolGo" style="flex:none;padding:6px 12px;border-radius:8px;background:#c9a45c;color:#17140f;font-weight:600;border:0;cursor:pointer">'+(A?'الانتقال الآن':'Switch now')+'</button>';
+  document.body.appendChild(d);document.getElementById('mkEolGo').addEventListener('click',function(){this.disabled=true;leave()})}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bar);else bar();
+ setInterval(function(){if(Date.now()>=window.MK_EOL)leave()},30000);
 })();
 </script>
 </body>
