@@ -1,0 +1,117 @@
+version 1.13.12
+ProductName:		macOS
+ProductVersion:		26.7.3
+BuildVersion:		25G342
+--- binary
+Architectures in the fat file: /tmp/mktest/Maktabati.app/Contents/MacOS/Maktabati are: x86_64 arm64 
+--- signature
+Executable=/private/tmp/mktest/Maktabati.app/Contents/MacOS/Maktabati
+Identifier=com.maktabati.reader
+Format=app bundle with Mach-O universal (x86_64 arm64)
+CodeDirectory v=20400 size=301 flags=0x2(adhoc) hashes=3+3 location=embedded
+Signature=adhoc
+Info.plist entries=35
+TeamIdentifier=not set
+Sealed Resources version=2 rules=13 files=12
+Internal requirements count=0 size=12
+--prepared:/private/tmp/mktest/Maktabati.app/Contents/Frameworks/Electron Framework.framework/Versions/Current/.
+--prepared:/private/tmp/mktest/Maktabati.app/Contents/Frameworks/Electron Framework.framework/Versions/Current/Helpers/chrome_crashpad_handler
+--validated:/private/tmp/mktest/Maktabati.app/Contents/Frameworks/Electron Framework.framework/Versions/Current/Helpers/chrome_crashpad_handler
+--validated:/private/tmp/mktest/Maktabati.app/Contents/Frameworks/Electron Framework.framework/Versions/Current/.
+--prepared:/private/tmp/mktest/Maktabati.app/Contents/Frameworks/Maktabati Helper (Plugin).app
+--prepared:/private/tmp/mktest/Maktabati.app/Contents/Frameworks/Squirrel.framework/Versions/Current/.
+--validated:/private/tmp/mktest/Maktabati.app/Contents/Frameworks/Maktabati Helper (Plugin).app
+--prepared:/private/tmp/mktest/Maktabati.app/Contents/Frameworks/ReactiveObjC.framework/Versions/Current/.
+--validated:/private/tmp/mktest/Maktabati.app/Contents/Frameworks/Squirrel.framework/Versions/Current/.
+--validated:/private/tmp/mktest/Maktabati.app/Contents/Frameworks/ReactiveObjC.framework/Versions/Current/.
+--prepared:/private/tmp/mktest/Maktabati.app/Contents/Frameworks/Mantle.framework/Versions/Current/.
+--validated:/private/tmp/mktest/Maktabati.app/Contents/Frameworks/Mantle.framework/Versions/Current/.
+--prepared:/private/tmp/mktest/Maktabati.app/Contents/Frameworks/Maktabati Helper (GPU).app
+--prepared:/private/tmp/mktest/Maktabati.app/Contents/Frameworks/Maktabati Helper.app
+--validated:/private/tmp/mktest/Maktabati.app/Contents/Frameworks/Maktabati Helper (GPU).app
+--validated:/private/tmp/mktest/Maktabati.app/Contents/Frameworks/Maktabati Helper.app
+--prepared:/private/tmp/mktest/Maktabati.app/Contents/Frameworks/Maktabati Helper (Renderer).app
+--validated:/private/tmp/mktest/Maktabati.app/Contents/Frameworks/Maktabati Helper (Renderer).app
+/tmp/mktest/Maktabati.app: valid on disk
+/tmp/mktest/Maktabati.app: satisfies its Designated Requirement
+SIGNATURE VALID
+--- gatekeeper (unnotarized apps are expected to be rejected here)
+/tmp/mktest/Maktabati.app: rejected
+--- sizes
+478M	/tmp/mktest/Maktabati.app
+-rw-r--r--@ 1 runner  staff  158591674 Dec 20 17:17 desktop/Maktabati-Mac.dmg
+--- Info.plist
+{
+  "CFBundleDisplayName" => "Maktabati"
+  "CFBundleDocumentTypes" => [
+    0 => {
+      "CFBundleTypeExtensions" => [
+        0 => "pdf"
+      ]
+      "CFBundleTypeIconFile" => "icon.icns"
+      "CFBundleTypeName" => "PDF Document"
+      "CFBundleTypeRole" => "Viewer"
+      "LSHandlerRank" => "Alternate"
+    }
+  ]
+  "CFBundleExecutable" => "Maktabati"
+  "CFBundleIconFile" => "icon.icns"
+  "CFBundleIdentifier" => "com.maktabati.reader"
+  "CFBundleInfoDictionaryVersion" => "6.0"
+  "CFBundleName" => "Maktabati"
+  "CFBundlePackageType" => "APPL"
+  "CFBundleShortVersionString" => "1.13.12"
+  "CFBundleVersion" => "1.13.12"
+  "DTCompiler" => "com.apple.compilers.llvm.clang.1_0"
+  "DTSDKBuild" => "23F73"
+  "DTSDKName" => "macosx14.5"
+  "DTXcode" => "1540"
+  "DTXcodeBuild" => "15F31d"
+  "ElectronAsarIntegrity" => {
+    "Resources/app.asar" => {
+      "algorithm" => "SHA256"
+      "hash" => "33997a6099b53cd5ff7be7c98ad87c6f97936b52d5d4260ac4d71a77c154eda7"
+    }
+  }
+  "LSApplicationCategoryType" => "public.app-category.education"
+  "LSEnvironment" => {
+    "MallocNanoZone" => "0"
+  }
+  "LSMinimumSystemVersion" => "12.0"
+  "NSAppTransportSecurity" => {
+    "NSAllowsArbitraryLoads" => true
+    "NSAllowsLocalNetworking" => true
+    "NSExceptionDomains" => {
+      "127.0.0.1" => {
+        "NSIncludesSubdomains" => false
+        "NSTemporaryExceptionAllowsInsecureHTTPLoads" => true
+        "NSTemporaryExceptionAllowsInsecureHTTPSLoads" => false
+        "NSTemporaryExceptionMinimumTLSVersion" => "1.0"
+        "NSTemporaryExceptionRequiresForwardSecrecy" => false
+      }
+      "localhost" => {
+        "NSIncludesSubdomains" => false
+        "NSTemporaryExceptionAllowsInsecureHTTPLoads" => true
+        "NSTemporaryExceptionAllowsInsecureHTTPSLoads" => false
+        "NSTemporaryExceptionMinimumTLSVersion" => "1.0"
+        "NSTemporaryExceptionRequiresForwardSecrecy" => false
+      }
+    }
+  }
+  "NSBluetoothAlwaysUsageDescription" => "This app needs access to Bluetooth"
+  "NSBluetoothPeripheralUsageDescription" => "This app needs access to Bluetooth"
+  "NSCameraUsageDescription" => "This app needs access to the camera"
+  "NSDesktopFolderUsageDescription" => "Maktabati keeps your edited books in a folder on your Desktop."
+  "NSDocumentsFolderUsageDescription" => "Maktabati saves the files you export to your Documents folder."
+  "NSDownloadsFolderUsageDescription" => "Maktabati opens the PDFs you choose from your Downloads folder."
+  "NSHighResolutionCapable" => true
+  "NSHumanReadableCopyright" => "Maktabati"
+  "NSMainNibFile" => "MainMenu"
+  "NSMicrophoneUsageDescription" => "This app needs access to the microphone"
+  "NSPrefersDisplaySafeAreaCompatibilityMode" => false
+  "NSPrincipalClass" => "AtomApplication"
+  "NSQuitAlwaysKeepsWindows" => false
+  "NSRequiresAquaSystemAppearance" => false
+  "NSSupportsAutomaticGraphicsSwitching" => true
+}
+published mac-v1.13.12

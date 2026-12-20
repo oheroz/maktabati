@@ -1,0 +1,10 @@
+platform darwin arm64 electron 38.8.6 shell 1.13.12 content 1.13.12
+menu ["Maktabati","Edit","View","Window"]
+booksDir /Users/runner/Desktop/Maktabati Edited Books
+shot 1-welcome {"width":1024,"height":642}
+page {"platform":"MacIntel","bridge":"object","pin":"Keep in Dock?","title":"Maktabati · مكتبتي"}
+shot 2-library {"width":1024,"height":642}
+shot 3-opened-pdf {"width":1024,"height":642}
+after open {"title":"tazim-as-salah","home":false}
+shortcut label "Undo (⌘Z)"
+done
