@@ -19,7 +19,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 APP = os.path.join(ROOT, 'update', 'app')
 DOCS = os.path.join(ROOT, 'docs')
 MANIFEST = os.path.join(ROOT, 'update', 'manifest.json')
-APP_FILES = ['index.html', 'classic/index.html', 'intro.mp3', 'lib/pdf.min.js', 'lib/pdf.worker.min.js', 'lib/pdf-lib.min.js'] + \
+APP_FILES = ['index.html', 'intro.mp3', 'lib/pdf.min.js', 'lib/pdf.worker.min.js', 'lib/pdf-lib.min.js'] + \
     sorted('fonts/' + f for f in os.listdir(os.path.join(APP, 'fonts')) if f.endswith('.woff2'))
 VERSION_RE = re.compile(r'^\d+\.\d+\.\d+(-beta\.\d+)?$')
 
@@ -64,14 +64,8 @@ def plan(version_arg=None, notes_arg=None):
         sys.exit('update/app/index.html must not set window.MK_WEB; the web head is added here')
     web = src.replace(VIEWPORT, VIEWPORT + WEB_HEAD.format(version=v), 1)
     out[os.path.join(DOCS, 'index.html')] = web.encode('utf-8')
-    # the preserved previous version (Settings > Previous version) gets the same web head, one folder up
-    csrc = read(os.path.join(APP, 'classic', 'index.html'), 'r')
-    if csrc.count(VIEWPORT) != 1:
-        sys.exit('update/app/classic/index.html must hold the viewport meta line exactly once')
-    chead = WEB_HEAD.format(version=v).replace('href="manifest', 'href="../manifest').replace('href="icon', 'href="../icon').replace('href="apple', 'href="../apple')
-    out[os.path.join(DOCS, 'classic', 'index.html')] = csrc.replace(VIEWPORT, VIEWPORT + chead, 1).encode('utf-8')
     for rel in APP_FILES:
-        if rel in ('index.html', 'classic/index.html'):
+        if rel == 'index.html':
             continue
         out[os.path.join(DOCS, rel)] = read(os.path.join(APP, rel))
     man['files'] = {rel: sha(read(os.path.join(APP, rel))) for rel in APP_FILES}

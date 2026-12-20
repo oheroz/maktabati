@@ -40,12 +40,8 @@ jobs:
           s=open('update/app/index.html',encoding='utf-8').read()
           a=s.index('<script>\nmk:{');b=s.index('</script>',a)
           open('/tmp/app.js','w',encoding='utf-8').write(s[a+8:b])
-          s=open('update/app/classic/index.html',encoding='utf-8').read()
-          a=s.index('<script>\nmk:{');b=s.index('</script>',a)
-          open('/tmp/classic.js','w',encoding='utf-8').write(s[a+8:b])
           PY
           node --check /tmp/app.js
-          node --check /tmp/classic.js
           node --check desktop/main.js
           node --check desktop/preload.js
           node --check docs/sw.js
